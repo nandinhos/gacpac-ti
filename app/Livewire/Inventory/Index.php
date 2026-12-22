@@ -5,12 +5,14 @@ namespace App\Livewire\Inventory;
 use App\Models\InventoryRecord;
 use App\Models\ReopenHistory;
 use App\Models\Sector;
+use App\Traits\WithSorting;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
     use WithPagination;
+    use WithSorting;
 
     public $search = '';
 
@@ -24,10 +26,43 @@ class Index extends Component
         'sector_id' => ['except' => ''],
     ];
 
+    protected function sortableFields(): array
+    {
+        return ['commission_number', 'sector_name', 'responsible_user_name', 'start_date', 'status', 'created_at'];
+    }
+
+    protected function defaultSort(): array
+    {
+        return ['created_at', 'desc'];
+    }
+
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
+
+    public function updatedSectorId()
+    {
+        $this->resetPage();
+    }
+
+    public $confirmingDelete = null;
+
+    public function confirmDelete($id)
+    {
+        $inventory = InventoryRecord::findOrFail($id);
+        $this->authorize('delete', $inventory);
+
+        $this->confirmingDelete = $inventory->id;
+        $this->dispatch('open-confirm-delete-modal');
+    }
+
     public function delete($id)
     {
         $inventory = InventoryRecord::findOrFail($id);
         $this->authorize('delete', $inventory);
+
+        $this->dispatch('close-confirm-delete-modal');
 
         if ($inventory->status === 'Concluído') {
             session()->flash('message', 'Inventários concluídos não podem ser excluídos.');
@@ -50,7 +85,7 @@ class Index extends Component
         $this->reopenId = $id;
         $this->reopenJustification = '';
         $this->showReopenModal = true;
-        $this->dispatch('open-modal', 'reopen-modal');
+        $this->dispatch('open-confirm-reopen-modal');
     }
 
     public function confirmReopen()
@@ -79,14 +114,7 @@ class Index extends Component
 
         $this->showReopenModal = false;
         $this->reopenId = null;
-        $this->dispatch('close-modal', 'reopen-modal');
-    }
-
-    public function closeReopenModal()
-    {
-        $this->showReopenModal = false;
-        $this->reopenId = null;
-        $this->dispatch('close-modal', 'reopen-modal');
+        $this->dispatch('close-confirm-reopen-modal');
     }
 
     public function mount()
@@ -96,7 +124,9 @@ class Index extends Component
 
     public function render()
     {
-        $inventories = InventoryRecord::with(['sector', 'responsibleUser'])
+        $query = InventoryRecord::with(['sector', 'responsibleUser'])
+            ->withAggregate('sector', 'name')
+            ->withAggregate('responsibleUser', 'name')
             ->when($this->search, function ($query) {
                 $query->whereLike('commission_number', '%'.$this->search.'%');
             })
@@ -105,9 +135,9 @@ class Index extends Component
             })
             ->when($this->sector_id, function ($query) {
                 $query->where('sector_id', $this->sector_id);
-            })
-            ->latest()
-            ->paginate(10);
+            });
+
+        $inventories = $this->applySort($query)->paginate(15);
 
         return view('livewire.inventory.index', [
             'inventories' => $inventories,

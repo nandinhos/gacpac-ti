@@ -24,7 +24,7 @@ $confirmClass = $confirmColors[$confirmColor] ?? $confirmColors['red'];
     x-show="open"
     x-cloak
     class="fixed inset-0 z-50 overflow-y-auto"
-    aria-labelledby="modal-title"
+    aria-labelledby="{{ $id }}-title"
     role="dialog"
     aria-modal="true"
 >
@@ -70,8 +70,8 @@ $confirmClass = $confirmColors[$confirmColor] ?? $confirmColors['red'];
                             @endif
                         </div>
                         <!-- Content -->
-                        <div class="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
-                            <h3 class="text-base font-semibold leading-6 text-gray-900" id="modal-title">
+                        <div class="mt-3 min-w-0 flex-1 text-center sm:ml-4 sm:mt-0 sm:text-left">
+                            <h3 class="text-base font-semibold leading-6 text-gray-900" id="{{ $id }}-title">
                                 {{ $title }}
                             </h3>
                             <div class="mt-2">
@@ -79,6 +79,10 @@ $confirmClass = $confirmColors[$confirmColor] ?? $confirmColors['red'];
                                     {{ $message }}
                                 </p>
                             </div>
+                            {{-- Campos ou resumo que acompanham a confirmação --}}
+                            @isset($body)
+                                <div class="mt-4 text-left">{{ $body }}</div>
+                            @endisset
                         </div>
                     </div>
                 </div>

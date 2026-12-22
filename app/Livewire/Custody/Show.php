@@ -41,11 +41,13 @@ class Show extends Component
     public function openUploadModal()
     {
         $this->showUploadModal = true;
+        $this->dispatch('open-modal', 'upload-modal');
     }
 
     public function closeUploadModal()
     {
         $this->showUploadModal = false;
+        $this->dispatch('close-modal', 'upload-modal');
         $this->signedDocument = null;
         $this->uploadJustification = '';
     }
@@ -82,11 +84,13 @@ class Show extends Component
     public function openRemoveModal()
     {
         $this->showRemoveModal = true;
+        $this->dispatch('open-confirm-remove-document-modal');
     }
 
     public function closeRemoveModal()
     {
         $this->showRemoveModal = false;
+        $this->dispatch('close-confirm-remove-document-modal');
         $this->removeJustification = '';
     }
 
@@ -131,11 +135,13 @@ class Show extends Component
     public function openCheckinModal()
     {
         $this->showCheckinModal = true;
+        $this->dispatch('open-confirm-checkin-modal');
     }
 
     public function closeCheckinModal()
     {
         $this->showCheckinModal = false;
+        $this->dispatch('close-confirm-checkin-modal');
         $this->checkinJustification = '';
     }
 

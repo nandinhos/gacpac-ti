@@ -68,6 +68,8 @@ class Edit extends Component
     {
         $this->authorize('update', $this->custodyLog);
 
+        $this->dispatch('close-confirm-close-modal');
+
         $service->checkin($this->custodyLog);
 
         return redirect()->route('custody.index');

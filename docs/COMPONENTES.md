@@ -43,6 +43,8 @@ Uma só marcação: abaixo de `md` cada linha vira cartão. `label` é o nome da
     @endforelse
 </x-ui.table>
 ```
+`<x-ui.table scroll="max-h-96">` limita a altura e mantém o cabeçalho fixo.
+
 `x-ui.th sort="campo"` exige o trait `App\Traits\WithSorting` no componente Livewire:
 ```php
 protected function sortableFields(): array { return ['name', 'created_at']; }
@@ -64,6 +66,7 @@ protected function defaultSort(): array { return ['name', 'asc']; }
 ## Janelas e mídia
 ```blade
 <x-confirm-modal id="delete-modal" title="Excluir" message="Confirma?">   {{-- abre com o evento open-confirm-delete-modal --}}
+    <x-slot name="body">Campos ou resumo (opcional)</x-slot>
     <x-danger-button wire:click="delete">Excluir</x-danger-button>
 </x-confirm-modal>
 <x-modal name="reopen-modal" :show="$showReopenModal">Conteúdo</x-modal>

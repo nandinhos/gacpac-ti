@@ -3,14 +3,17 @@
 namespace Tests\Feature;
 
 use App\Livewire\Categories\Index as CategoriesIndex;
+use App\Livewire\Custody\Edit as CustodyEdit;
 use App\Livewire\Maintenance\Index as MaintenanceIndex;
 use App\Livewire\Photos\Index as PhotosIndex;
 use App\Models\Asset;
 use App\Models\AssetPhoto;
 use App\Models\Category;
 use App\Models\CustodyLog;
+use App\Models\InventoryRecord;
 use App\Models\MaintenanceRecord;
 use App\Models\Sector;
+use App\Models\UncataloguedItem;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
@@ -31,9 +34,12 @@ class RegistryScreensTest extends TestCase
     {
         $views = [new SplFileInfo(resource_path('views/livewire/dashboard.blade.php'), '', 'dashboard.blade.php')];
 
-        foreach (['assets', 'maintenance', 'categories', 'sectors', 'photos'] as $folder) {
+        foreach (['assets', 'maintenance', 'categories', 'sectors', 'photos', 'custody', 'inventory'] as $folder) {
             array_push($views, ...File::allFiles(resource_path("views/livewire/{$folder}")));
         }
+
+        // O documento impresso da cautela fica como está
+        $views = array_values(array_filter($views, fn (SplFileInfo $view) => $view->getFilename() !== 'print-cautela.blade.php'));
 
         return $views;
     }
@@ -72,7 +78,10 @@ class RegistryScreensTest extends TestCase
         AssetPhoto::factory()->create(['asset_id' => $asset->id, 'url' => 'asset-photos/foto.jpg', 'caption' => "Lado d'agua"]);
         MaintenanceRecord::factory()->create(['asset_id' => $asset->id, 'is_upgrade' => true]);
         $category = Category::factory()->create();
-        CustodyLog::factory()->create(['user_id' => $military->id]);
+        $custody = CustodyLog::factory()->create(['user_id' => $military->id]);
+        $custody->assets()->attach($asset->id);
+        $inventory = InventoryRecord::factory()->create(['sector_id' => $sector->id]);
+        UncataloguedItem::factory()->create(['inventory_id' => $inventory->id]);
 
         $this->actingAs($this->adminUser());
 
@@ -92,12 +101,19 @@ class RegistryScreensTest extends TestCase
             route('sectors.create'),
             route('sectors.edit', $sector),
             route('sectors.show', $sector),
+            route('custody.index'),
+            route('custody.create'),
+            route('custody.show', $custody),
+            route('inventory.index'),
+            route('inventory.create'),
+            route('inventory.show', $inventory),
         ] as $url) {
             // Componente Blade que sobra sem compilar aparece cru no HTML
             $this->get($url)->assertOk()->assertDontSee('<x-', false);
         }
 
         Livewire::test(PhotosIndex::class, ['asset' => $asset])->assertOk()->assertDontSeeHtml('<x-');
+        Livewire::test(CustodyEdit::class, ['custodyLog' => $custody])->assertOk()->assertDontSeeHtml('<x-');
     }
 
     #[Test]
@@ -151,11 +167,11 @@ class RegistryScreensTest extends TestCase
     #[Test]
     public function lists_use_the_table_component_and_filters_wrap(): void
     {
-        foreach (['assets/index', 'categories/index', 'sectors/index', 'maintenance/index', 'sectors/partials/asset-table', 'dashboard'] as $view) {
+        foreach (['assets/index', 'categories/index', 'sectors/index', 'maintenance/index', 'sectors/partials/asset-table', 'dashboard', 'custody/index', 'custody/create', 'custody/edit', 'custody/show', 'inventory/index', 'inventory/show'] as $view) {
             $this->assertStringContainsString('<x-ui.table', File::get(resource_path("views/livewire/{$view}.blade.php")), $view);
         }
 
-        foreach (['assets', 'categories', 'sectors', 'maintenance'] as $folder) {
+        foreach (['assets', 'categories', 'sectors', 'maintenance', 'custody', 'inventory'] as $folder) {
             $this->assertStringContainsString('flex flex-wrap', File::get(resource_path("views/livewire/{$folder}/index.blade.php")), $folder);
         }
     }

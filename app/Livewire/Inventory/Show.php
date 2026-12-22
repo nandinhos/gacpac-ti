@@ -40,26 +40,14 @@ class Show extends Component
             return;
         }
         $this->showFinalizeModal = true;
-        $this->dispatch('open-modal', 'finalize-modal');
-    }
-
-    public function closeFinalizeModal()
-    {
-        $this->showFinalizeModal = false;
-        $this->dispatch('close-modal', 'finalize-modal');
+        $this->dispatch('open-confirm-finalize-modal');
     }
 
     public function openReopenModal()
     {
         $this->reopenJustification = '';
         $this->showReopenModal = true;
-        $this->dispatch('open-modal', 'reopen-modal');
-    }
-
-    public function closeReopenModal()
-    {
-        $this->showReopenModal = false;
-        $this->dispatch('close-modal', 'reopen-modal');
+        $this->dispatch('open-confirm-reopen-modal');
     }
 
     public function confirmReopen()
@@ -85,7 +73,7 @@ class Show extends Component
         session()->flash('message', 'Inventário reaberto com sucesso.');
 
         $this->showReopenModal = false;
-        $this->dispatch('close-modal', 'reopen-modal');
+        $this->dispatch('close-confirm-reopen-modal');
 
         // Opcional: Recarregar a página para liberar os campos
         return redirect()->route('inventory.show', $this->inventory);
@@ -226,10 +214,23 @@ class Show extends Component
         $this->editingDescription = '';
     }
 
+    public $confirmingUncatalogued = null;
+
+    public function confirmRemoveUncatalogued($id)
+    {
+        $item = $this->uncataloguedItem($id);
+        $this->authorize('delete', $item);
+
+        $this->confirmingUncatalogued = $item->id;
+        $this->dispatch('open-confirm-remove-item-modal');
+    }
+
     public function removeUncatalogued($id)
     {
         $item = $this->uncataloguedItem($id);
         $this->authorize('delete', $item);
+
+        $this->dispatch('close-confirm-remove-item-modal');
 
         if ($this->inventory->status === 'Concluído') {
             return;
@@ -314,7 +315,7 @@ class Show extends Component
         ]);
 
         $this->showFinalizeModal = false;
-        $this->dispatch('close-modal', 'finalize-modal');
+        $this->dispatch('close-confirm-finalize-modal');
 
         session()->flash('message', 'Inventário concluído com sucesso.');
 

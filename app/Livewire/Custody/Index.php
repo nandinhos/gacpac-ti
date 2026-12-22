@@ -4,6 +4,7 @@ namespace App\Livewire\Custody;
 
 use App\Models\CustodyLog;
 use App\Services\CustodyService;
+use App\Traits\WithSorting;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -11,6 +12,7 @@ use Livewire\WithPagination;
 class Index extends Component
 {
     use WithPagination;
+    use WithSorting;
 
     #[Url(history: true)]
     public $search = '';
@@ -19,6 +21,26 @@ class Index extends Component
     public $status = ''; // 'open' or 'closed'
 
     public $confirmingDelete = null;
+
+    protected function sortableFields(): array
+    {
+        return ['cautela_number', 'user_name', 'assets_count', 'checkout_date', 'checkin_date', 'created_at'];
+    }
+
+    protected function defaultSort(): array
+    {
+        return ['created_at', 'desc'];
+    }
+
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
+
+    public function updatedStatus()
+    {
+        $this->resetPage();
+    }
 
     public function confirmDelete($id)
     {
@@ -55,7 +77,9 @@ class Index extends Component
     public function render()
     {
         return view('livewire.custody.index', [
-            'custodyLogs' => CustodyLog::with(['user', 'assets'])
+            'custodyLogs' => $this->applySort(CustodyLog::with(['user', 'assets'])
+                ->withCount('assets')
+                ->withAggregate('user', 'name')
                 ->when($this->search, function ($query) {
                     $query->whereLike('cautela_number', '%'.$this->search.'%')
                         ->orWhereHas('user', function ($q) {
@@ -65,8 +89,7 @@ class Index extends Component
                 })
                 ->when($this->status === 'open', fn ($q) => $q->open())
                 ->when($this->status === 'closed', fn ($q) => $q->closed())
-                ->latest()
-                ->paginate(10),
+            )->paginate(15),
         ])->layout('layouts.sgaiti');
     }
 }

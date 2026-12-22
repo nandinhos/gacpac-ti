@@ -1,55 +1,24 @@
 <div>
-    <x-slot name="header">
-        <h2 class="text-xl font-semibold leading-tight text-gray-800">
-            {{ __('Inventário: ') }} {{ $inventory->commission_number }}
-        </h2>
-    </x-slot>
+    <x-ui.page-header :title="__('Inventário: ').' '.$inventory->commission_number">
+        <x-slot name="actions">
+            <x-ui.badge :color="['Concluído' => 'green', 'Reaberto' => 'yellow'][$inventory->status] ?? 'blue'">{{ $inventory->status }}</x-ui.badge>
+            @if($inventory->is_commission)
+                <x-ui.badge color="purple">{{ __('Comissão') }}</x-ui.badge>
+            @endif
+            <x-secondary-button href="javascript:history.back()">{{ __('Voltar') }}</x-secondary-button>
+            @if($inventory->status === 'Concluído')
+            @can('inventory.approve')
+                <x-secondary-button wire:click="openReopenModal">{{ __('Reabrir Inventário') }}</x-secondary-button>
+            @endcan
+            @endif
+            <x-primary-button :href="route('inventory.pdf', $inventory)" target="_blank">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
+                {{ __('Relatório PDF') }}
+            </x-primary-button>
+        </x-slot>
+    </x-ui.page-header>
 
-    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
-
-    <div class="py-6" x-data="inventoryScanner()">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="mb-6">
-                <a href="javascript:history.back()" class="inline-flex items-center text-sm font-medium text-fab-blue hover:text-fab-blue-hover transition-colors group">
-                    <svg class="w-5 h-5 mr-1 transform transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                    </svg>
-                    {{ __('Voltar') }}
-                </a>
-            </div>
-        </div>
-
-        <!-- Toolbar -->
-        <div class="mb-6 flex flex-wrap items-center justify-between gap-4 p-4 bg-white shadow sm:rounded-lg">
-            <div class="flex items-center space-x-4">
-                <span class="px-3 py-1 text-sm font-medium rounded-full {{ $inventory->status === 'Concluído' ? 'bg-green-100 text-green-800' : ($inventory->status === 'Reaberto' ? 'bg-yellow-100 text-yellow-800' : 'bg-blue-100 text-blue-800') }}">
-                    {{ $inventory->status }}
-                </span>
-                @if($inventory->is_commission)
-                    <span class="px-3 py-1 text-sm font-medium rounded-full bg-purple-100 text-fab-blue">
-                        {{ __('Comissão') }}
-                    </span>
-                @endif
-            </div>
-            
-            <div class="flex items-center space-x-2">
-                @if($inventory->status === 'Concluído')
-                @can('inventory.approve')
-                <button wire:click="openReopenModal" class="px-4 py-2 text-sm font-medium text-yellow-700 bg-yellow-100 border border-yellow-300 rounded-md shadow-sm hover:bg-yellow-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500">
-                    {{ __('Reabrir Inventário') }}
-                </button>
-                @endcan
-                @endif
-                <a href="{{ route('inventory.pdf', $inventory) }}" target="_blank" class="px-4 py-2 text-sm font-medium text-white bg-fab-blue border border-transparent rounded-xl shadow-lg shadow-fab-blue/20 hover:bg-fab-blue-hover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-fab-blue transition duration-150 font-bold uppercase text-[10px] tracking-widest">
-                    <svg class="w-4 h-4 mr-2 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                    </svg>
-                    {{ __('Relatório PDF') }}
-                </a>
-            </div>
-        </div>
-
-    <div class="py-6">
+    <div x-data="inventoryScanner()">
         <!-- Scanner Area -->
         @if($inventory->status !== 'Concluído')
         <div class="mb-6 bg-white shadow sm:rounded-lg">
@@ -73,13 +42,13 @@
                     </div>
                     
                     <div class="flex gap-2 w-full md:w-auto">
-                        <button type="button" @click="startScan" class="flex items-center justify-center px-4 py-2 bg-blue-50 border border-fab-blue/30 rounded-xl font-bold text-xs text-fab-blue uppercase tracking-widest hover:bg-blue-100 active:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-fab-blue transition ease-in-out duration-150 w-full md:w-auto shadow-sm">
+                        <x-secondary-button @click="startScan" class="justify-center w-full md:w-auto">
                             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
                             </svg>
                             {{ __('Câmera') }}
-                        </button>
+                        </x-secondary-button>
 
                         <x-primary-button type="submit" class="w-full md:w-auto flex justify-center">
                             {{ __('Encontrar') }}
@@ -113,9 +82,9 @@
                         </div>
                     </div>
                     <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-                        <button type="button" @click="stopScan" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                        <x-secondary-button @click="stopScan" class="w-full justify-center sm:w-auto">
                             Cancelar
-                        </button>
+                        </x-secondary-button>
                     </div>
                 </div>
             </div>
@@ -129,9 +98,13 @@
                     
                     startScan() {
                         this.scanning = true;
-                        this.$nextTick(() => {
-                            if (typeof Html5QrcodeScanner === 'undefined') {
-                                console.error("Html5QrcodeScanner not loaded");
+                        this.$nextTick(async () => {
+                            let Html5QrcodeScanner;
+
+                            try {
+                                ({ Html5QrcodeScanner } = await window.loadQrScanner());
+                            } catch (error) {
+                                console.error("Html5QrcodeScanner not loaded", error);
                                 alert("Erro: Biblioteca de scanner não carregada. Verifique sua conexão.");
                                 this.scanning = false;
                                 return;
@@ -198,32 +171,34 @@
                     </div>
                     @if($selectedPending && $inventory->status !== 'Concluído')
                     @can('update', $inventory)
-                    <button wire:click="bulkFind" class="text-sm font-medium text-green-600 hover:text-green-800">
+                    <x-secondary-button wire:click="bulkFind">
                         Marcar Selecionados ({{ count($selectedPending) }})
-                    </button>
+                    </x-secondary-button>
                     @endcan
                     @endif
                 </div>
-                <div class="flex-1 p-0 overflow-y-auto max-h-[500px]">
-                    <ul class="divide-y divide-gray-200">
+                <div class="flex-1 overflow-y-auto max-h-[500px] p-2 md:p-0">
+                    <x-ui.table>
                         @forelse($pendingAssets as $asset)
-                        <li wire:key="pending-{{ $asset->id }}" class="p-4 hover:bg-gray-50">
-                            <label class="flex items-center space-x-3 cursor-pointer">
-                                @if($inventory->status !== 'Concluído')
-                                @can('update', $inventory)
-                                <input type="checkbox" wire:model.live="selectedPending" value="{{ $asset->id }}" class="w-4 h-4 text-fab-blue border-gray-300 rounded focus:ring-fab-blue">
-                                @endcan
-                                @endif
-                                <div>
-                                    <p class="font-medium text-gray-900">{{ $asset->name }}</p>
-                                    <p class="text-xs text-gray-500 font-mono">{{ $asset->qr_code ?? $asset->serial_number }}</p>
-                                </div>
-                            </label>
-                        </li>
+                        <tr wire:key="pending-{{ $asset->id }}" class="hover:bg-gray-50">
+                            <x-ui.td>
+                                <label class="flex items-center space-x-3 cursor-pointer">
+                                    @if($inventory->status !== 'Concluído')
+                                    @can('update', $inventory)
+                                    <input type="checkbox" wire:model.live="selectedPending" value="{{ $asset->id }}" class="w-4 h-4 text-fab-blue border-gray-300 rounded focus:ring-fab-blue">
+                                    @endcan
+                                    @endif
+                                    <div>
+                                        <p class="font-medium text-gray-900">{{ $asset->name }}</p>
+                                        <p class="text-xs text-gray-500 font-mono">{{ $asset->qr_code ?? $asset->serial_number }}</p>
+                                    </div>
+                                </label>
+                            </x-ui.td>
+                        </tr>
                         @empty
-                        <li class="p-8 text-center text-gray-500 italic">Nenhum item pendente.</li>
+                        <x-ui.empty-row :colspan="1" message="Nenhum item pendente." />
                         @endforelse
-                    </ul>
+                    </x-ui.table>
                 </div>
             </div>
 
@@ -240,32 +215,34 @@
                     </div>
                     @if($selectedFound && $inventory->status !== 'Concluído')
                     @can('update', $inventory)
-                    <button wire:click="bulkRemove" class="text-sm font-medium text-orange-600 hover:text-orange-800">
+                    <x-secondary-button wire:click="bulkRemove">
                         Remover Selecionados ({{ count($selectedFound) }})
-                    </button>
+                    </x-secondary-button>
                     @endcan
                     @endif
                 </div>
-                <div class="flex-1 p-0 overflow-y-auto max-h-[500px]">
-                    <ul class="divide-y divide-gray-200">
+                <div class="flex-1 overflow-y-auto max-h-[500px] p-2 md:p-0">
+                    <x-ui.table>
                         @forelse($foundAssets as $asset)
-                        <li wire:key="found-{{ $asset->id }}" class="p-4 hover:bg-gray-50">
-                            <label class="flex items-center space-x-3 cursor-pointer">
-                                @if($inventory->status !== 'Concluído')
-                                @can('update', $inventory)
-                                <input type="checkbox" wire:model.live="selectedFound" value="{{ $asset->id }}" class="w-4 h-4 text-fab-blue border-gray-300 rounded focus:ring-fab-blue">
-                                @endcan
-                                @endif
-                                <div>
-                                    <p class="font-medium text-gray-900">{{ $asset->name }}</p>
-                                    <p class="text-xs text-gray-500 font-mono">{{ $asset->qr_code ?? $asset->serial_number }}</p>
-                                </div>
-                            </label>
-                        </li>
+                        <tr wire:key="found-{{ $asset->id }}" class="hover:bg-gray-50">
+                            <x-ui.td>
+                                <label class="flex items-center space-x-3 cursor-pointer">
+                                    @if($inventory->status !== 'Concluído')
+                                    @can('update', $inventory)
+                                    <input type="checkbox" wire:model.live="selectedFound" value="{{ $asset->id }}" class="w-4 h-4 text-fab-blue border-gray-300 rounded focus:ring-fab-blue">
+                                    @endcan
+                                    @endif
+                                    <div>
+                                        <p class="font-medium text-gray-900">{{ $asset->name }}</p>
+                                        <p class="text-xs text-gray-500 font-mono">{{ $asset->qr_code ?? $asset->serial_number }}</p>
+                                    </div>
+                                </label>
+                            </x-ui.td>
+                        </tr>
                         @empty
-                        <li class="p-8 text-center text-gray-500 italic">Nenhum item conferido.</li>
+                        <x-ui.empty-row :colspan="1" message="Nenhum item conferido." />
                         @endforelse
-                    </ul>
+                    </x-ui.table>
                 </div>
             </div>
 
@@ -274,24 +251,22 @@
                 <div class="p-4 border-b border-gray-200 bg-gray-50">
                     <h3 class="text-lg font-medium text-gray-900">Não Catalogados ({{ $uncataloguedItems->count() }})</h3>
                 </div>
-                <div class="flex-1 p-0 overflow-y-auto max-h-[400px]">
-                    <ul class="divide-y divide-gray-200">
+                <div class="flex-1 overflow-y-auto max-h-[400px] p-2 md:p-0">
+                    <x-ui.table>
                         @forelse($uncataloguedItems as $item)
-                        <li wire:key="uncatalogued-{{ $item['id'] }}" class="p-4 flex justify-between items-center group">
-                            @if($editingUncataloguedId === $item['id'])
-                                <div class="flex-1 mr-4">
-                                    <form wire:submit.prevent="updateUncatalogued" class="flex gap-2">
-                                        <x-text-input wire:model="editingDescription" class="w-full text-sm py-1" />
-                                        <button type="submit" class="text-green-600 hover:text-green-800">
-                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                                        </button>
-                                        <button type="button" wire:click="cancelEditUncatalogued" class="text-gray-500 hover:text-gray-700">
-                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                                        </button>
+                        <tr wire:key="uncatalogued-{{ $item['id'] }}" class="group">
+                            <x-ui.td>
+                                @if($editingUncataloguedId === $item['id'])
+                                    <form wire:submit.prevent="updateUncatalogued" class="flex items-center gap-1">
+                                        <x-text-input wire:model="editingDescription" class="w-full min-w-0 text-sm py-1" />
+                                        <x-ui.icon-button label="Salvar" type="submit">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                                        </x-ui.icon-button>
+                                        <x-ui.icon-button label="Cancelar" wire:click="cancelEditUncatalogued">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                                        </x-ui.icon-button>
                                     </form>
-                                </div>
-                            @else
-                                <div>
+                                @else
                                     <p class="text-sm text-gray-900">{{ $item['description'] }}</p>
                                     <p class="text-xs text-gray-500 italic">
                                         {{ __('Encontrado em: ') }} {{ \Carbon\Carbon::parse($item['created_at'])->format('d/m/Y') }}
@@ -299,40 +274,35 @@
                                             by {{ $item['creator_name'] }}
                                         @endif
                                     </p>
-                                </div>
-                            @endif
-
+                                @endif
+                            </x-ui.td>
                             @if($inventory->status !== 'Concluído' && $editingUncataloguedId !== $item['id'])
-                            <div class="flex space-x-2 opacity-0 group-hover:opacity-100 transition">
+                            <x-ui.td actions class="md:opacity-0 md:group-hover:opacity-100 focus-within:opacity-100 transition">
                                 @can('update', $item)
-                                <button wire:click="editUncatalogued({{ $item['id'] }})" class="text-blue-500 hover:text-blue-700">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                    </svg>
-                                </button>
+                                <x-ui.icon-button label="Editar item" wire:click="editUncatalogued({{ $item['id'] }})">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                                </x-ui.icon-button>
                                 @endcan
-                                
+
                                 @can('delete', $item)
-                                <button wire:click="removeUncatalogued({{ $item['id'] }})" class="text-red-500 hover:text-red-700">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                    </svg>
-                                </button>
+                                <x-ui.icon-button label="Excluir item" danger wire:click="confirmRemoveUncatalogued({{ $item['id'] }})">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                                </x-ui.icon-button>
                                 @endcan
-                            </div>
+                            </x-ui.td>
                             @endif
-                        </li>
+                        </tr>
                         @empty
-                        <li class="p-8 text-center text-gray-500 italic">Nenhum item extra.</li>
+                        <x-ui.empty-row :colspan="2" message="Nenhum item extra." />
                         @endforelse
-                    </ul>
+                    </x-ui.table>
                 </div>
                 <div class="p-4 border-t border-gray-200">
                     @if($inventory->status !== 'Concluído')
                     @can('update', $inventory)
                     <form wire:submit.prevent="addUncatalogued" class="flex items-center space-x-2">
                         <x-text-input wire:model="uncataloguedDescription" type="text" class="flex-1 text-sm" placeholder="Descrever item extra..." />
-                        <x-secondary-button type="submit" class="!py-1.5 !px-3">
+                        <x-secondary-button type="submit">
                             {{ __('Adicionar') }}
                         </x-secondary-button>
                     </form>
@@ -347,12 +317,12 @@
             <div class="p-6">
                 <div class="mb-4">
                     <x-input-label for="notes" :value="__('Observações de Auditoria')" />
-                    <textarea wire:model="notes" id="notes" rows="4" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50" @if($inventory->status === 'Concluído') readonly disabled @endif></textarea>
+                    <x-textarea wire:model="notes" id="notes" rows="4" class="mt-1 block w-full" :disabled="$inventory->status === 'Concluído'" />
                 </div>
                 @if($inventory->status !== 'Concluído')
                 <div class="flex justify-end">
                     @can('update', $inventory)
-                    <x-primary-button wire:click="openFinalizeModal" class="bg-green-600 hover:bg-green-700 active:bg-green-900">
+                    <x-primary-button type="button" wire:click="openFinalizeModal">
                         {{ __('Finalizar Inventário') }}
                     </x-primary-button>
                     @endcan
@@ -362,53 +332,18 @@
         </div>
     </div>
 
-    <x-modal name="reopen-modal" :show="$showReopenModal" focusable>
-        <div class="p-6">
-            <h2 class="text-lg font-medium text-gray-900">
-                {{ __('Reabrir Inventário') }}
-            </h2>
+    <x-confirm-modal id="reopen-modal" title="Reabrir Inventário" message="Por favor, informe uma justificativa para reabrir este inventário.">
+        <x-slot name="body">
+            <x-input-label for="justification" value="{{ __('Justificativa') }}" class="sr-only" />
+            <x-textarea wire:model="reopenJustification" id="justification" class="w-full" placeholder="{{ __('Motivo da reabertura...') }}" />
+            <x-input-error :messages="$errors->get('reopenJustification')" class="mt-2" />
+        </x-slot>
+        <x-primary-button type="button" wire:click="confirmReopen" class="w-full justify-center sm:ml-3 sm:w-auto">{{ __('Confirmar Reabertura') }}</x-primary-button>
+    </x-confirm-modal>
 
-            <p class="mt-1 text-sm text-gray-600">
-                {{ __('Por favor, informe uma justificativa para reabrir este inventário.') }}
-            </p>
-
-            <div class="mt-6">
-                <x-input-label for="justification" value="{{ __('Justificativa') }}" class="sr-only" />
-
-                <textarea
-                    wire:model="reopenJustification"
-                    id="justification"
-                    class="w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
-                    rows="3"
-                    placeholder="{{ __('Motivo da reabertura...') }}"
-                ></textarea>
-
-                <x-input-error :messages="$errors->get('reopenJustification')" class="mt-2" />
-            </div>
-
-            <div class="mt-6 flex justify-end">
-                <x-secondary-button wire:click="closeReopenModal">
-                    {{ __('Cancelar') }}
-                </x-secondary-button>
-
-                <x-primary-button class="ml-3" wire:click="confirmReopen">
-                    {{ __('Confirmar Reabertura') }}
-                </x-primary-button>
-            </div>
-        </div>
-    </x-modal>
-
-    <x-modal name="finalize-modal" :show="$showFinalizeModal" focusable>
-        <div class="p-6">
-            <h2 class="text-lg font-medium text-gray-900">
-                {{ __('Confirmar Finalização de Inventário') }}
-            </h2>
-
-            <p class="mt-1 text-sm text-gray-600">
-                {{ __('Ao finalizar, este inventário será marcado como concluído e não poderá mais ser editado sem uma reabertura formal.') }}
-            </p>
-
-            <div class="mt-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
+    <x-confirm-modal id="finalize-modal" title="Confirmar Finalização de Inventário" message="Ao finalizar, este inventário será marcado como concluído e não poderá mais ser editado sem uma reabertura formal." cancelText="Continuar Conferência" confirmColor="green">
+        <x-slot name="body">
+            <div class="p-4 bg-gray-50 rounded-md border border-gray-200">
                 <h3 class="text-sm font-bold text-gray-700 uppercase mb-2">{{ __('Resumo da Conferência') }}</h3>
                 <div class="grid grid-cols-3 gap-4 text-center">
                     <div class="p-2">
@@ -421,20 +356,15 @@
                     </div>
                     <div class="p-2">
                         <p class="text-xs text-gray-500">{{ __('Extras') }}</p>
-                        <p class="text-lg font-bold text-indigo-600">{{ $uncataloguedItems->count() }}</p>
+                        <p class="text-lg font-bold text-fab-blue">{{ $uncataloguedItems->count() }}</p>
                     </div>
                 </div>
             </div>
+        </x-slot>
+        <x-primary-button type="button" wire:click="finalize" class="w-full justify-center sm:ml-3 sm:w-auto">{{ __('Sim, Finalizar Agora') }}</x-primary-button>
+    </x-confirm-modal>
 
-            <div class="mt-6 flex justify-end">
-                <x-secondary-button wire:click="closeFinalizeModal">
-                    {{ __('Continuar Conferência') }}
-                </x-secondary-button>
-
-                <x-primary-button class="ml-3 bg-green-600 hover:bg-green-700" wire:click="finalize">
-                    {{ __('Sim, Finalizar Agora') }}
-                </x-primary-button>
-            </div>
-        </div>
-    </x-modal>
+    <x-confirm-modal id="remove-item-modal" title="Excluir item" message="Tem certeza que deseja excluir este item não catalogado?">
+        <x-danger-button type="button" wire:click="removeUncatalogued({{ (int) $confirmingUncatalogued }})" class="w-full justify-center sm:ml-3 sm:w-auto">Excluir</x-danger-button>
+    </x-confirm-modal>
 </div>
