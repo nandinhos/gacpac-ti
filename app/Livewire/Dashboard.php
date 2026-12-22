@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Enums\AssetStatus;
 use App\Models\Asset;
 use App\Models\CustodyLog;
 use App\Models\MaintenanceRecord;
@@ -25,7 +26,7 @@ class Dashboard extends Component
 
         return view('livewire.dashboard', [
             'totalAssets' => Asset::count(),
-            'assetsInUse' => Asset::where('status', 'EM_USO')->count(),
+            'assetsInUse' => Asset::where('status', AssetStatus::EM_USO)->count(),
             'activeCustodies' => CustodyLog::open()->count(),
             'totalMilUsers' => User::count(),
             'totalSectors' => Sector::count(),

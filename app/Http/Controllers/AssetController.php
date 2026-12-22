@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AssetStatus;
 use App\Http\Resources\AssetResource;
 use App\Models\Asset;
+use App\Models\Category;
 use App\Services\AssetService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Validation\Rule;
 
 class AssetController extends Controller
 {
@@ -34,10 +37,10 @@ class AssetController extends Controller
             'serial_number' => ['nullable', 'string', 'unique:assets,serial_number'],
             'category_id' => ['required', 'exists:categories,id'],
             'sector_id' => ['required', 'exists:sectors,id'],
-            'status' => ['required', 'string'],
+            'status' => ['required', Rule::enum(AssetStatus::class)],
         ]);
 
-        $validated['category'] = \App\Models\Category::find($validated['category_id'])->name;
+        $validated['category'] = Category::find($validated['category_id'])->name;
 
         return new AssetResource($this->service->create($validated));
     }
@@ -60,7 +63,7 @@ class AssetController extends Controller
             'serial_number' => ['nullable', 'string', 'unique:assets,serial_number,'.$asset->id],
             'category_id' => ['sometimes', 'exists:categories,id'],
             'sector_id' => ['sometimes', 'exists:sectors,id'],
-            'status' => ['sometimes', 'string'],
+            'status' => ['sometimes', Rule::enum(AssetStatus::class)],
         ]);
 
         return new AssetResource($this->service->update($asset, $validated));

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Reports;
 
+use App\Enums\AssetStatus;
 use App\Models\Category;
 use App\Models\Sector;
 use App\Models\User;
@@ -29,6 +30,7 @@ class Index extends Component
     public function render()
     {
         return view('livewire.reports.index', [
+            'statuses' => AssetStatus::cases(),
             'sectors' => Sector::orderBy('code')->get(),
             'categories' => Category::orderBy('name')->get(),
             'users' => User::orderBy('name')->get(),

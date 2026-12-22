@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Asset;
+use App\Models\MaintenanceRecord;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -16,7 +17,7 @@ class ReportTest extends TestCase
         $user = User::factory()->create();
         $this->actingAs($user);
 
-        Asset::factory()->create(['name' => 'Notebook Dell', 'status' => 'active']);
+        Asset::factory()->create(['name' => 'Notebook Dell', 'status' => 'DISPONIVEL']);
 
         $response = $this->get(route('reports.assets'));
 
@@ -29,10 +30,10 @@ class ReportTest extends TestCase
         $user = User::factory()->create();
         $this->actingAs($user);
 
-        $asset1 = Asset::factory()->create(['name' => 'Notebook Dell', 'status' => 'active']);
-        $asset2 = Asset::factory()->create(['name' => 'Cadeira Ergonômica', 'status' => 'archived']);
+        $asset1 = Asset::factory()->create(['name' => 'Notebook Dell', 'status' => 'DISPONIVEL']);
+        $asset2 = Asset::factory()->create(['name' => 'Cadeira Ergonômica', 'status' => 'BAIXADO']);
 
-        $response = $this->get(route('reports.assets', ['status' => 'active']));
+        $response = $this->get(route('reports.assets', ['status' => 'DISPONIVEL']));
 
         $response->assertStatus(200);
         $response->assertHeader('content-type', 'application/pdf');
@@ -47,7 +48,7 @@ class ReportTest extends TestCase
         $asset = Asset::factory()->create();
 
         // Criar registro manualmente caso não tenha factory
-        \App\Models\MaintenanceRecord::create([
+        MaintenanceRecord::create([
             'asset_id' => $asset->id,
             'type' => 'preventive',
             'date' => now(),
@@ -67,7 +68,7 @@ class ReportTest extends TestCase
         $user = User::factory()->create();
         $this->actingAs($user);
 
-        $militaryUser = \App\Models\User::factory()->create();
+        $militaryUser = User::factory()->create();
         $asset = Asset::factory()->create(['custodian_user_id' => $militaryUser->id]);
 
         $response = $this->get(route('reports.term', ['user_id' => $militaryUser->id]));

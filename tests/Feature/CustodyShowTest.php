@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\AssetStatus;
 use App\Livewire\Custody\PrintCautela;
 use App\Livewire\Custody\Show;
 use App\Models\Asset;
@@ -11,6 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class CustodyShowTest extends TestCase
@@ -25,7 +27,7 @@ class CustodyShowTest extends TestCase
     {
         parent::setUp();
 
-        \Spatie\Permission\Models\Role::create(['name' => 'admin']);
+        Role::create(['name' => 'admin']);
         $this->user = User::factory()->create();
         $this->user->assignRole('admin');
 
@@ -145,7 +147,7 @@ class CustodyShowTest extends TestCase
         $asset->refresh();
 
         $this->assertNotNull($this->custody->checkin_date);
-        $this->assertEquals('DISPONIVEL', $asset->status);
+        $this->assertSame(AssetStatus::DISPONIVEL, $asset->status);
     }
 
     public function test_checkin_requires_justification(): void

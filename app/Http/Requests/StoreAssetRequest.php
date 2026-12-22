@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\AssetStatus;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -18,7 +20,7 @@ class StoreAssetRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
@@ -37,9 +39,7 @@ class StoreAssetRequest extends FormRequest
                 'COMPUTACAO', 'PERIFERICOS', 'REDE', 'COMUNICACAO',
                 'AUDIOVISUAL', 'ARMAZENAMENTO', 'OUTROS',
             ])],
-            'status' => ['required', 'string', Rule::in([
-                'DISPONIVEL', 'EM_USO', 'MANUTENCAO', 'BAIXADO', 'EXTRAVIADO',
-            ])],
+            'status' => ['required', 'string', Rule::enum(AssetStatus::class)],
             'condition' => ['required', 'string', Rule::in([
                 'NOVO', 'BOM', 'REGULAR', 'RUIM', 'INSERVIVEL',
             ])],

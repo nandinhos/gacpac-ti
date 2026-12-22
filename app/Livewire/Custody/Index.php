@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Custody;
 
+use App\Enums\AssetStatus;
 use App\Models\CustodyLog;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Url;
@@ -34,7 +35,7 @@ class Index extends Component
                 DB::transaction(function () use ($custody) {
                     // Restore assets to available if custody is deleted and was open
                     if (! $custody->checkin_date) {
-                        $custody->assets()->update(['status' => 'DISPONIVEL']);
+                        $custody->assets()->update(['status' => AssetStatus::DISPONIVEL]);
                     }
                     $custody->assets()->detach();
                     $custody->delete();

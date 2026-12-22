@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\AssetStatus;
 use App\Livewire\Custody\Create;
 use App\Livewire\Custody\Edit;
 use App\Livewire\Custody\Index;
@@ -54,7 +55,7 @@ class CustodyModuleTest extends TestCase
         ]);
 
         // Verify asset status updated
-        $this->assertEquals('EM_USO', $asset->fresh()->status);
+        $this->assertSame(AssetStatus::EM_USO, $asset->fresh()->status);
         $this->assertEquals($militaryUser->id, $asset->fresh()->custodian_user_id);
     }
 
@@ -93,7 +94,7 @@ class CustodyModuleTest extends TestCase
             ->assertHasNoErrors();
 
         $this->assertTrue($custody->assets->contains($asset));
-        $this->assertEquals('EM_USO', $asset->fresh()->status);
+        $this->assertSame(AssetStatus::EM_USO, $asset->fresh()->status);
     }
 
     #[Test]
@@ -110,7 +111,7 @@ class CustodyModuleTest extends TestCase
             ->assertHasNoErrors();
 
         $this->assertFalse($custody->assets->contains($asset));
-        $this->assertEquals('DISPONIVEL', $asset->fresh()->status);
+        $this->assertSame(AssetStatus::DISPONIVEL, $asset->fresh()->status);
         $this->assertNull($asset->fresh()->custodian_user_id);
     }
 
@@ -128,7 +129,7 @@ class CustodyModuleTest extends TestCase
             ->assertRedirect(route('custody.index'));
 
         $this->assertNotNull($custody->fresh()->checkin_date);
-        $this->assertEquals('DISPONIVEL', $asset->fresh()->status);
+        $this->assertSame(AssetStatus::DISPONIVEL, $asset->fresh()->status);
         $this->assertNull($asset->fresh()->custodian_user_id);
     }
 }

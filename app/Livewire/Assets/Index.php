@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Assets;
 
+use App\Enums\AssetStatus;
 use App\Models\Asset;
 use App\Models\Sector;
 use Livewire\Attributes\Url;
@@ -106,7 +107,7 @@ class Index extends Component
                 ->paginate(10),
             'sectors' => Sector::orderBy('name')->get(),
             'types' => ['COMPUTADOR', 'NOTEBOOK', 'MONITOR', 'IMPRESSORA', 'PERIFERICO', 'REDE', 'NOBREAK', 'OUTRO'],
-            'statuses' => ['DISPONIVEL', 'EM_USO', 'MANUTENCAO', 'BAIXADO', 'EXTRAVIADO'],
+            'statuses' => AssetStatus::cases(),
         ])->layout('layouts.sgaiti');
     }
 }

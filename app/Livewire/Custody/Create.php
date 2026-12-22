@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Custody;
 
+use App\Enums\AssetStatus;
 use App\Models\Asset;
 use App\Models\CustodyLog;
 use App\Models\User;
@@ -37,7 +38,7 @@ class Create extends Component
 
     public function getAvailableAssetsProperty()
     {
-        return Asset::where('status', 'DISPONIVEL')
+        return Asset::where('status', AssetStatus::DISPONIVEL)
             ->where(function ($query) {
                 $query->where('name', 'like', '%'.$this->searchAsset.'%')
                     ->orWhere('qr_code', 'like', '%'.$this->searchAsset.'%')
@@ -72,7 +73,7 @@ class Create extends Component
                 $unavailableAssets = Asset::whereIn('id', $this->selectedAssets)
                     ->lockForUpdate()
                     ->get()
-                    ->where('status', '!=', 'DISPONIVEL')
+                    ->where('status', '!=', AssetStatus::DISPONIVEL)
                     ->count();
 
                 if ($unavailableAssets > 0) {
@@ -88,7 +89,7 @@ class Create extends Component
 
                 $custody->assets()->attach($this->selectedAssets);
 
-                Asset::whereIn('id', $this->selectedAssets)->update(['status' => 'EM_USO', 'custodian_user_id' => $this->user_id]);
+                Asset::whereIn('id', $this->selectedAssets)->update(['status' => AssetStatus::EM_USO, 'custodian_user_id' => $this->user_id]);
             });
 
             return redirect()->route('custody.index');

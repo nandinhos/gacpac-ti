@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\AssetStatus;
 use App\Models\Asset;
 use App\Models\InventoryAsset;
 use App\Models\InventoryRecord;
@@ -111,7 +112,7 @@ class InventorySeeder extends Seeder
         foreach ($inventory4Assets as $asset) {
             $status = 'found';
             $notes = null;
-            if ($asset->status === 'Em Uso') {
+            if ($asset->status === AssetStatus::EM_USO) {
                 $notes = 'Ativo em cautela com militar.';
             }
             InventoryAsset::create([

@@ -2,8 +2,10 @@
 
 namespace App\Livewire\Assets;
 
+use App\Enums\AssetStatus;
 use App\Models\Asset;
 use App\Models\Sector;
+use Illuminate\Validation\Rule;
 use Livewire\Component;
 
 class Create extends Component
@@ -28,7 +30,7 @@ class Create extends Component
     public string $category = 'TI';
 
     // Status & Location
-    public string $status = 'DISPONIVEL';
+    public string $status = AssetStatus::DISPONIVEL->value;
 
     public string $condition = 'NOVO';
 
@@ -69,7 +71,7 @@ class Create extends Component
             'type' => ['required', 'string'],
             'category' => ['required', 'string'],
 
-            'status' => ['required', 'string'],
+            'status' => ['required', Rule::enum(AssetStatus::class)],
             'condition' => ['required', 'string'],
             'sector_id' => ['nullable', 'exists:sectors,id'],
             'location' => ['nullable', 'string', 'max:255'],
@@ -90,7 +92,7 @@ class Create extends Component
         return view('livewire.assets.create', [
             'sectors' => Sector::where('is_active', true)->orderBy('name')->get(),
             'types' => ['COMPUTADOR', 'MONITOR', 'IMPRESSORA', 'PERIFERICO', 'REDE', 'NOBREAK', 'OUTRO'],
-            'statuses' => ['DISPONIVEL', 'EM_USO', 'MANUTENCAO', 'BAIXADO'],
+            'statuses' => AssetStatus::cases(),
             'conditions' => ['NOVO', 'BOM', 'REGULAR', 'RUIM', 'SUCATA'],
         ])->layout('layouts.sgaiti');
     }

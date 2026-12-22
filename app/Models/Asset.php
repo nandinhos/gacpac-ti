@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\AssetStatus;
 use App\Traits\Auditable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -58,6 +59,7 @@ class Asset extends Model
     ];
 
     protected $casts = [
+        'status' => AssetStatus::class,
         'acquisition_date' => 'date',
         'warranty_expiry' => 'date',
         'purchase_value' => 'decimal:2',

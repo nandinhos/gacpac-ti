@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\AssetStatus;
 use App\Livewire\Maintenance\Create;
 use App\Livewire\Maintenance\Index;
 use App\Models\Asset;
@@ -106,7 +107,7 @@ class MaintenanceTest extends TestCase
             ->assertHasNoErrors();
 
         $this->assertEquals($destination->id, $asset->fresh()->sector_id);
-        $this->assertEquals('MANUTENCAO', $asset->fresh()->status);
+        $this->assertSame(AssetStatus::MANUTENCAO, $asset->fresh()->status);
     }
 
     #[Test]
@@ -127,7 +128,7 @@ class MaintenanceTest extends TestCase
 
         $this->assertNotNull($currentSectorId);
         $this->assertEquals($currentSectorId, $asset->fresh()->sector_id);
-        $this->assertEquals('MANUTENCAO', $asset->fresh()->status);
+        $this->assertSame(AssetStatus::MANUTENCAO, $asset->fresh()->status);
     }
 
     #[Test]

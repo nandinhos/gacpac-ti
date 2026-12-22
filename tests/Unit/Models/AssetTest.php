@@ -7,6 +7,7 @@ use App\Models\AssetPhoto;
 use App\Models\CustodyLog;
 use App\Models\MaintenanceRecord;
 use App\Models\Sector;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -23,7 +24,7 @@ class AssetTest extends TestCase
             'description' => 'Notebook para uso administrativo',
             'qr_code' => 'QR001',
             'sector_id' => $sector->id,
-            'status' => 'Disponível',
+            'status' => 'DISPONIVEL',
             'condition' => 'Bom',
             'acquisition_date' => '2024-01-15',
             'acquisition_value' => 2500.00,
@@ -73,7 +74,7 @@ class AssetTest extends TestCase
     {
         Asset::factory()->create(['qr_code' => 'QR001']);
 
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
         Asset::factory()->create(['qr_code' => 'QR001']);
     }
 

@@ -37,9 +37,9 @@
                             <label class="block text-sm font-medium text-gray-700">Status</label>
                             <select name="status" wire:model="assetFilters.status" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-fab-blue focus:ring focus:ring-fab-blue focus:ring-opacity-50">
                                 <option value="">Todos</option>
-                                <option value="active">Ativo</option>
-                                <option value="maintenance">Em Manutenção</option>
-                                <option value="archived">Arquivado</option>
+                                @foreach($statuses as $statusOption)
+                                    <option value="{{ $statusOption->value }}">{{ $statusOption->label() }}</option>
+                                @endforeach
                             </select>
                         </div>
                         <div class="pt-2">

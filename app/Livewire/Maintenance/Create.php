@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Maintenance;
 
+use App\Enums\AssetStatus;
 use App\Models\Asset;
 use App\Models\MaintenanceRecord;
 use App\Models\Sector;
@@ -59,7 +60,7 @@ class Create extends Component
 
         // Lógica de Status, Setor e Modificação
         $updateData = [
-            'status' => 'MANUTENCAO',
+            'status' => AssetStatus::MANUTENCAO,
         ];
 
         // Sem setor escolhido, o ativo permanece onde está.

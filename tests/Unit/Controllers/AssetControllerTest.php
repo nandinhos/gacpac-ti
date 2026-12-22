@@ -3,10 +3,13 @@
 namespace Tests\Unit\Controllers;
 
 use App\Models\Asset;
+use App\Models\Category;
 use App\Models\Sector;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class AssetControllerTest extends TestCase
@@ -18,10 +21,10 @@ class AssetControllerTest extends TestCase
         parent::setUp();
 
         // Create and authenticate a user
-        $role = \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'admin']);
+        $role = Role::firstOrCreate(['name' => 'admin']);
         $permissions = ['assets.view', 'assets.create', 'assets.edit', 'assets.delete'];
         foreach ($permissions as $permission) {
-            \Spatie\Permission\Models\Permission::firstOrCreate(['name' => $permission]);
+            Permission::firstOrCreate(['name' => $permission]);
         }
         $role->syncPermissions($permissions);
 
@@ -35,7 +38,7 @@ class AssetControllerTest extends TestCase
 
     public function test_index_returns_paginated_assets()
     {
-        $category = \App\Models\Category::factory()->create();
+        $category = Category::factory()->create();
         $sector = Sector::factory()->create();
         Asset::factory()->count(15)->create(['sector_id' => $sector->id, 'category_id' => $category->id]);
 
@@ -58,7 +61,7 @@ class AssetControllerTest extends TestCase
 
     public function test_store_creates_new_asset()
     {
-        $category = \App\Models\Category::factory()->create();
+        $category = Category::factory()->create();
         $sector = Sector::factory()->create();
 
         $assetData = [
@@ -69,7 +72,7 @@ class AssetControllerTest extends TestCase
             'serial_number' => 'DL123456789',
             'category_id' => $category->id,
             'sector_id' => $sector->id,
-            'status' => 'Disponível',
+            'status' => 'DISPONIVEL',
         ];
 
         $response = $this->postJson('/api/assets', $assetData);
@@ -85,7 +88,7 @@ class AssetControllerTest extends TestCase
 
     public function test_show_returns_asset_with_relationships()
     {
-        $category = \App\Models\Category::factory()->create();
+        $category = Category::factory()->create();
         $sector = Sector::factory()->create();
         $asset = Asset::factory()->create(['sector_id' => $sector->id, 'category_id' => $category->id]);
 
@@ -105,13 +108,13 @@ class AssetControllerTest extends TestCase
 
     public function test_update_modifies_existing_asset()
     {
-        $category = \App\Models\Category::factory()->create();
+        $category = Category::factory()->create();
         $sector = Sector::factory()->create();
         $asset = Asset::factory()->create(['sector_id' => $sector->id, 'category_id' => $category->id]);
 
         $updateData = [
             'name' => 'Notebook Dell Atualizado',
-            'status' => 'Em Manutenção',
+            'status' => 'MANUTENCAO',
         ];
 
         $response = $this->putJson("/api/assets/{$asset->id}", $updateData);
@@ -122,13 +125,13 @@ class AssetControllerTest extends TestCase
         $this->assertDatabaseHas('assets', [
             'id' => $asset->id,
             'name' => 'Notebook Dell Atualizado',
-            'status' => 'Em Manutenção',
+            'status' => 'MANUTENCAO',
         ]);
     }
 
     public function test_destroy_deletes_asset()
     {
-        $category = \App\Models\Category::factory()->create();
+        $category = Category::factory()->create();
         $sector = Sector::factory()->create();
         $asset = Asset::factory()->create(['sector_id' => $sector->id, 'category_id' => $category->id]);
 
@@ -142,7 +145,7 @@ class AssetControllerTest extends TestCase
 
     public function test_get_by_qr_code_returns_asset()
     {
-        $category = \App\Models\Category::factory()->create();
+        $category = Category::factory()->create();
         $sector = Sector::factory()->create();
         $asset = Asset::factory()->create([
             'sector_id' => $sector->id,

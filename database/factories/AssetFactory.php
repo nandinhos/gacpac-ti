@@ -2,11 +2,13 @@
 
 namespace Database\Factories;
 
+use App\Enums\AssetStatus;
+use App\Models\Asset;
 use App\Models\Sector;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Asset>
+ * @extends Factory<Asset>
  */
 class AssetFactory extends Factory
 {
@@ -37,9 +39,7 @@ class AssetFactory extends Factory
                 'COMPUTACAO', 'PERIFERICOS', 'REDE', 'COMUNICACAO',
                 'AUDIOVISUAL', 'ARMAZENAMENTO', 'OUTROS',
             ]),
-            'status' => $this->faker->randomElement([
-                'DISPONIVEL', 'EM_USO', 'MANUTENCAO', 'BAIXADO', 'EXTRAVIADO',
-            ]),
+            'status' => $this->faker->randomElement(AssetStatus::cases()),
             'condition' => $this->faker->randomElement([
                 'NOVO', 'BOM', 'REGULAR', 'RUIM', 'INSERVIVEL',
             ]),

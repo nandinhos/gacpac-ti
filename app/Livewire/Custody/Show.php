@@ -2,7 +2,9 @@
 
 namespace App\Livewire\Custody;
 
+use App\Enums\AssetStatus;
 use App\Models\CustodyLog;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -135,7 +137,7 @@ class Show extends Component
             'checkinJustification.min' => 'O motivo deve ter pelo menos 5 caracteres.',
         ]);
 
-        \Illuminate\Support\Facades\DB::transaction(function () {
+        DB::transaction(function () {
             $this->custodyLog->update([
                 'checkin_date' => now(),
                 'notes' => $this->custodyLog->notes
@@ -145,7 +147,7 @@ class Show extends Component
 
             // Release assets
             foreach ($this->custodyLog->assets as $asset) {
-                $asset->update(['status' => 'DISPONIVEL', 'custodian_user_id' => null]);
+                $asset->update(['status' => AssetStatus::DISPONIVEL, 'custodian_user_id' => null]);
             }
         });
 

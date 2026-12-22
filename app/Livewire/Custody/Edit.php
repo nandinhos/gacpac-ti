@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Custody;
 
+use App\Enums\AssetStatus;
 use App\Models\Asset;
 use App\Models\CustodyLog;
 use Illuminate\Support\Facades\DB;
@@ -35,7 +36,7 @@ class Edit extends Component
 
     public function getAvailableAssetsProperty()
     {
-        return Asset::where('status', 'DISPONIVEL')
+        return Asset::where('status', AssetStatus::DISPONIVEL)
             ->where(function ($query) {
                 $query->where('name', 'like', '%'.$this->searchAsset.'%')
                     ->orWhere('qr_code', 'like', '%'.$this->searchAsset.'%')
@@ -51,7 +52,7 @@ class Edit extends Component
             return;
         }
 
-        if ($asset->status !== 'DISPONIVEL') {
+        if ($asset->status !== AssetStatus::DISPONIVEL) {
             $this->addError('searchAsset', 'Asset is not available.');
 
             return;
@@ -59,7 +60,7 @@ class Edit extends Component
 
         DB::transaction(function () use ($asset) {
             $this->custodyLog->assets()->attach($asset->id);
-            $asset->update(['status' => 'EM_USO', 'custodian_user_id' => $this->custodyLog->user_id]);
+            $asset->update(['status' => AssetStatus::EM_USO, 'custodian_user_id' => $this->custodyLog->user_id]);
         });
 
         $this->searchAsset = '';
@@ -73,7 +74,7 @@ class Edit extends Component
 
         DB::transaction(function () use ($asset) {
             $this->custodyLog->assets()->detach($asset->id);
-            $asset->update(['status' => 'DISPONIVEL', 'custodian_user_id' => null]);
+            $asset->update(['status' => AssetStatus::DISPONIVEL, 'custodian_user_id' => null]);
         });
     }
 
@@ -86,7 +87,7 @@ class Edit extends Component
 
             // Release assets
             foreach ($this->custodyLog->assets as $asset) {
-                $asset->update(['status' => 'DISPONIVEL', 'custodian_user_id' => null]);
+                $asset->update(['status' => AssetStatus::DISPONIVEL, 'custodian_user_id' => null]);
             }
         });
 

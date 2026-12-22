@@ -154,7 +154,7 @@
                                 <x-input-label for="status" :value="__('Status')" />
                                 <select wire:model="status" id="status" class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
                                     @foreach($statuses as $statusOption)
-                                        <option value="{{ $statusOption }}">{{ $statusOption }}</option>
+                                        <option value="{{ $statusOption->value }}">{{ $statusOption->label() }}</option>
                                     @endforeach
                                 </select>
                                 <x-input-error :messages="$errors->get('status')" class="mt-2" />

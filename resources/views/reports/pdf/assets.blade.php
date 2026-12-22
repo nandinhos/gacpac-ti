@@ -8,7 +8,7 @@
         @else
             {{-- TODO: Melhorar exibição dos filtros com nomes amigáveis --}}
             @if(!empty($filters['category_id'])) Categoria: {{ $filters['category_id'] }} @endif
-            @if(!empty($filters['status'])) Status: {{ $filters['status'] }} @endif
+            @if(!empty($filters['status'])) Status: {{ \App\Enums\AssetStatus::tryFrom($filters['status'])?->label() ?? $filters['status'] }} @endif
         @endif
         <br>
         <strong>Total de Registros:</strong> {{ $assets->count() }}
@@ -40,21 +40,7 @@
                     <td>{{ $asset->category->name ?? '-' }}</td>
                     <td>{{ $asset->sector->name ?? '-' }}</td>
                     <td>
-                        @php
-                            $badgeClass = match($asset->status) {
-                                'active' => 'badge-green',
-                                'maintenance' => 'badge-red',
-                                'archived' => 'badge-gray',
-                                default => 'badge-blue'
-                            };
-                            $statusLabel = match($asset->status) {
-                                'active' => 'Ativo',
-                                'maintenance' => 'Manutenção',
-                                'archived' => 'Arquivado',
-                                default => $asset->status
-                            };
-                        @endphp
-                        <span class="badge {{ $badgeClass }}">{{ $statusLabel }}</span>
+                        <span class="badge" style="{{ $asset->status->pdfStyle() }}">{{ $asset->status->label() }}</span>
                     </td>
                     <td>{{ $asset->acquisition_date ? \Carbon\Carbon::parse($asset->acquisition_date)->format('d/m/Y') : '-' }}</td>
                     <td style="text-align: right;">{{ $asset->cost ? 'R$ ' . number_format($asset->cost, 2, ',', '.') : '-' }}</td>
