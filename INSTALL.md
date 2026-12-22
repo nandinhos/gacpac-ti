@@ -41,18 +41,39 @@ docker compose up -d --build
 
 Serviços: `laravel.test` (PHP 8.4 + Nginx) e `pgsql` (PostgreSQL).
 
-### 4. Chave, banco e dados iniciais
+### 4. Chave, banco e primeiro administrador
 
 ```bash
 docker compose exec laravel.test php artisan key:generate
 docker compose exec laravel.test php artisan migrate --seed
 docker compose exec laravel.test php artisan storage:link
+docker compose exec laravel.test php artisan app:criar-admin
 ```
 
-Os seeders criam papéis (`admin`, `gestor_ti`, `responsavel_setor`, `usuario`), setores de exemplo e o usuário administrador:
+O `--seed` cria apenas os papéis (`admin`, `operator`, `auditor`, `viewer`) e as permissões: o banco nasce sem usuários e sem dados fictícios.
 
-- **Login:** `admin@gac.pac.br`
-- **Senha:** `admin123` (ambiente local — troque em produção)
+O `app:criar-admin` pede nome, e-mail (em minúsculas) e senha (não aparece na tela; mínimo de 8 caracteres) e cria o usuário ativo com o papel `admin`. Não existe senha padrão nem tela de cadastro público: os demais usuários são criados pelo administrador em `/admin/users`.
+
+#### Usuários de teste (opcional)
+
+Só para desenvolvimento e homologação. Defina as duas senhas no `.env` (não as grave no repositório):
+
+```env
+TESTE_SUPERADMIN_SENHA=
+TESTE_USUARIO_SENHA=
+```
+
+```bash
+docker compose exec laravel.test php artisan config:clear
+docker compose exec laravel.test php artisan db:seed --class=UsuariosDeTesteSeeder
+```
+
+| E-mail | Papel | Senha |
+|---|---|---|
+| `superadmin@gacpac.test` | `admin` | valor de `TESTE_SUPERADMIN_SENHA` |
+| `usuario@gacpac.test` | `operator` | valor de `TESTE_USUARIO_SENHA` |
+
+Rodar de novo não duplica: atualiza os dois usuários com as senhas atuais. O seeder se recusa a rodar com `APP_ENV=production` ou sem as senhas definidas.
 
 ### 5. Assets do frontend
 
@@ -67,7 +88,7 @@ Para desenvolvimento com hot-reload, use `npm run dev` em vez de `build` (o Vite
 
 - App: http://localhost:8900/login
 - Health check: http://localhost:8900/up (esperado: `200`)
-- Testes: `docker compose exec laravel.test php artisan test` (esperado: 151 passando, 0 falhas)
+- Testes: `docker compose exec laravel.test php artisan test` (esperado: 0 falhas)
 
 ## Ferramentas de IA (MCP — opcional, padronizado)
 

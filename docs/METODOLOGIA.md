@@ -66,7 +66,7 @@ Com IA, ative o modo orquestrador no início da conversa conforme o [QUICKSTART]
 ## Papéis no projeto
 
 - **admin** — acesso total · **operator** — operação diária · **auditor** — leitura e fiscalização · **viewer** — leitura básica
-- Conta seed local: `admin@gac.pac.br` / `admin123` (trocar em qualquer ambiente exposto)
+- Sem senha padrão: o primeiro administrador nasce de `php artisan app:criar-admin`; usuários de teste, do `UsuariosDeTesteSeeder` (ver [INSTALL.md](../INSTALL.md))
 
 ## Ordem de leitura para começar bem
 

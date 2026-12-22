@@ -75,7 +75,7 @@ CRUD padrão (`index/store/show/update/destroy`):
 # 1. Login (retorna o token no JSON)
 curl -s -X POST http://localhost:8900/api/login \
   -H 'Content-Type: application/json' \
-  -d '{"email":"admin@gac.pac.br","password":"admin123"}'
+  -d '{"email":"<seu-e-mail>","password":"<sua-senha>"}'
 
 # 2. Listar ativos com o token
 curl -s http://localhost:8900/api/assets \

@@ -10,20 +10,10 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seed the application's database.
+     * Banco novo nasce só com papéis e permissões, sem usuários nem dados fictícios.
      */
     public function run(): void
     {
-        $this->call([
-            SectorSeeder::class,
-            CategorySeeder::class,
-            UserSeeder::class,
-            AdminUserSeeder::class,
-            AssetSeeder::class,
-            CustodyLogSeeder::class,
-            InventorySeeder::class,
-            MaintenanceRecordSeeder::class,
-            RolesAndPermissionsSeeder::class,
-        ]);
+        $this->call(RolesAndPermissionsSeeder::class);
     }
 }

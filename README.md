@@ -38,19 +38,21 @@ Pré-requisitos: Docker + Docker Compose (Sail cuida do resto).
 # 1. Subir os containers
 docker compose up -d --build
 
-# 2. Gerar chave, migrar e popular (dentro do Sail)
+# 2. Gerar chave, migrar e criar papéis e permissões (dentro do Sail)
 docker compose exec laravel.test php artisan key:generate
 docker compose exec laravel.test php artisan migrate --seed
 docker compose exec laravel.test php artisan storage:link
+docker compose exec laravel.test php artisan app:criar-admin   # pede nome, e-mail e senha
 
 # 3. Frontend (primeira vez ou após mudar CSS/JS)
 docker compose exec laravel.test npm install
 docker compose exec laravel.test npm run build
 
 # 4. Acessar
-# http://localhost:8900/login
-# admin@gac.pac.br / admin123 (seed local — troque em produção)
+# http://localhost:8900/login (com o administrador criado no passo 2)
 ```
+
+O banco novo nasce sem dados fictícios e sem usuários. Não existe senha padrão. Usuários de teste (só fora de produção): veja o [INSTALL.md](./INSTALL.md#usuários-de-teste-opcional).
 
 Guia completo: [INSTALL.md](./INSTALL.md)
 
@@ -75,7 +77,7 @@ Guia completo: [INSTALL.md](./INSTALL.md)
 │   └── api.php             # 52 rotas API REST (prefixo api.)
 ├── database/
 │   ├── migrations/         # Schema PostgreSQL
-│   └── seeders/            # Admin, papéis, setores, dados de exemplo
+│   └── seeders/            # Papéis e permissões, usuários de teste e dados de exemplo
 ├── tests/                  # Suíte automatizada (Feature + Unit)
 ├── docs/                   # Documentação técnica
 └── docker/                 # nginx.conf do Sail
@@ -112,7 +114,7 @@ Referência completa: [docs/API.md](./docs/API.md)
 docker compose exec laravel.test php artisan test
 ```
 
-Suíte com 151 testes (Feature + Unit) cobrindo auth, ativos, fotos, cautelas, API e permissões. Nenhum teste deve ser pulado ou removido para "fazer passar" — teste vermelho é requisito a corrigir.
+Suíte automatizada (Feature + Unit) cobrindo auth, ativos, fotos, cautelas, API e permissões. Nenhum teste deve ser pulado ou removido para "fazer passar" — teste vermelho é requisito a corrigir.
 
 ---
 

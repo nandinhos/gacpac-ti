@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -50,35 +49,5 @@ class RolesAndPermissionsSeeder extends Seeder
 
         Role::firstOrCreate(['name' => 'viewer', 'guard_name' => $guard])
             ->syncPermissions(['assets.view']);
-
-        // Create Admin User
-        $user = User::updateOrCreate(
-            ['email' => 'admin@sgaiti.com'],
-            [
-                'name' => 'Administrador',
-                'password' => bcrypt('password'),
-                'rank' => 'Cel',
-                'force' => 'FAB',
-                'organization' => 'GAC-PAC',
-                'is_active' => true,
-                'is_military' => true,
-            ]
-        );
-        $user->assignRole('admin');
-
-        // Garante o seu usuário nandinhos@gmail.com como admin também
-        $nando = User::updateOrCreate(
-            ['email' => 'nandinhos@gmail.com'],
-            [
-                'name' => 'Nando Dev',
-                'password' => bcrypt('password'),
-                'rank' => 'Cel',
-                'force' => 'FAB',
-                'organization' => 'GAC-PAC',
-                'is_active' => true,
-                'is_military' => true,
-            ]
-        );
-        $nando->assignRole('admin');
     }
 }

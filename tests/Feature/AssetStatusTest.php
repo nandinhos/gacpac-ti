@@ -15,6 +15,13 @@ use App\Models\Category;
 use App\Models\CustodyLog;
 use App\Models\Sector;
 use App\Models\User;
+use Database\Seeders\AssetSeeder;
+use Database\Seeders\CategorySeeder;
+use Database\Seeders\CustodyLogSeeder;
+use Database\Seeders\InventorySeeder;
+use Database\Seeders\MaintenanceRecordSeeder;
+use Database\Seeders\SectorSeeder;
+use Database\Seeders\UserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -93,7 +100,16 @@ class AssetStatusTest extends TestCase
 
     public function test_seeders_create_assets_with_enum_statuses(): void
     {
-        $this->seed();
+        // Os seeders de exemplo não fazem mais parte do DatabaseSeeder
+        $this->seed([
+            SectorSeeder::class,
+            CategorySeeder::class,
+            UserSeeder::class,
+            AssetSeeder::class,
+            CustodyLogSeeder::class,
+            InventorySeeder::class,
+            MaintenanceRecordSeeder::class,
+        ]);
 
         $statuses = DB::table('assets')->distinct()->pluck('status')->all();
 
