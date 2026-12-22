@@ -6,7 +6,8 @@ use App\Enums\AssetStatus;
 use App\Models\Asset;
 use App\Models\CustodyLog;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
+use App\Services\CustodyService;
+use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 
 class Create extends Component
@@ -16,8 +17,6 @@ class Create extends Component
     public $checkout_date;
 
     public $notes;
-
-    public $cautela_number;
 
     // Asset Selection
     public $searchAsset = '';
@@ -29,13 +28,6 @@ class Create extends Component
         $this->authorize('create', CustodyLog::class);
 
         $this->checkout_date = date('Y-m-d');
-        $this->generateNumber();
-    }
-
-    public function generateNumber()
-    {
-        $lastId = CustodyLog::max('id') ?? 0;
-        $this->cautela_number = 'CAUTELA-'.date('Y').'-'.str_pad($lastId + 1, 4, '0', STR_PAD_LEFT);
     }
 
     public function getAvailableAssetsProperty()
@@ -59,7 +51,7 @@ class Create extends Component
         }
     }
 
-    public function save()
+    public function save(CustodyService $service)
     {
         $this->authorize('create', CustodyLog::class);
 
@@ -68,41 +60,22 @@ class Create extends Component
             'checkout_date' => 'required|date',
             'selectedAssets' => 'required|array|min:1',
             'selectedAssets.*' => 'exists:assets,id',
-            'cautela_number' => 'required|unique:custody_logs,cautela_number',
         ]);
 
         try {
-            DB::transaction(function () {
-                // Trava todos os selecionados e conta em PHP: o PostgreSQL recusa FOR UPDATE com agregação.
-                $unavailableAssets = Asset::whereIn('id', $this->selectedAssets)
-                    ->lockForUpdate()
-                    ->get()
-                    ->where('status', '!=', AssetStatus::DISPONIVEL)
-                    ->count();
-
-                if ($unavailableAssets > 0) {
-                    throw new \Exception('Um ou mais itens selecionados não estão mais disponíveis.');
-                }
-
-                $custody = CustodyLog::create([
-                    'cautela_number' => $this->cautela_number,
-                    'user_id' => $this->user_id,
-                    'checkout_date' => $this->checkout_date,
-                    'notes' => $this->notes,
-                ]);
-
-                $custody->assets()->attach($this->selectedAssets);
-
-                Asset::whereIn('id', $this->selectedAssets)->update(['status' => AssetStatus::EM_USO, 'custodian_user_id' => $this->user_id]);
-            });
-
-            return redirect()->route('custody.index');
-        } catch (\Exception $e) {
+            $service->create([
+                'user_id' => $this->user_id,
+                'checkout_date' => $this->checkout_date,
+                'notes' => $this->notes,
+            ], $this->selectedAssets);
+        } catch (ValidationException $e) {
             $this->addError('selectedAssets', $e->getMessage());
             $this->dispatch('assets-updated');
 
             return;
         }
+
+        return redirect()->route('custody.index');
     }
 
     public function render()

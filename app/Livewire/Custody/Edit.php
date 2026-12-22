@@ -5,7 +5,7 @@ namespace App\Livewire\Custody;
 use App\Enums\AssetStatus;
 use App\Models\Asset;
 use App\Models\CustodyLog;
-use Illuminate\Support\Facades\DB;
+use App\Services\CustodyService;
 use Livewire\Component;
 
 class Edit extends Component
@@ -48,58 +48,27 @@ class Edit extends Component
             ->get();
     }
 
-    public function addAsset(Asset $asset)
+    public function addAsset(Asset $asset, CustodyService $service)
     {
         $this->authorize('update', $this->custodyLog);
 
-        if ($this->custodyLog->checkin_date) {
-            return;
-        }
-
-        if ($asset->status !== AssetStatus::DISPONIVEL) {
-            $this->addError('searchAsset', 'Asset is not available.');
-
-            return;
-        }
-
-        DB::transaction(function () use ($asset) {
-            $this->custodyLog->assets()->attach($asset->id);
-            $asset->update(['status' => AssetStatus::EM_USO, 'custodian_user_id' => $this->custodyLog->user_id]);
-        });
+        $service->addAsset($this->custodyLog, $asset->id);
 
         $this->searchAsset = '';
     }
 
-    public function removeAsset(Asset $asset)
+    public function removeAsset(Asset $asset, CustodyService $service)
     {
         $this->authorize('update', $this->custodyLog);
 
-        if ($this->custodyLog->checkin_date) {
-            return;
-        }
-
-        $asset = $this->custodyLog->assets()->findOrFail($asset->id);
-
-        DB::transaction(function () use ($asset) {
-            $this->custodyLog->assets()->detach($asset->id);
-            $asset->update(['status' => AssetStatus::DISPONIVEL, 'custodian_user_id' => null]);
-        });
+        $service->removeAsset($this->custodyLog, $asset->id);
     }
 
-    public function closeCustody()
+    public function closeCustody(CustodyService $service)
     {
         $this->authorize('update', $this->custodyLog);
 
-        DB::transaction(function () {
-            $this->custodyLog->update([
-                'checkin_date' => now(),
-            ]);
-
-            // Release assets
-            foreach ($this->custodyLog->assets as $asset) {
-                $asset->update(['status' => AssetStatus::DISPONIVEL, 'custodian_user_id' => null]);
-            }
-        });
+        $service->checkin($this->custodyLog);
 
         return redirect()->route('custody.index');
     }

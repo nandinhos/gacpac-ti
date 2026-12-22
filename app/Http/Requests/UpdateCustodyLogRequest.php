@@ -19,14 +19,4 @@ class UpdateCustodyLogRequest extends FormRequest
             'signedTermUrl' => 'nullable|string|max:500',
         ];
     }
-
-    protected function passedValidation(): void
-    {
-        if ($this->has('termUrl')) {
-            $this->merge(['term_url' => $this->termUrl]);
-        }
-        if ($this->has('signedTermUrl')) {
-            $this->merge(['signed_term_url' => $this->signedTermUrl]);
-        }
-    }
 }

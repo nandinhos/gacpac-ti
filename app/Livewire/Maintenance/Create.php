@@ -6,6 +6,8 @@ use App\Enums\AssetStatus;
 use App\Models\Asset;
 use App\Models\MaintenanceRecord;
 use App\Models\Sector;
+use App\Services\MaintenanceService;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
 class Create extends Component
@@ -40,7 +42,7 @@ class Create extends Component
         $this->date = now()->format('Y-m-d');
     }
 
-    public function save()
+    public function save(MaintenanceService $service)
     {
         $this->authorize('create', MaintenanceRecord::class);
 
@@ -60,8 +62,6 @@ class Create extends Component
         $validated['asset_id'] = $this->asset->id;
         $validated['cost'] = $this->cost;
 
-        MaintenanceRecord::create($validated);
-
         // Lógica de Status, Setor e Modificação
         $updateData = [
             'status' => AssetStatus::MANUTENCAO,
@@ -76,7 +76,11 @@ class Create extends Component
             $updateData['is_modified'] = true;
         }
 
-        $this->asset->update($updateData);
+        // O registro e o novo status entram juntos, ainda sob a trava do ativo.
+        DB::transaction(function () use ($service, $validated, $updateData) {
+            $service->create($validated);
+            $this->asset->update($updateData);
+        });
 
         session()->flash('message', 'Manutenção registrada com sucesso. O status do ativo foi alterado para MANUTENÇÃO.');
 

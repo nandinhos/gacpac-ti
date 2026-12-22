@@ -322,6 +322,7 @@
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{{ __('Motivo da baixa') }}</label>
                         <textarea wire:model="checkinJustification" rows="3" class="w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 rounded-md shadow-sm" placeholder="Ex: Devolução programada, transferência de setor, fim de uso..."></textarea>
                         @error('checkinJustification') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                        <x-input-error :messages="$errors->get('custody')" />
                     </div>
                 </div>
                 <div class="bg-gray-50 dark:bg-gray-700 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">

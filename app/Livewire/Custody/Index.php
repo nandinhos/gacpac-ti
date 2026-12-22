@@ -2,9 +2,8 @@
 
 namespace App\Livewire\Custody;
 
-use App\Enums\AssetStatus;
 use App\Models\CustodyLog;
-use Illuminate\Support\Facades\DB;
+use App\Services\CustodyService;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -27,20 +26,16 @@ class Index extends Component
         $this->dispatch('open-confirm-delete-modal');
     }
 
-    public function delete()
+    // O botão da lista passa o id; o fluxo com modal usa confirmDelete()
+    public function delete(CustodyService $service, ?int $id = null)
     {
-        if ($this->confirmingDelete) {
-            $custody = CustodyLog::findOrFail($this->confirmingDelete);
+        $id ??= $this->confirmingDelete;
+
+        if ($id) {
+            $custody = CustodyLog::findOrFail($id);
             $this->authorize('delete', $custody);
 
-            DB::transaction(function () use ($custody) {
-                // Restore assets to available if custody is deleted and was open
-                if (! $custody->checkin_date) {
-                    $custody->assets()->update(['status' => AssetStatus::DISPONIVEL]);
-                }
-                $custody->assets()->detach();
-                $custody->delete();
-            });
+            $service->delete($custody);
             $this->confirmingDelete = null;
         }
         $this->dispatch('close-confirm-delete-modal');

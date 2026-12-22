@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreCustodyLogRequest;
+use App\Http\Requests\UpdateCustodyLogRequest;
 use App\Http\Resources\CustodyLogResource;
 use App\Models\CustodyLog;
 use App\Services\CustodyService;
@@ -27,11 +28,14 @@ class CustodyLogController extends Controller
     {
         $this->authorize('create', CustodyLog::class);
 
-        $log = $this->service->create($request->only([
-            'cautela_number', 'user_id', 'checkout_date', 'term_url', 'notes',
-        ]));
+        $data = $request->validated();
 
-        $log->assets()->attach($request->validated()['assetIds']);
+        $log = $this->service->create([
+            'user_id' => $data['userId'],
+            'checkout_date' => $data['checkoutDate'],
+            'term_url' => $data['termUrl'] ?? null,
+            'notes' => $data['notes'] ?? null,
+        ], $data['assetIds']);
 
         return new CustodyLogResource($log->load(['assets', 'user']));
     }
@@ -43,11 +47,34 @@ class CustodyLogController extends Controller
         return new CustodyLogResource($custodyLog->load(['assets', 'user']));
     }
 
+    public function update(UpdateCustodyLogRequest $request, CustodyLog $custodyLog): CustodyLogResource
+    {
+        $this->authorize('update', $custodyLog);
+
+        $columns = ['notes' => 'notes', 'termUrl' => 'term_url', 'signedTermUrl' => 'signed_term_url'];
+        $data = [];
+
+        foreach ($request->validated() as $field => $value) {
+            $data[$columns[$field]] = $value;
+        }
+
+        return new CustodyLogResource($this->service->update($custodyLog, $data)->load(['assets', 'user']));
+    }
+
+    public function destroy(CustodyLog $custodyLog): JsonResponse
+    {
+        $this->authorize('delete', $custodyLog);
+
+        $this->service->delete($custodyLog);
+
+        return response()->json(['message' => 'Cautela removida com sucesso.']);
+    }
+
     public function checkin(CustodyLog $custodyLog): CustodyLogResource
     {
         $this->authorize('update', $custodyLog);
 
-        return new CustodyLogResource($this->service->checkin($custodyLog));
+        return new CustodyLogResource($this->service->checkin($custodyLog)->load(['assets', 'user']));
     }
 
     public function nextNumber(): JsonResponse

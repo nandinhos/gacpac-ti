@@ -24,6 +24,7 @@
                             @endif
                         </h3>
                         
+                        <x-input-error :messages="$errors->get('custody')" />
                         @if(!$checkin_date)
                             <button wire:click="closeCustody" wire:confirm="Tem certeza que deseja baixar esta cautela? Todos os ativos voltarão a ficar DISPONÍVEIS." class="px-4 py-2 bg-green-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-700 focus:bg-green-700 active:bg-green-900 transition ease-in-out duration-150">
                                 {{ __('Baixar Cautela (Check-in)') }}
@@ -71,7 +72,7 @@
                                         </div>
                                     @endif
                                 </div>
-                                <x-input-error :messages="$errors->get('searchAsset')" class="mt-2" />
+                                <x-input-error :messages="[...$errors->get('searchAsset'), ...$errors->get('assetIds')]" class="mt-2" />
                             </div>
                         @endif
 

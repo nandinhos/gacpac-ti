@@ -18,6 +18,7 @@
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900">
                     <form wire:submit="save" class="space-y-6">
+                        <x-input-error :messages="$errors->get('asset')" />
                         <!-- Tipo e Data -->
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>

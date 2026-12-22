@@ -71,6 +71,7 @@ class PermissionMatrixTest extends TestCase
         $user = $this->actingAsRole($role);
         $custody = CustodyLog::factory()->create();
         $asset = Asset::factory()->create([
+            'status' => 'DISPONIVEL',
             'sector_id' => Sector::factory(),
             'category_id' => Category::factory(),
         ]);
@@ -79,12 +80,13 @@ class PermissionMatrixTest extends TestCase
         $this->assertAccess($role, self::CUSTODY_READ, 200, $this->getJson("/api/custody/{$custody->id}"));
         $this->assertAccess($role, self::CUSTODY_WRITE, 200, $this->getJson('/api/custody/utils/next-number'));
         $this->assertAccess($role, self::CUSTODY_WRITE, 201, $this->postJson('/api/custody', [
-            'cautelaNumber' => 'CAUTELA-1',
             'userId' => (string) $user->id,
             'checkoutDate' => now()->toDateString(),
             'assetIds' => [$asset->id],
         ]));
+        $this->assertAccess($role, self::CUSTODY_WRITE, 200, $this->putJson("/api/custody/{$custody->id}", ['notes' => 'Alterada']));
         $this->assertAccess($role, self::CUSTODY_WRITE, 200, $this->putJson("/api/custody/{$custody->id}/checkin"));
+        $this->assertAccess($role, self::ADMIN_ONLY, 200, $this->deleteJson("/api/custody/{$custody->id}"));
     }
 
     private function actingAsRole(?string $role): User

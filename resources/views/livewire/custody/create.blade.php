@@ -10,13 +10,6 @@
                 <div class="p-6 text-gray-900">
                     <form wire:submit="save">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <!-- Cautela Number -->
-                            <div>
-                                <x-input-label for="cautela_number" :value="__('Número da Cautela')" />
-                                <x-text-input wire:model="cautela_number" id="cautela_number" class="block mt-1 w-full" type="text" required autofocus />
-                                <x-input-error :messages="$errors->get('cautela_number')" class="mt-2" />
-                            </div>
-
                             <!-- User Selection -->
                             <div>
                                 <x-input-label for="user_id" :value="__('Usuário Militar')" />
