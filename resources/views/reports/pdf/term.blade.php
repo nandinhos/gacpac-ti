@@ -39,7 +39,7 @@
                     <td>
                         <strong>{{ $asset->name }}</strong>
                         <br>
-                        <span style="font-size: 8pt; color: #666;">{{ $asset->category->name ?? '-' }}</span>
+                        <span style="font-size: 8pt; color: #666;">{{ $asset->category_name ?? '-' }}</span>
                     </td>
                     <td>{{ $asset->serial_number ?? '-' }}</td>
                     <td>{{ ucfirst($asset->condition ?? 'Bom') }}</td>

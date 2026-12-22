@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -18,17 +19,19 @@ class UpdateInventoryRecordRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
             'commission_number' => ['sometimes', 'string', 'max:50', Rule::unique('inventory_records', 'commission_number')->ignore($this->route('inventoryRecord'))],
             'start_date' => ['sometimes', 'required', 'date'],
-            'sector_id' => ['nullable', 'integer', 'exists:sectors,id'],
+            // O setor define o que está pendente, então não muda depois de criado (a tela também não muda)
+            'sector_id' => ['prohibited'],
             'responsible_user_id' => ['sometimes', 'required', 'integer', 'exists:users,id'],
-            'status' => ['nullable', 'string', 'in:Concluído,Reaberto,Em Andamento'],
-            'notes' => ['nullable', 'string', 'max:1000'],
+            // Status só muda por concluir e reabrir
+            'status' => ['prohibited'],
+            'notes' => ['nullable', 'string', 'max:2000'],
         ];
     }
 
@@ -38,7 +41,8 @@ class UpdateInventoryRecordRequest extends FormRequest
             'commission_number.unique' => 'Este número de comissão já está em uso.',
             'start_date.required' => 'A data de início é obrigatória.',
             'responsible_user_id.required' => 'O responsável é obrigatório.',
-            'status.in' => 'Status inválido.',
+            'sector_id.prohibited' => 'O setor do inventário não pode ser alterado.',
+            'status.prohibited' => 'Use concluir ou reabrir para mudar o status.',
         ];
     }
 }

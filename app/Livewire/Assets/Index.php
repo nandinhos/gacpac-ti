@@ -90,7 +90,7 @@ class Index extends Component
     public function render()
     {
         return view('livewire.assets.index', [
-            'assets' => $this->applySort(Asset::with('sector')
+            'assets' => $this->applySort(Asset::with(['sector', 'assetCategory'])
                 ->where(function ($query) {
                     $query->whereLike('name', '%'.$this->search.'%')
                         ->orWhereLike('serial_number', '%'.$this->search.'%')

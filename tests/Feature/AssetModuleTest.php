@@ -6,6 +6,7 @@ use App\Livewire\Assets\Create;
 use App\Livewire\Assets\Edit;
 use App\Livewire\Assets\Index;
 use App\Models\Asset;
+use App\Models\Category;
 use App\Models\Sector;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -42,7 +43,7 @@ class AssetModuleTest extends TestCase
             ->set('serial_number', 'SN12345678')
             ->set('patrimony_number', 'PAT-001')
             ->set('type', 'NOTEBOOK')
-            ->set('category', 'TI')
+            ->set('category_id', Category::factory()->create()->id)
             ->set('status', 'DISPONIVEL')
             ->set('condition', 'NOVO')
             ->set('sector_id', $sector->id)
@@ -68,7 +69,7 @@ class AssetModuleTest extends TestCase
     public function can_edit_asset()
     {
         $user = $this->adminUser();
-        $asset = Asset::factory()->create(['name' => 'Old Name']);
+        $asset = Asset::factory()->create(['name' => 'Old Name', 'category_id' => Category::factory()]);
 
         Livewire::actingAs($user)
             ->test(Edit::class, ['asset' => $asset])

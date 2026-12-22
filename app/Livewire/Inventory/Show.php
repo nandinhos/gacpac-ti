@@ -5,8 +5,8 @@ namespace App\Livewire\Inventory;
 use App\Models\Asset;
 use App\Models\InventoryAsset;
 use App\Models\InventoryRecord;
-use App\Models\ReopenHistory;
 use App\Models\UncataloguedItem;
+use App\Services\InventoryService;
 use Livewire\Component;
 
 class Show extends Component
@@ -58,17 +58,7 @@ class Show extends Component
             'reopenJustification' => 'required|string|min:5|max:255',
         ]);
 
-        $this->inventory->update([
-            'status' => 'Reaberto',
-            'end_date' => null,
-        ]);
-
-        ReopenHistory::create([
-            'inventory_id' => $this->inventory->id,
-            'reopened_by_user_id' => auth()->id(),
-            'reopened_at' => now(),
-            'justification' => $this->reopenJustification,
-        ]);
+        app(InventoryService::class)->reopen($this->inventory, $this->reopenJustification);
 
         session()->flash('message', 'Inventário reaberto com sucesso.');
 
@@ -308,11 +298,7 @@ class Show extends Component
         if ($this->inventory->status === 'Concluído') {
             return;
         }
-        $this->inventory->update([
-            'status' => 'Concluído',
-            'end_date' => now(),
-            'notes' => $this->notes,
-        ]);
+        app(InventoryService::class)->complete($this->inventory, ['notes' => $this->notes]);
 
         $this->showFinalizeModal = false;
         $this->dispatch('close-confirm-finalize-modal');
@@ -326,9 +312,9 @@ class Show extends Component
     {
         $foundAssetIds = InventoryAsset::where('inventory_id', $this->inventory->id)->pluck('asset_id');
 
-        $foundAssets = Asset::with(['category', 'sector'])->whereIn('id', $foundAssetIds)->get();
+        $foundAssets = Asset::with(['assetCategory', 'sector'])->whereIn('id', $foundAssetIds)->get();
 
-        $query = Asset::with(['category', 'sector']);
+        $query = Asset::with(['assetCategory', 'sector']);
         if ($this->inventory->sector_id) {
             $query->where('sector_id', $this->inventory->sector_id);
         }

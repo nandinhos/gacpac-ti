@@ -18,7 +18,7 @@ class AssetResource extends JsonResource
             'qr_code' => $this->qr_code,
             'status' => $this->status,
             'category_id' => $this->category_id,
-            'category' => $this->relationLoaded('category') ? new CategoryResource($this->getRelation('category')) : null,
+            'category' => $this->relationLoaded('assetCategory') ? new CategoryResource($this->assetCategory) : null,
             'sector_id' => $this->sector_id,
             'sector' => $this->relationLoaded('sector') ? new SectorResource($this->getRelation('sector')) : null,
             'created_at' => $this->created_at?->toISOString(),

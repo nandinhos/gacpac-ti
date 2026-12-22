@@ -15,7 +15,7 @@ class ReportController extends Controller
     {
         $this->authorize('reports.view');
 
-        $query = Asset::query()->with(['category', 'sector']);
+        $query = Asset::query()->with(['assetCategory', 'sector']);
 
         // Filtros (implementação básica inicial)
         if ($request->has('category_id') && $request->category_id) {
@@ -86,7 +86,7 @@ class ReportController extends Controller
         // Buscar ativos sob a guarda deste usuário
         // Assumindo que Asset tem custodian_user_id
         $assets = Asset::where('custodian_user_id', $user->id)
-            ->with(['category', 'sector'])
+            ->with(['assetCategory', 'sector'])
             ->orderBy('category_id') // Agrupar por categoria é útil
             ->orderBy('name')
             ->get();

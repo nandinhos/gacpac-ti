@@ -51,7 +51,18 @@
                         </div>
 
                         <!-- Classification & Status -->
-                        <div class="border-t pt-4 grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="border-t pt-4 grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <x-input-label for="category_id" :value="__('Categoria')" />
+                                <x-select wire:model="category_id" id="category_id" class="block mt-1 w-full" required>
+                                    <option value="">{{ __('Selecione uma Categoria') }}</option>
+                                    @foreach($categories as $categoryOption)
+                                        <option value="{{ $categoryOption->id }}">{{ $categoryOption->name }}</option>
+                                    @endforeach
+                                </x-select>
+                                <x-input-error :messages="$errors->get('category_id')" class="mt-2" />
+                            </div>
+
                             <div>
                                 <x-input-label for="type" :value="__('Tipo')" />
                                 <x-select wire:model="type" id="type" class="block mt-1 w-full">

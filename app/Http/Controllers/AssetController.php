@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Enums\AssetStatus;
 use App\Http\Resources\AssetResource;
 use App\Models\Asset;
-use App\Models\Category;
 use App\Services\AssetService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -40,8 +39,6 @@ class AssetController extends Controller
             'status' => ['required', Rule::enum(AssetStatus::class)],
         ]);
 
-        $validated['category'] = Category::find($validated['category_id'])->name;
-
         return new AssetResource($this->service->create($validated));
     }
 
@@ -49,7 +46,7 @@ class AssetController extends Controller
     {
         $this->authorize('assets.view');
 
-        return new AssetResource($asset->load(['category', 'sector']));
+        return new AssetResource($asset->load(['assetCategory', 'sector']));
     }
 
     public function update(Request $request, Asset $asset): AssetResource

@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreInventoryRecordRequest;
+use App\Http\Requests\UpdateInventoryRecordRequest;
 use App\Http\Resources\InventoryRecordResource;
 use App\Models\InventoryRecord;
 use App\Services\InventoryService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
@@ -14,46 +17,67 @@ class InventoryRecordController extends Controller
 
     public function index(Request $request): AnonymousResourceCollection
     {
-        $this->authorize('inventory.view');
+        $this->authorize('viewAny', InventoryRecord::class);
 
         $records = $this->service->list($request->only(['sector_id', 'status', 'per_page']));
 
         return InventoryRecordResource::collection($records);
     }
 
-    public function store(Request $request): InventoryRecordResource
+    public function store(StoreInventoryRecordRequest $request): InventoryRecordResource
     {
-        $this->authorize('inventory.create');
+        $this->authorize('create', InventoryRecord::class);
 
-        $validated = $request->validate([
-            'sector_id' => ['required', 'exists:sectors,id'],
-            'description' => ['required', 'string'],
-        ]);
+        $data = $request->validated();
+        $members = $data['selected_members'] ?? [];
+        unset($data['selected_members']);
 
-        $validated['user_id'] = auth()->id();
-        $validated['status'] = 'open';
-
-        return new InventoryRecordResource($this->service->create($validated));
+        return $this->resource($this->service->create($data, $members)->refresh());
     }
 
     public function show(InventoryRecord $inventoryRecord): InventoryRecordResource
     {
-        $this->authorize('inventory.view');
+        $this->authorize('view', $inventoryRecord);
 
-        return new InventoryRecordResource($inventoryRecord->load(['sector', 'user']));
+        return $this->resource($inventoryRecord);
     }
 
-    public function complete(InventoryRecord $inventoryRecord): InventoryRecordResource
+    public function update(UpdateInventoryRecordRequest $request, InventoryRecord $inventoryRecord): InventoryRecordResource
     {
-        $this->authorize('inventory.approve'); // Ou permissão específica para fechar
+        $this->authorize('update', $inventoryRecord);
 
-        return new InventoryRecordResource($this->service->complete($inventoryRecord));
+        return $this->resource($this->service->update($inventoryRecord, $request->validated()));
     }
 
-    public function reopen(InventoryRecord $inventoryRecord): InventoryRecordResource
+    public function destroy(InventoryRecord $inventoryRecord): JsonResponse
+    {
+        $this->authorize('delete', $inventoryRecord);
+
+        $this->service->delete($inventoryRecord);
+
+        return response()->json(['message' => 'Inventário excluído com sucesso.']);
+    }
+
+    public function complete(Request $request, InventoryRecord $inventoryRecord): InventoryRecordResource
+    {
+        $this->authorize('update', $inventoryRecord);
+
+        $data = $request->validate(['notes' => ['nullable', 'string', 'max:2000']]);
+
+        return $this->resource($this->service->complete($inventoryRecord, $data));
+    }
+
+    public function reopen(Request $request, InventoryRecord $inventoryRecord): InventoryRecordResource
     {
         $this->authorize('inventory.approve');
 
-        return new InventoryRecordResource($this->service->reopen($inventoryRecord));
+        $data = $request->validate(['justification' => ['required', 'string', 'min:5', 'max:255']]);
+
+        return $this->resource($this->service->reopen($inventoryRecord, $data['justification']));
+    }
+
+    private function resource(InventoryRecord $record): InventoryRecordResource
+    {
+        return new InventoryRecordResource($record->load(['sector', 'responsibleUser', 'commissionMembers']));
     }
 }

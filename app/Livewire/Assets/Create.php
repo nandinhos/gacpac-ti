@@ -4,6 +4,7 @@ namespace App\Livewire\Assets;
 
 use App\Enums\AssetStatus;
 use App\Models\Asset;
+use App\Models\Category;
 use App\Models\Sector;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
@@ -27,7 +28,7 @@ class Create extends Component
     // Classification
     public string $type = 'COMPUTADOR';
 
-    public string $category = 'TI';
+    public ?int $category_id = null;
 
     // Status & Location
     public string $status = AssetStatus::DISPONIVEL->value;
@@ -73,7 +74,7 @@ class Create extends Component
             'patrimony_number' => ['nullable', 'string', 'max:255'],
 
             'type' => ['required', 'string'],
-            'category' => ['required', 'string'],
+            'category_id' => ['required', Rule::exists('categories', 'id')->withoutTrashed()],
 
             'status' => ['required', Rule::enum(AssetStatus::class)],
             'condition' => ['required', 'string'],
@@ -84,6 +85,9 @@ class Create extends Component
             'warranty_expiry' => ['nullable', 'date', 'after_or_equal:acquisition_date'],
             'purchase_value' => ['nullable', 'numeric', 'min:0'],
             'notes' => ['nullable', 'string'],
+        ], [
+            'category_id.required' => 'A categoria é obrigatória.',
+            'category_id.exists' => 'A categoria selecionada não existe.',
         ]);
 
         Asset::create($validated);
@@ -94,6 +98,7 @@ class Create extends Component
     public function render()
     {
         return view('livewire.assets.create', [
+            'categories' => Category::orderBy('name')->get(),
             'sectors' => Sector::where('is_active', true)->orderBy('name')->get(),
             'types' => ['COMPUTADOR', 'MONITOR', 'IMPRESSORA', 'PERIFERICO', 'REDE', 'NOBREAK', 'OUTRO'],
             'statuses' => AssetStatus::cases(),

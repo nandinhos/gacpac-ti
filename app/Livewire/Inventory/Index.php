@@ -3,8 +3,8 @@
 namespace App\Livewire\Inventory;
 
 use App\Models\InventoryRecord;
-use App\Models\ReopenHistory;
 use App\Models\Sector;
+use App\Services\InventoryService;
 use App\Traits\WithSorting;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -98,17 +98,7 @@ class Index extends Component
 
         $inventory = InventoryRecord::findOrFail($this->reopenId);
 
-        $inventory->update([
-            'status' => 'Reaberto',
-            'end_date' => null,
-        ]);
-
-        ReopenHistory::create([
-            'inventory_id' => $inventory->id,
-            'reopened_by_user_id' => auth()->id(),
-            'reopened_at' => now(),
-            'justification' => $this->reopenJustification,
-        ]);
+        app(InventoryService::class)->reopen($inventory, $this->reopenJustification);
 
         session()->flash('message', 'Inventário reaberto com sucesso.');
 

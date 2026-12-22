@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Models\InventoryRecord;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreInventoryRecordRequest extends FormRequest
@@ -17,17 +19,19 @@ class StoreInventoryRecordRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
-            'commission_number' => ['nullable', 'string', 'max:50', 'unique:inventory_records,commission_number'],
+            'commission_number' => ['required', 'string', 'max:50', 'unique:inventory_records,commission_number'],
             'start_date' => ['required', 'date'],
             'sector_id' => ['nullable', 'integer', 'exists:sectors,id'],
             'responsible_user_id' => ['required', 'integer', 'exists:users,id'],
-            'status' => ['nullable', 'string', 'in:Concluído,Reaberto,Em Andamento'],
-            'notes' => ['nullable', 'string', 'max:1000'],
+            'notes' => ['nullable', 'string', 'max:2000'],
+            'is_commission' => ['boolean'],
+            'selected_members' => ['exclude_unless:is_commission,true', 'required', 'array', 'min:1'],
+            'selected_members.*' => ['bail', 'integer', 'exists:users,id'],
         ];
     }
 
@@ -45,8 +49,9 @@ class StoreInventoryRecordRequest extends FormRequest
             'sector_id.exists' => 'O setor selecionado não existe.',
             'responsible_user_id.required' => 'O responsável é obrigatório.',
             'responsible_user_id.exists' => 'O usuário responsável selecionado não existe.',
-            'status.in' => 'Status inválido.',
-            'notes.max' => 'As observações não podem ter mais de 1000 caracteres.',
+            'selected_members.required' => 'Selecione os membros da comissão.',
+            'selected_members.*.exists' => 'Membro da comissão inválido.',
+            'notes.max' => 'As observações não podem ter mais de 2000 caracteres.',
         ];
     }
 
@@ -57,18 +62,12 @@ class StoreInventoryRecordRequest extends FormRequest
      */
     protected function prepareForValidation()
     {
-        // Gerar número de comissão automático se não fornecido
-        if (! $this->has('commission_number') || empty($this->commission_number)) {
-            $lastRecord = \App\Models\InventoryRecord::orderBy('id', 'desc')->first();
-            $nextNumber = $lastRecord ? ($lastRecord->id + 1) : 1;
+        // Gerar número de comissão automático se não fornecido, no mesmo formato da tela
+        if (empty($this->commission_number)) {
+            $next = (InventoryRecord::max('id') ?? 0) + 1;
             $this->merge([
-                'commission_number' => 'INV-'.str_pad($nextNumber, 4, '0', STR_PAD_LEFT),
+                'commission_number' => 'INV-'.date('Y').'-'.str_pad((string) $next, 4, '0', STR_PAD_LEFT),
             ]);
-        }
-
-        // Garantir status padrão
-        if (! $this->has('status')) {
-            $this->merge(['status' => 'Em Andamento']);
         }
     }
 }

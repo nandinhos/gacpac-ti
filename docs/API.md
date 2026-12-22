@@ -10,14 +10,17 @@ permalink: gacpac-ti/docs/api
 
 - **Base URL (local):** `http://localhost:8900/api`
 - **Autenticação:** token Sanctum via `POST /api/login` → usar `Authorization: Bearer <token>`
-- **Limite:** 60 req/min (throttle `api`); login com throttle dedicado
-- **Autorização:** policies por recurso (papéis Spatie)
+- **Login:** `military_id` + `password` (não é o e-mail). Usuário sem `military_id` ou desativado não entra pela API. Cada login revoga os tokens anteriores do usuário.
+- **Limite:** 60 req/min (throttle `api`); login: 6 req/min
+- **Autorização:** policies e permissões por recurso (papéis Spatie); sem permissão, 403
+- **Erros:** validação e regra de negócio respondem 422; registro inexistente ou identificador mal formado (ex.: `/api/assets/abc`) responde 404
+- **Buscas:** o parâmetro `search` não diferencia maiúsculas de minúsculas
 
 ## Auth
 
 | Método | URI | Nome |
 |---|---|---|
-| POST | `/api/login` | login (email + password → token) |
+| POST | `/api/login` | login (`military_id` + `password` → token) |
 | POST | `/api/logout` | `api.` (revoga token) |
 | GET | `/api/me` | `api.me` (usuário autenticado) |
 | GET | `/api/health` | saúde do serviço |
@@ -34,13 +37,19 @@ permalink: gacpac-ti/docs/api
 | PUT/PATCH | `/api/assets/{asset}` | `api.assets.update` |
 | DELETE | `/api/assets/{asset}` | `api.assets.destroy` |
 
+- Listagem: filtros `search` (nome), `sector_id`, `category_id`, `per_page` (15).
+- Criação exige `qr_code`, `name`, `category_id`, `sector_id` e `status` (`DISPONIVEL`, `EM_USO`, `MANUTENCAO`, `BAIXADO`, `EXTRAVIADO`). A coluna de texto `category` é preenchida a partir de `category_id`.
+- A resposta traz `category` como objeto (a categoria do ativo).
+
 ## Categorias · Setores · Usuários
 
 CRUD padrão (`index/store/show/update/destroy`):
 
-- `/api/categories` → `api.categories.*`
-- `/api/sectors` → `api.sectors.*`
-- `/api/users` → `api.users.*`, mais `GET /api/users/active` (`api.users.active`) e `GET /api/users/sector/{sectorId}` (`api.users.by-sector`)
+- `/api/categories` → `api.categories.*` (`search`, `per_page`)
+- `/api/sectors` → `api.sectors.*`. A listagem devolve todos os setores, sem paginação nem busca, direto em um array (sem `data`).
+- `/api/users` → `api.users.*` (`search` por nome, `sector_id`, `per_page`)
+  - `GET /api/users/active` (`api.users.active`): usuários com conta ativa (`is_active`)
+  - `GET /api/users/sector/{sectorId}` (`api.users.by-sector`): usuários do setor
 - `DELETE /api/users/{user}` não apaga: desativa o usuário. Responde 422 se houver cautela aberta ou se for o próprio usuário.
 
 ## Cautelas (`CustodyLogController`)
@@ -57,17 +66,29 @@ CRUD padrão (`index/store/show/update/destroy`):
 
 ## Inventários (`InventoryRecordController`)
 
-| Método | URI | Nome |
-|---|---|---|
-| GET/POST | `/api/inventory` | `api.inventory.index/store` |
-| GET/PUT/PATCH/DELETE | `/api/inventory/{inventory}` | `api.inventory.show/update/destroy` |
-| PUT | `/api/inventory/{inventoryRecord}/complete` | `api.inventory.complete` |
-| PUT | `/api/inventory/{inventoryRecord}/reopen` | `api.inventory.reopen` |
+| Método | URI | Nome | Permissão |
+|---|---|---|---|
+| GET | `/api/inventory` | `api.inventory.index` | `inventory.view` |
+| POST | `/api/inventory` | `api.inventory.store` | `inventory.create` |
+| GET | `/api/inventory/{inventoryRecord}` | `api.inventory.show` | `inventory.view` |
+| PUT/PATCH | `/api/inventory/{inventoryRecord}` | `api.inventory.update` | `inventory.create` ou `inventory.approve` |
+| DELETE | `/api/inventory/{inventoryRecord}` | `api.inventory.destroy` | papel `admin` |
+| PUT | `/api/inventory/{inventoryRecord}/complete` | `api.inventory.complete` | `inventory.create` ou `inventory.approve` |
+| PUT | `/api/inventory/{inventoryRecord}/reopen` | `api.inventory.reopen` | `inventory.approve` |
+
+- Listagem: filtros `sector_id`, `status`, `per_page` (15), do mais recente para o mais antigo.
+- Status: `Em Andamento` → `Concluído` → `Reaberto` → `Concluído`. Só muda por `complete` e `reopen`.
+- Criação: `start_date` e `responsible_user_id` obrigatórios; `commission_number` (gerado como `INV-AAAA-NNNN` se omitido), `sector_id` (vazio = inventário geral), `notes`, `is_commission` e `selected_members` (obrigatório quando é comissão). O responsável é notificado.
+- Alteração: `commission_number`, `start_date`, `responsible_user_id`, `notes`. `sector_id` e `status` são recusados.
+- `complete` aceita `notes` e grava `end_date`; `reopen` exige `justification` (5 a 255 caracteres) e registra o histórico.
+- Inventário concluído não é alterado, concluído de novo nem excluído (422). `reopen` só vale para concluído.
+- A conferência de itens (encontrados e não catalogados) existe apenas na tela.
 
 ## Manutenções · Notificações
 
-- Ativos: `/api/assets/{asset}/maintenance` (CRUD `api.maintenance.*`) + `GET /api/maintenance/upcoming`
-- `/api/notifications` (`index`), `PATCH /read-all`, `GET /unread-count`, `PATCH /{id}/read`
+- Manutenção: `/api/assets/{asset}/maintenance` (CRUD `api.maintenance.*`) + `GET /api/maintenance/upcoming?days=30`
+  - A listagem **não** é filtrada pelo `{asset}` da URL: devolve os registros de todos os ativos (`type`, `search`, `per_page`).
+- `/api/notifications` (`index`), `PATCH /read-all`, `GET /unread-count`, `PATCH /{id}/read` (`id` é UUID)
 
 ## Exemplo
 
@@ -75,7 +96,7 @@ CRUD padrão (`index/store/show/update/destroy`):
 # 1. Login (retorna o token no JSON)
 curl -s -X POST http://localhost:8900/api/login \
   -H 'Content-Type: application/json' \
-  -d '{"email":"<seu-e-mail>","password":"<sua-senha>"}'
+  -d '{"military_id":"<sua-identificação>","password":"<sua-senha>"}'
 
 # 2. Listar ativos com o token
 curl -s http://localhost:8900/api/assets \

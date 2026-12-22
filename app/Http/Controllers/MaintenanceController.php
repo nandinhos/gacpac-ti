@@ -83,7 +83,7 @@ class MaintenanceController extends Controller
     {
         $this->authorize('maintenance.view');
 
-        $records = $this->service->getUpcoming($request->get('days', 30));
+        $records = $this->service->getUpcoming($request->integer('days', 30));
 
         return MaintenanceRecordResource::collection($records);
     }

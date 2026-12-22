@@ -30,7 +30,7 @@ class Show extends Component
     {
         // Busca os logs de cautela abertos com seus ativos
         $custodyLogs = $this->user->custodyLogs()
-            ->with(['assets.category'])
+            ->with(['assets.assetCategory'])
             ->whereNull('checkin_date')
             ->get();
 
@@ -48,7 +48,7 @@ class Show extends Component
         $assets = Asset::query()
             ->where('sector_id', $this->user->sector_id)
             ->whereNotIn('id', $custodyAssetIds)
-            ->with('category')
+            ->with('assetCategory')
             ->get();
 
         return view('livewire.admin.users.show', [

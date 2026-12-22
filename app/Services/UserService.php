@@ -49,7 +49,7 @@ class UserService
     {
         return User::query()
             ->with('sector')
-            ->whereNotNull('email_verified_at')
+            ->active()
             ->orderBy('name')
             ->get();
     }

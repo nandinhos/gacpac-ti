@@ -74,6 +74,18 @@ class Asset extends Model
         'is_modified' => 'boolean',
     ];
 
+    /**
+     * A coluna de texto `category` (obrigatória no banco) acompanha a categoria escolhida.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (Asset $asset) {
+            if ($asset->category_id && $asset->isDirty('category_id')) {
+                $asset->category = Category::findOrFail($asset->category_id)->name;
+            }
+        });
+    }
+
     public function sector()
     {
         return $this->belongsTo(Sector::class);
@@ -99,8 +111,17 @@ class Asset extends Model
         return $this->belongsToMany(CustodyLog::class, 'custody_assets');
     }
 
-    public function category()
+    // Nome diferente da coluna `category`: com o mesmo nome a coluna vence e a relação não é lida
+    public function assetCategory()
     {
-        return $this->belongsTo(Category::class);
+        return $this->belongsTo(Category::class, 'category_id');
+    }
+
+    /**
+     * Ativo antigo sem category_id mostra o texto gravado na coluna.
+     */
+    public function getCategoryNameAttribute(): ?string
+    {
+        return $this->assetCategory?->name ?? $this->category;
     }
 }

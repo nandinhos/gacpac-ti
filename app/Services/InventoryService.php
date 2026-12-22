@@ -3,27 +3,63 @@
 namespace App\Services;
 
 use App\Models\InventoryRecord;
+use App\Models\User;
+use App\Notifications\InventoryAssignedNotification;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 
+/**
+ * Travas do inventário, as mesmas na tela e na API: concluído não muda nem é excluído, e só o
+ * concluído é reaberto, com justificativa registrada.
+ */
 class InventoryService
 {
+    public const DONE = 'Concluído';
+
     public function list(array $filters = []): LengthAwarePaginator
     {
         return InventoryRecord::query()
-            ->with(['sector', 'user'])
+            ->with(['sector', 'responsibleUser'])
             ->when(isset($filters['sector_id']), fn ($q) => $q->where('sector_id', $filters['sector_id']))
             ->when(isset($filters['status']), fn ($q) => $q->where('status', $filters['status']))
             ->latest()
+            ->latest('id')
             ->paginate($filters['per_page'] ?? 15);
     }
 
-    public function create(array $data): InventoryRecord
+    /**
+     * @param  array<int, int|string>  $memberIds
+     */
+    public function create(array $data, array $memberIds = []): InventoryRecord
     {
-        return InventoryRecord::create($data);
+        $record = DB::transaction(function () use ($data, $memberIds) {
+            $record = InventoryRecord::create($data + ['status' => 'Em Andamento']);
+
+            if ($record->is_commission) {
+                $record->commissionMembers()->attach($memberIds);
+            }
+
+            return $record;
+        });
+
+        // Dados de exemplo não avisam ninguém, e falha de notificação não desfaz o inventário
+        try {
+            if (empty($data['is_demo'])) {
+                User::find($record->responsible_user_id)?->notify(new InventoryAssignedNotification($record));
+            }
+        } catch (\Exception $e) {
+            Log::warning('Failed to send inventory notification: '.$e->getMessage());
+        }
+
+        return $record;
     }
 
     public function update(InventoryRecord $record, array $data): InventoryRecord
     {
+        $this->ensureOpen($record, 'Inventários concluídos não podem ser alterados.');
+
         $record->update($data);
 
         return $record->fresh();
@@ -31,20 +67,43 @@ class InventoryService
 
     public function delete(InventoryRecord $record): void
     {
+        $this->ensureOpen($record, 'Inventários concluídos não podem ser excluídos.');
+
         $record->delete();
     }
 
-    public function complete(InventoryRecord $record): InventoryRecord
+    public function complete(InventoryRecord $record, array $data = []): InventoryRecord
     {
-        $record->update(['status' => 'completed', 'completed_at' => now()]);
+        $this->ensureOpen($record, 'Este inventário já foi concluído.');
+
+        $record->update($data + ['status' => self::DONE, 'end_date' => now()]);
 
         return $record->fresh();
     }
 
-    public function reopen(InventoryRecord $record, array $data = []): InventoryRecord
+    public function reopen(InventoryRecord $record, string $justification): InventoryRecord
     {
-        $record->update(['status' => 'open', 'completed_at' => null, ...$data]);
+        if ($record->status !== self::DONE) {
+            throw ValidationException::withMessages(['status' => 'Só um inventário concluído pode ser reaberto.']);
+        }
+
+        DB::transaction(function () use ($record, $justification) {
+            $record->update(['status' => 'Reaberto', 'end_date' => null]);
+
+            $record->reopenHistory()->create([
+                'reopened_by_user_id' => auth()->id(),
+                'reopened_at' => now(),
+                'justification' => $justification,
+            ]);
+        });
 
         return $record->fresh();
+    }
+
+    private function ensureOpen(InventoryRecord $record, string $message): void
+    {
+        if ($record->status === self::DONE) {
+            throw ValidationException::withMessages(['status' => $message]);
+        }
     }
 }

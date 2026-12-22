@@ -22,7 +22,13 @@ Route::post('login', [AuthController::class, 'login'])
     ->middleware('throttle:6,1');
 
 // Protected routes (authentication required)
-Route::name('api.')->middleware(['auth:sanctum', 'throttle:api'])->group(function () {
+// Identificador fora do formato responde 404; sem isto o PostgreSQL recusa a consulta e vira 500
+$numericIds = array_fill_keys(
+    ['asset', 'sector', 'sectorId', 'category', 'user', 'maintenanceRecord', 'custodyLog', 'inventoryRecord'],
+    '[0-9]{1,18}',
+);
+
+Route::name('api.')->where($numericIds)->middleware(['auth:sanctum', 'throttle:api'])->group(function () {
 
     // Auth management
     Route::post('logout', [AuthController::class, 'logout']);
@@ -41,10 +47,10 @@ Route::name('api.')->middleware(['auth:sanctum', 'throttle:api'])->group(functio
     // Categories
     Route::apiResource('categories', CategoryController::class);
 
-    // Users
-    Route::apiResource('users', UserController::class);
+    // Users (rotas fixas antes do apiResource, senão users/{user} as captura)
     Route::get('users/active', [UserController::class, 'active'])->name('users.active');
     Route::get('users/sector/{sectorId}', [UserController::class, 'bySector'])->name('users.by-sector');
+    Route::apiResource('users', UserController::class);
 
     // Maintenance (nested resource)
     Route::apiResource('assets/{asset}/maintenance', MaintenanceController::class)
@@ -58,13 +64,14 @@ Route::name('api.')->middleware(['auth:sanctum', 'throttle:api'])->group(functio
     Route::get('custody/utils/next-number', [CustodyLogController::class, 'nextNumber'])->name('custody.next-number');
 
     // Inventory
-    Route::apiResource('inventory', InventoryRecordController::class);
+    Route::apiResource('inventory', InventoryRecordController::class)
+        ->parameters(['inventory' => 'inventoryRecord']);
     Route::put('inventory/{inventoryRecord}/complete', [InventoryRecordController::class, 'complete'])->name('inventory.complete');
     Route::put('inventory/{inventoryRecord}/reopen', [InventoryRecordController::class, 'reopen'])->name('inventory.reopen');
 
     // Notifications
     Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::get('notifications/unread-count', [NotificationController::class, 'unreadCount'])->name('notifications.unread-count');
-    Route::patch('notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+    Route::patch('notifications/{id}/read', [NotificationController::class, 'markAsRead'])->whereUuid('id')->name('notifications.read');
     Route::patch('notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
 });

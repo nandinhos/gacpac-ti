@@ -5,7 +5,7 @@ namespace App\Livewire\Inventory;
 use App\Models\InventoryRecord;
 use App\Models\Sector;
 use App\Models\User;
-use App\Notifications\InventoryAssignedNotification;
+use App\Services\InventoryService;
 use Livewire\Component;
 
 class Create extends Component
@@ -62,32 +62,14 @@ class Create extends Component
             'selected_members.*.exists' => 'Membro da comissão inválido.',
         ]);
 
-        $inventory = InventoryRecord::create([
+        $inventory = app(InventoryService::class)->create([
             'commission_number' => $this->commission_number,
             'start_date' => $this->start_date,
             'sector_id' => $this->sector_id ?: null,
             'responsible_user_id' => $this->responsible_user_id,
-            'status' => 'Em Andamento',
             'notes' => $this->notes,
             'is_commission' => $this->is_commission,
-        ]);
-
-        if ($this->is_commission && ! empty($this->selected_members)) {
-            $inventory->commissionMembers()->attach($this->selected_members);
-        }
-
-        // Notificar o responsável (se o sistema de notificações estiver disponível)
-        try {
-            if ($inventory->responsible_user_id) {
-                $responsibleUser = User::find($inventory->responsible_user_id);
-                if ($responsibleUser) {
-                    $responsibleUser->notify(new InventoryAssignedNotification($inventory));
-                }
-            }
-        } catch (\Exception $e) {
-            // Silently fail if notifications are not configured
-            \Log::warning('Failed to send inventory notification: '.$e->getMessage());
-        }
+        ], $this->selected_members);
 
         session()->flash('message', 'Inventário criado com sucesso.');
 

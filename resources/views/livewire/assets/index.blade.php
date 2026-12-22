@@ -43,7 +43,8 @@
                         <div class="text-xs">Pat: {{ $asset->patrimony_number ?? 'N/A' }}</div>
                     </x-ui.td>
                     <x-ui.td label="Tipo">
-                        <x-ui.badge color="blue">{{ $asset->type ?? $asset->category }}</x-ui.badge>
+                        <x-ui.badge color="blue">{{ $asset->type ?? '-' }}</x-ui.badge>
+                        <div class="text-xs">{{ $asset->category_name }}</div>
                     </x-ui.td>
                     <x-ui.td label="Setor">{{ $asset->sector->name ?? '-' }}</x-ui.td>
                     <x-ui.td label="Status">

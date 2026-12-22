@@ -17,31 +17,31 @@ Navegador ──► Blade + Livewire 4 ──► Services ──► Eloquent ─
 Cliente API ─► Sanctum + Spatie ──► Controllers/API Resources ──┘
 ```
 
-- **Web (`routes/web.php`, ~63 rotas):** páginas Livewire por módulo (`app/Livewire/{Assets,Custody,Inventory,Maintenance,Users,Sectors,Categories,Reports,Photos,Notifications,Admin}`), layout `app`, telas públicas em `layouts/guest`, impressão em `layouts/print`.
+- **Web (`routes/web.php`):** páginas Livewire por módulo (`app/Livewire/{Assets,Custody,Inventory,Maintenance,Sectors,Categories,Reports,Photos,Notifications,Admin}`), layout `sgaiti`, telas públicas em `layouts/guest`, impressão em `layouts/print`.
 - **API (`routes/api.php`, 52 rotas, prefixo `api.`):** controllers em `app/Http/Controllers` com API Resources, auth por token Sanctum (`POST /api/login`), throttle `60 req/min`.
-- **Regra de negócio:** camada `app/Services` (ex.: `CustodyService`) atende os controllers da API; os componentes Livewire operam diretamente sobre os Models. Regra nova deve nascer em Services (ver [METODOLOGIA](./METODOLOGIA.md)).
+- **Regra de negócio:** camada `app/Services`. Cautela (`CustodyService`), inventário (`InventoryService`: criar, concluir, reabrir) e registro de manutenção (`MaintenanceService`) são compartilhados entre tela e API; os demais componentes Livewire operam direto sobre os Models. Regra nova deve nascer em Services (ver [METODOLOGIA](./METODOLOGIA.md)).
 - **Validação:** `app/Http/Requests` (Store/Update por recurso); login web com throttle anti-brute-force.
-- **Autorização:** papéis Spatie no guard `web` (`admin` com todas as permissões, `operator`, `auditor`, `viewer`) + Policies/Gates; a API aplica autorização policy-based em todos os controllers.
-- **Uploads:** fotos de ativos em `storage/app/public/asset-photos`, servidos via symlink `public/storage` (`php artisan storage:link`).
-- **Design system:** componentes Blade `x-ui:*` em `resources/views/components/ui` (button, card, input, table, badge, modal…).
+- **Autorização:** papéis Spatie no guard `web` (`admin` com todas as permissões, `operator`, `auditor`, `viewer`) + Policies/Gates; a API autoriza por policy ou permissão em cada ação (as rotas de notificação atuam só sobre as do próprio usuário).
+- **Uploads:** fotos de ativos e termos assinados no disco privado (`local`), entregues por `PrivateFileController` após autorização.
+- **Design system:** componentes Blade `x-ui:*` em `resources/views/components/ui` (card, table, badge, alert, icon-button, page-header…), além dos componentes de formulário e do `x-confirm-modal` em `resources/views/components`.
 
 ## Fluxos principais
 
 ### 1. Login web
-`GET /login` (guest) → `POST /login` com throttle → sessão + papel Spatie → redirect por perfil. Falha repetida bloqueia temporariamente o IP/usuário.
+`GET /login` (guest) → `POST /login` com e-mail e senha, só para conta ativa → sessão → painel. Após 5 falhas o acesso é bloqueado temporariamente.
 
 ### 2. Cautela (empréstimo)
-Livewire `Custody/*` ou `POST /api/custody` → FormRequest valida → `CustodyService` cria `CustodyLog`, vincula ativo + militar responsável → termo em PDF (`ReportController`) → notificação (`CustodyCreatedNotification`). Devolução via `PUT /api/custody/{id}/checkin`, que libera o ativo.
+Tela `Custody/*` ou `POST /api/custody` → `CustodyService` trava os ativos, cria `CustodyLog`, vincula os ativos ao responsável (`EM_USO`). Baixa pela tela ou por `PUT /api/custody/{id}/checkin`, que libera os ativos.
 
 ### 3. Inventário
-Comissão criada (`InventoryRecord`) → varredura por QR (`api/assets/qr/{qrCode}` resolve o ativo) → itens marcados encontrado/pendente → conclusão (`complete`) ou reabertura (`reopen`) com histórico.
+`InventoryRecord` criado (tela ou API) com responsável e, se for o caso, comissão → na tela, conferência por QR/número de série e registro de itens não catalogados → conclusão ou reabertura com justificativa e histórico (`InventoryService`). Concluído não é alterado nem excluído.
 
 ### 4. API autenticada
-`POST /api/login` (email+senha, throttle) → token Sanctum → `Authorization: Bearer` nas demais rotas → `GET /api/me` valida. `POST /api/logout` revoga.
+`POST /api/login` (`military_id` + senha, 6 req/min) → token Sanctum → `Authorization: Bearer` nas demais rotas. `GET /api/me` valida; `POST /api/logout` revoga.
 
 ## Modelo de dados (núcleo)
 
-`sectors` → `users` (militares, posto/graduação, `sector_id`) · `categories` → `assets` (QR, status) → `asset_photos`, `maintenance_records` · `custody_logs` (ativo + responsável + retirada/devolução) · `inventory_records` + itens.
+`sectors` → `users` (militares, posto/graduação, `sector_id`) · `categories` → `assets` (`category_id`, relação `assetCategory`; a coluna de texto `category` acompanha) (QR, status) → `asset_photos`, `maintenance_records` · `custody_logs` (responsável + retirada/devolução) ↔ `assets` via `custody_assets` · `inventory_records` + `inventory_assets`, `uncatalogued_items`, `reopen_history`.
 
 ## Onde mexer
 

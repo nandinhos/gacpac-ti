@@ -11,13 +11,17 @@ class InventoryRecordResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'commission_number' => $this->commission_number,
             'sector_id' => $this->sector_id,
             'sector' => new SectorResource($this->whenLoaded('sector')),
-            'user_id' => $this->user_id,
-            'user' => new UserResource($this->whenLoaded('user')),
+            'responsible_user_id' => $this->responsible_user_id,
+            'responsible_user' => new UserResource($this->whenLoaded('responsibleUser')),
+            'is_commission' => $this->is_commission,
+            'commission_members' => UserResource::collection($this->whenLoaded('commissionMembers')),
             'status' => $this->status,
-            'description' => $this->description,
-            'completed_at' => $this->completed_at?->toISOString(),
+            'start_date' => $this->start_date?->toDateString(),
+            'end_date' => $this->end_date?->toDateString(),
+            'notes' => $this->notes,
             'created_at' => $this->created_at?->toISOString(),
             'updated_at' => $this->updated_at?->toISOString(),
         ];

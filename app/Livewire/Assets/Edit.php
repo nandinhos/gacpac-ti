@@ -5,6 +5,7 @@ namespace App\Livewire\Assets;
 use App\Enums\AssetStatus;
 use App\Models\Asset;
 use App\Models\AssetPhoto;
+use App\Models\Category;
 use App\Models\Sector;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -41,7 +42,7 @@ class Edit extends Component
     // Classification
     public string $type = 'COMPUTADOR';
 
-    public string $category = 'TI';
+    public ?int $category_id = null;
 
     // Status & Location
     public string $status = AssetStatus::DISPONIVEL->value;
@@ -80,7 +81,7 @@ class Edit extends Component
         $this->serial_number = $asset->serial_number ?? '';
         $this->patrimony_number = $asset->patrimony_number ?? '';
         $this->type = $asset->type ?? 'COMPUTADOR';
-        $this->category = $asset->category ?? 'TI';
+        $this->category_id = $asset->category_id;
         $this->status = $asset->status->value;
         $this->condition = $asset->condition ?? 'NOVO';
         $this->sector_id = $asset->sector_id;
@@ -105,7 +106,7 @@ class Edit extends Component
             'patrimony_number' => ['nullable', 'string', 'max:255'],
 
             'type' => ['required', 'string'],
-            'category' => ['required', 'string'],
+            'category_id' => ['required', Rule::exists('categories', 'id')->withoutTrashed()],
 
             'status' => ['required', Rule::enum(AssetStatus::class)],
             'condition' => ['required', 'string'],
@@ -116,6 +117,9 @@ class Edit extends Component
             'warranty_expiry' => ['nullable', 'date', 'after_or_equal:acquisition_date'],
             'purchase_value' => ['nullable', 'numeric', 'min:0'],
             'notes' => ['nullable', 'string'],
+        ], [
+            'category_id.required' => 'A categoria é obrigatória.',
+            'category_id.exists' => 'A categoria selecionada não existe.',
         ]);
 
         $this->asset->update($validated);
@@ -240,6 +244,7 @@ class Edit extends Component
             ->get();
 
         return view('livewire.assets.edit', [
+            'categories' => Category::orderBy('name')->get(),
             'sectors' => Sector::where('is_active', true)->orderBy('name')->get(),
             'types' => ['COMPUTADOR', 'MONITOR', 'IMPRESSORA', 'PERIFERICO', 'REDE', 'NOBREAK', 'OUTRO'],
             'statuses' => AssetStatus::cases(),

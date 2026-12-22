@@ -193,7 +193,7 @@
                             <tr wire:key="asset-{{ $asset->id }}" class="cursor-pointer" onclick="window.location='{{ route('assets.edit', $asset) }}'">
                                 <x-ui.td label="Patrimônio"><span class="font-mono text-fab-blue hover:underline">{{ $asset->patrimony_number ?? $asset->patrimony_id ?? 'N/A' }}</span></x-ui.td>
                                 <x-ui.td label="Descrição"><span class="text-gray-900">{{ $asset->description ?? $asset->name ?? 'Sem descrição' }}</span> <x-ui.demo-badge :record="$asset" /></x-ui.td>
-                                <x-ui.td label="Categoria">{{ $asset->category?->name ?? $asset->category ?? 'N/A' }}</x-ui.td>
+                                <x-ui.td label="Categoria">{{ $asset->category_name ?? 'N/A' }}</x-ui.td>
                                 <x-ui.td label="Status"><x-ui.badge :status="$asset->status" /></x-ui.td>
                             </tr>
                             @empty
@@ -224,7 +224,7 @@
                                             <tr wire:key="custody-asset-{{ $asset->id }}" class="cursor-pointer" onclick="window.location='{{ route('assets.edit', $asset) }}'">
                                                 <x-ui.td label="Patrimônio"><span class="font-mono text-fab-blue hover:underline">{{ $asset->patrimony_number ?? $asset->patrimony_id ?? 'N/A' }}</span></x-ui.td>
                                                 <x-ui.td label="Descrição"><span class="text-gray-900">{{ $asset->description ?? $asset->name ?? 'Sem descrição' }}</span> <x-ui.demo-badge :record="$asset" /></x-ui.td>
-                                                <x-ui.td label="Categoria">{{ $asset->category?->name ?? $asset->category ?? 'N/A' }}</x-ui.td>
+                                                <x-ui.td label="Categoria">{{ $asset->category_name ?? 'N/A' }}</x-ui.td>
                                             </tr>
                                             @empty
                                             <x-ui.empty-row :colspan="3" message="Nenhum item nesta cautela." />

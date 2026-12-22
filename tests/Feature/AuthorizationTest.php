@@ -122,7 +122,7 @@ class AuthorizationTest extends TestCase
     #[DataProvider('roles')]
     public function test_edit_asset_requires_edit_permission(?string $role): void
     {
-        $asset = Asset::factory()->create(['name' => 'Original', 'status' => AssetStatus::DISPONIVEL, 'condition' => 'BOM']);
+        $asset = Asset::factory()->create(['name' => 'Original', 'status' => AssetStatus::DISPONIVEL, 'condition' => 'BOM', 'category_id' => Category::factory()]);
 
         $test = $this->callAs($role, Assets\Edit::class, ['asset' => $asset], fn ($test) => $test
             ->set('name', 'Alterado')

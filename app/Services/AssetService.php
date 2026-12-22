@@ -10,7 +10,7 @@ class AssetService
     public function list(array $filters = []): LengthAwarePaginator
     {
         return Asset::query()
-            ->with(['category', 'sector'])
+            ->with(['assetCategory', 'sector'])
             ->when(isset($filters['sector_id']), fn ($q) => $q->where('sector_id', $filters['sector_id']))
             ->when(isset($filters['category_id']), fn ($q) => $q->where('category_id', $filters['category_id']))
             ->when(isset($filters['search']), function ($q) use ($filters) {
