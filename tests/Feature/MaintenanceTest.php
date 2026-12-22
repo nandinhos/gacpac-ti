@@ -8,7 +8,6 @@ use App\Livewire\Maintenance\Index;
 use App\Models\Asset;
 use App\Models\MaintenanceRecord;
 use App\Models\Sector;
-use Database\Seeders\SectorSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\Test;
@@ -17,12 +16,6 @@ use Tests\TestCase;
 class MaintenanceTest extends TestCase
 {
     use RefreshDatabase;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-        $this->seed(SectorSeeder::class);
-    }
 
     #[Test]
     public function can_view_maintenance_list_for_asset()

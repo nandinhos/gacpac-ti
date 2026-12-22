@@ -31,7 +31,7 @@
                 <tr wire:key="asset-{{ $asset->id }}">
                     <x-ui.td label="Nome/Modelo">
                         <div class="flex flex-wrap items-center gap-2">
-                            <span class="font-medium text-gray-900">{{ $asset->name }}</span>
+                            <span class="font-medium text-gray-900">{{ $asset->name }}</span> <x-ui.demo-badge :record="$asset" />
                             @if($asset->is_modified)
                                 <x-ui.badge color="orange" title="Máquina Modificada / Upgrade">Mod</x-ui.badge>
                             @endif

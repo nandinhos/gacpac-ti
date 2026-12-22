@@ -33,7 +33,7 @@
             @forelse ($custodyLogs as $log)
                 <tr wire:key="custody-{{ $log->id }}">
                     <x-ui.td label="Número">
-                        <span class="font-medium text-gray-900">{{ $log->cautela_number }}</span>
+                        <span class="font-medium text-gray-900">{{ $log->cautela_number }}</span> <x-ui.demo-badge :record="$log" />
                     </x-ui.td>
                     <x-ui.td label="Usuário">
                         <div class="font-medium text-gray-900">{{ $log->user->name ?? 'N/A' }}</div>

@@ -87,11 +87,12 @@
                                      class="w-full h-48 object-cover transition-transform group-hover:scale-105" />
                             </a>
 
-                            @if($photo->is_primary)
-                            <div class="absolute top-2 left-2">
-                                <x-ui.badge color="blue">Principal</x-ui.badge>
+                            <div class="absolute top-2 left-2 flex gap-1">
+                                @if($photo->is_primary)
+                                    <x-ui.badge color="blue">Principal</x-ui.badge>
+                                @endif
+                                <x-ui.demo-badge :record="$photo" />
                             </div>
-                            @endif
 
                             <!-- Overlay com ações -->
                             <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-40 transition-all flex items-end justify-center md:opacity-0 md:group-hover:opacity-100">

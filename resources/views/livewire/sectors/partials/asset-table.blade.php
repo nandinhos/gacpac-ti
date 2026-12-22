@@ -8,7 +8,7 @@
     @foreach($assets as $asset)
         <tr wire:key="{{ ($isCustody ?? false) ? 'cautela' : 'setor' }}-{{ $asset->id }}">
             <x-ui.td label="Ativo">
-                <div class="text-xs font-semibold text-gray-800">{{ $asset->name }}</div>
+                <div class="text-xs font-semibold text-gray-800">{{ $asset->name }}</div> <x-ui.demo-badge :record="$asset" />
                 <div class="text-xs text-gray-400">{{ $asset->brand }} / {{ $asset->model }}</div>
             </x-ui.td>
             <x-ui.td label="QR Code">

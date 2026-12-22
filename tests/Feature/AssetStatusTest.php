@@ -15,16 +15,11 @@ use App\Models\Category;
 use App\Models\CustodyLog;
 use App\Models\Sector;
 use App\Models\User;
-use Database\Seeders\AssetSeeder;
-use Database\Seeders\CategorySeeder;
-use Database\Seeders\CustodyLogSeeder;
-use Database\Seeders\InventorySeeder;
-use Database\Seeders\MaintenanceRecordSeeder;
-use Database\Seeders\SectorSeeder;
-use Database\Seeders\UserSeeder;
+use App\Services\DemoDataService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\View;
 use Laravel\Sanctum\Sanctum;
 use Livewire\Livewire;
@@ -98,18 +93,10 @@ class AssetStatusTest extends TestCase
         $this->assertSame(AssetStatus::DISPONIVEL, $asset->fresh()->status);
     }
 
-    public function test_seeders_create_assets_with_enum_statuses(): void
+    public function test_demo_data_creates_assets_with_enum_statuses(): void
     {
-        // Os seeders de exemplo não fazem mais parte do DatabaseSeeder
-        $this->seed([
-            SectorSeeder::class,
-            CategorySeeder::class,
-            UserSeeder::class,
-            AssetSeeder::class,
-            CustodyLogSeeder::class,
-            InventorySeeder::class,
-            MaintenanceRecordSeeder::class,
-        ]);
+        Storage::fake('local');
+        app(DemoDataService::class)->load();
 
         $statuses = DB::table('assets')->distinct()->pluck('status')->all();
 

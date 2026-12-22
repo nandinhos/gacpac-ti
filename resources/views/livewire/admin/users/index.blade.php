@@ -100,7 +100,7 @@
                                 @endif
                             </div>
                             <div class="min-w-0">
-                                <div class="text-sm font-medium text-gray-900">{{ $user->name }}</div>
+                                <div class="text-sm font-medium text-gray-900">{{ $user->name }}</div> <x-ui.demo-badge :record="$user" />
                                 <div class="break-all">{{ $user->email }}</div>
                                 <div class="text-xs text-gray-400">{{ $user->rank }}</div>
                             </div>

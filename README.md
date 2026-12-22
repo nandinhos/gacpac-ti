@@ -56,6 +56,15 @@ O banco novo nasce sem dados fictícios e sem usuários. Não existe senha padr�
 
 Guia completo: [INSTALL.md](./INSTALL.md)
 
+### Dados de exemplo
+
+```bash
+docker compose exec laravel.test php artisan demo:load    # carrega; repetir não duplica
+docker compose exec laravel.test php artisan demo:clear   # apaga só o exemplo; aborta se dado real depender dele
+```
+
+Os dois pedem confirmação e recusam produção, salvo `--force`.
+
 ---
 
 ## 📂 Estrutura do Projeto
@@ -77,7 +86,7 @@ Guia completo: [INSTALL.md](./INSTALL.md)
 │   └── api.php             # 52 rotas API REST (prefixo api.)
 ├── database/
 │   ├── migrations/         # Schema PostgreSQL
-│   └── seeders/            # Papéis e permissões, usuários de teste e dados de exemplo
+│   └── seeders/            # Papéis e permissões e usuários de teste
 ├── tests/                  # Suíte automatizada (Feature + Unit)
 ├── docs/                   # Documentação técnica
 └── docker/                 # nginx.conf do Sail

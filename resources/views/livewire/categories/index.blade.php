@@ -50,7 +50,7 @@
                             @else
                                 <span class="w-2.5 h-2.5 shrink-0 rounded-full mr-3 bg-gray-200 shadow-sm border border-gray-300"></span>
                             @endif
-                            <span class="font-bold text-gray-900">{{ $category->name }}</span>
+                            <span class="font-bold text-gray-900">{{ $category->name }}</span> <x-ui.demo-badge :record="$category" />
                         </div>
                         @if($category->description)
                             <div class="text-xs text-gray-400 mt-1">{{ \Illuminate\Support\Str::limit($category->description, 60) }}</div>

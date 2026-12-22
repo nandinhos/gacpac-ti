@@ -395,11 +395,12 @@
                                          loading="lazy" />
 
                                     {{-- Primary Badge --}}
-                                    @if($photo->is_primary)
-                                    <div class="absolute top-2.5 left-2.5 pointer-events-none">
-                                        <x-ui.badge color="blue">Principal</x-ui.badge>
+                                    <div class="absolute top-2.5 left-2.5 pointer-events-none flex gap-1">
+                                        @if($photo->is_primary)
+                                            <x-ui.badge color="blue">Principal</x-ui.badge>
+                                        @endif
+                                        <x-ui.demo-badge :record="$photo" />
                                     </div>
-                                    @endif
 
                                     {{-- Zoom icon --}}
                                     <div class="absolute top-2.5 right-2.5 pointer-events-none">

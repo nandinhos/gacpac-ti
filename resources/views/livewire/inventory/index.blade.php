@@ -37,7 +37,7 @@
 
             @forelse ($inventories as $inventory)
                 <tr wire:key="inventory-{{ $inventory->id }}">
-                    <x-ui.td label="Inventário"><span class="font-bold text-gray-900">{{ $inventory->commission_number }}</span></x-ui.td>
+                    <x-ui.td label="Inventário"><span class="font-bold text-gray-900">{{ $inventory->commission_number }}</span> <x-ui.demo-badge :record="$inventory" /></x-ui.td>
                     <x-ui.td label="Setor">
                         <div class="text-gray-900">{{ $inventory->sector->name ?? 'Geral (Todos)' }}</div>
                         @if($inventory->is_commission)

@@ -189,7 +189,7 @@
                                     @endcan
                                     @endif
                                     <div>
-                                        <p class="font-medium text-gray-900">{{ $asset->name }}</p>
+                                        <p class="font-medium text-gray-900">{{ $asset->name }}</p> <x-ui.demo-badge :record="$asset" />
                                         <p class="text-xs text-gray-500 font-mono">{{ $asset->qr_code ?? $asset->serial_number }}</p>
                                     </div>
                                 </label>
@@ -233,7 +233,7 @@
                                     @endcan
                                     @endif
                                     <div>
-                                        <p class="font-medium text-gray-900">{{ $asset->name }}</p>
+                                        <p class="font-medium text-gray-900">{{ $asset->name }}</p> <x-ui.demo-badge :record="$asset" />
                                         <p class="text-xs text-gray-500 font-mono">{{ $asset->qr_code ?? $asset->serial_number }}</p>
                                     </div>
                                 </label>
@@ -267,7 +267,7 @@
                                         </x-ui.icon-button>
                                     </form>
                                 @else
-                                    <p class="text-sm text-gray-900">{{ $item['description'] }}</p>
+                                    <p class="text-sm text-gray-900">{{ $item['description'] }}</p> <x-ui.demo-badge :record="$item" />
                                     <p class="text-xs text-gray-500 italic">
                                         {{ __('Encontrado em: ') }} {{ \Carbon\Carbon::parse($item['created_at'])->format('d/m/Y') }}
                                         @if(isset($item['creator_name']))

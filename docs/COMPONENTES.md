@@ -61,6 +61,7 @@ protected function defaultSort(): array { return ['name', 'asc']; }
 <x-ui.alert type="success">Salvo.</x-ui.alert>                      {{-- success, error, warning, info --}}
 <x-ui.badge :status="$asset->status" />                             {{-- AssetStatus --}}
 <x-ui.badge color="green">Ativo</x-ui.badge>                        {{-- gray, blue, green, yellow, orange, red, purple --}}
+<x-ui.demo-badge :record="$asset" />                               {{-- selo "Exemplo" se is_demo --}}
 ```
 
 ## Janelas e mídia

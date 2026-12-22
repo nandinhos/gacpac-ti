@@ -54,7 +54,7 @@
                                     <input type="checkbox" wire:model.live="selectedAssets" value="{{ $asset->id }}" class="rounded border-gray-300 text-fab-blue shadow-sm focus:ring-fab-blue">
                                 </x-ui.td>
                                 <x-ui.td label="Ativo">
-                                    <div class="font-medium text-gray-900">{{ $asset->name }}</div>
+                                    <div class="font-medium text-gray-900">{{ $asset->name }}</div> <x-ui.demo-badge :record="$asset" />
                                     <div class="text-xs">{{ $asset->qr_code }}</div>
                                 </x-ui.td>
                                 <x-ui.td label="Patrimônio">{{ $asset->patrimony_number }}</x-ui.td>

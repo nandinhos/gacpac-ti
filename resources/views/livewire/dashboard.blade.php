@@ -91,7 +91,7 @@
                                 @foreach($overdueMaintenances->take(5) as $m)
                                 <div class="flex justify-between items-center gap-4 text-sm">
                                     <span class="text-red-700">
-                                        <a href="{{ route('maintenance.index', $m->asset_id) }}" class="hover:underline font-medium">{{ $m->asset?->name ?? 'Ativo removido' }}</a>
+                                        <a href="{{ route('maintenance.index', $m->asset_id) }}" class="hover:underline font-medium">{{ $m->asset?->name ?? 'Ativo removido' }}</a> <x-ui.demo-badge :record="$m" />
                                         — {{ $m->description }}
                                     </span>
                                     <span class="text-red-600 font-medium whitespace-nowrap">{{ $m->next_maintenance_date->format('d/m/Y') }}</span>
@@ -117,7 +117,7 @@
                                 @foreach($upcomingMaintenances->take(5) as $m)
                                 <div class="flex justify-between items-center gap-4 text-sm">
                                     <span class="text-yellow-700">
-                                        <a href="{{ route('maintenance.index', $m->asset_id) }}" class="hover:underline font-medium">{{ $m->asset?->name ?? 'Ativo removido' }}</a>
+                                        <a href="{{ route('maintenance.index', $m->asset_id) }}" class="hover:underline font-medium">{{ $m->asset?->name ?? 'Ativo removido' }}</a> <x-ui.demo-badge :record="$m" />
                                         — {{ $m->description }}
                                     </span>
                                     <span class="text-yellow-600 font-medium whitespace-nowrap">{{ $m->next_maintenance_date->format('d/m/Y') }}</span>
@@ -147,7 +147,7 @@
 
                     @forelse($recentCustodies as $custody)
                         <tr wire:key="custody-{{ $custody->id }}">
-                            <x-ui.td label="Número">{{ $custody->cautela_number }}</x-ui.td>
+                            <x-ui.td label="Número">{{ $custody->cautela_number }} <x-ui.demo-badge :record="$custody" /></x-ui.td>
                             <x-ui.td label="Militar">
                                 @if($custody->user)
                                     {{ $custody->user->rank }} {{ $custody->user->name }}

@@ -77,7 +77,7 @@
 
                 @forelse($assets as $asset)
                     <tr wire:key="asset-{{ $asset->id }}">
-                        <x-ui.td label="Nome"><span class="font-medium text-gray-900">{{ $asset->name }}</span></x-ui.td>
+                        <x-ui.td label="Nome"><span class="font-medium text-gray-900">{{ $asset->name }}</span> <x-ui.demo-badge :record="$asset" /></x-ui.td>
                         <x-ui.td label="QR Code">{{ $asset->qr_code }}</x-ui.td>
                         <x-ui.td label="Patrimônio">{{ $asset->patrimony_number }}</x-ui.td>
                         @if(!$checkin_date)

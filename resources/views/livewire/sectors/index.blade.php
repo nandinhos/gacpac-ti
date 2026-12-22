@@ -33,7 +33,7 @@
                             <svg class="w-4 h-4 mr-2 shrink-0 text-gray-400 transition-transform" x-bind:class="{ 'rotate-90': activeSector === {{ $sector->id }} }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                             </svg>
-                            <span class="font-medium text-gray-900">{{ $sector->name }}</span>
+                            <span class="font-medium text-gray-900">{{ $sector->name }}</span> <x-ui.demo-badge :record="$sector" />
                         </div>
                     </x-ui.td>
                     <x-ui.td label="Militares" align="center">
@@ -84,7 +84,7 @@
                                         <div class="w-8 h-8 shrink-0 bg-blue-100 rounded-full flex items-center justify-center text-fab-blue text-xs font-bold uppercase mr-2 group-hover/user:bg-fab-blue group-hover/user:text-white transition-colors">
                                             {{ substr($user->rank ?: 'M', 0, 2) }}
                                         </div>
-                                        <div class="text-xs text-gray-700 font-medium truncate">{{ $user->rank }} {{ $user->name }}</div>
+                                        <div class="text-xs text-gray-700 font-medium truncate">{{ $user->rank }} {{ $user->name }}</div> <x-ui.demo-badge :record="$user" />
                                     </a>
                                 @endforeach
                             </div>

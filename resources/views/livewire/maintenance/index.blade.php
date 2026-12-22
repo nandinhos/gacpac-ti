@@ -80,7 +80,7 @@
                         <x-ui.badge :color="$record->type === 'preventiva' ? 'blue' : 'orange'">{{ ucfirst($record->type) }}</x-ui.badge>
                     </x-ui.td>
                     <x-ui.td label="Serviço / Upgrade" class="md:max-w-xs">
-                        <div class="md:truncate">{{ $record->description }}</div>
+                        <div class="md:truncate">{{ $record->description }}</div> <x-ui.demo-badge :record="$record" />
                         @if($record->is_upgrade)
                             <x-ui.badge color="purple" class="mt-1">Upgrade</x-ui.badge>
                         @endif

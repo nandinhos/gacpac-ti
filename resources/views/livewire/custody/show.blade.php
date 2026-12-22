@@ -73,7 +73,7 @@
                             <tr wire:key="asset-{{ $asset->id }}">
                                 <x-ui.td label="#">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</x-ui.td>
                                 <x-ui.td label="QR Code"><span class="font-mono text-gray-900">{{ $asset->qr_code }}</span></x-ui.td>
-                                <x-ui.td label="Nome"><span class="text-gray-900">{{ $asset->name }}</span></x-ui.td>
+                                <x-ui.td label="Nome"><span class="text-gray-900">{{ $asset->name }}</span> <x-ui.demo-badge :record="$asset" /></x-ui.td>
                                 <x-ui.td label="Nº Série"><span class="font-mono">{{ $asset->serial_number ?? '-' }}</span></x-ui.td>
                                 <x-ui.td label="Patrimônio">{{ $asset->patrimony_number ?? '-' }}</x-ui.td>
                             </tr>

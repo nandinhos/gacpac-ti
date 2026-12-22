@@ -46,7 +46,7 @@
                                         </div>
                                         <div>
                                             <div class="flex items-center">
-                                                <p class="font-bold text-gray-900">{{ $user->rank }} {{ $user->name }}</p>
+                                                <p class="font-bold text-gray-900">{{ $user->rank }} {{ $user->name }}</p> <x-ui.demo-badge :record="$user" />
                                                 @can('users.manage')
                                                     <x-ui.icon-button label="Ver Perfil Completo" :href="route('admin.users.show', $user)" class="ml-1" x-on:click.stop="" wire:navigate>
                                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

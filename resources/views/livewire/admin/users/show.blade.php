@@ -192,7 +192,7 @@
                             @forelse($assets as $asset)
                             <tr wire:key="asset-{{ $asset->id }}" class="cursor-pointer" onclick="window.location='{{ route('assets.edit', $asset) }}'">
                                 <x-ui.td label="Patrimônio"><span class="font-mono text-fab-blue hover:underline">{{ $asset->patrimony_number ?? $asset->patrimony_id ?? 'N/A' }}</span></x-ui.td>
-                                <x-ui.td label="Descrição"><span class="text-gray-900">{{ $asset->description ?? $asset->name ?? 'Sem descrição' }}</span></x-ui.td>
+                                <x-ui.td label="Descrição"><span class="text-gray-900">{{ $asset->description ?? $asset->name ?? 'Sem descrição' }}</span> <x-ui.demo-badge :record="$asset" /></x-ui.td>
                                 <x-ui.td label="Categoria">{{ $asset->category?->name ?? $asset->category ?? 'N/A' }}</x-ui.td>
                                 <x-ui.td label="Status"><x-ui.badge :status="$asset->status" /></x-ui.td>
                             </tr>
@@ -211,7 +211,7 @@
                                         <div class="bg-gray-50 px-6 py-3 border-b border-gray-200">
                                             <div class="flex items-center justify-between">
                                                 <div class="flex items-center gap-4">
-                                                    <span class="text-sm font-medium text-gray-700">Cautela #{{ $log->cautela_number }}</span>
+                                                    <span class="text-sm font-medium text-gray-700">Cautela #{{ $log->cautela_number }}</span> <x-ui.demo-badge :record="$log" />
                                                     <span class="text-xs text-gray-500">{{ $log->checkout_date?->format('d/m/Y') ?? 'N/A' }}</span>
                                                 </div>
                                                 <x-ui.badge color="yellow">Em Cautela</x-ui.badge>
@@ -223,7 +223,7 @@
                                             @forelse($log->assets as $asset)
                                             <tr wire:key="custody-asset-{{ $asset->id }}" class="cursor-pointer" onclick="window.location='{{ route('assets.edit', $asset) }}'">
                                                 <x-ui.td label="Patrimônio"><span class="font-mono text-fab-blue hover:underline">{{ $asset->patrimony_number ?? $asset->patrimony_id ?? 'N/A' }}</span></x-ui.td>
-                                                <x-ui.td label="Descrição"><span class="text-gray-900">{{ $asset->description ?? $asset->name ?? 'Sem descrição' }}</span></x-ui.td>
+                                                <x-ui.td label="Descrição"><span class="text-gray-900">{{ $asset->description ?? $asset->name ?? 'Sem descrição' }}</span> <x-ui.demo-badge :record="$asset" /></x-ui.td>
                                                 <x-ui.td label="Categoria">{{ $asset->category?->name ?? $asset->category ?? 'N/A' }}</x-ui.td>
                                             </tr>
                                             @empty
