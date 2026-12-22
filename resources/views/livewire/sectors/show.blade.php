@@ -55,7 +55,7 @@
                                                     </x-ui.icon-button>
                                                 @endcan
                                             </div>
-                                            <p class="text-xs text-gray-500">ID: {{ $user->military_id }} | {{ $totalItems }} {{ __('item(ns)') }}</p>
+                                            <p class="text-xs text-gray-500">ID: {{ $user->military_id ?? 'N/A' }} | {{ $totalItems }} {{ __('item(ns)') }}</p>
                                         </div>
                                     </div>
                                     <div>

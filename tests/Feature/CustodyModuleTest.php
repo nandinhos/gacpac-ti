@@ -132,4 +132,35 @@ class CustodyModuleTest extends TestCase
         $this->assertSame(AssetStatus::DISPONIVEL, $asset->fresh()->status);
         $this->assertNull($asset->fresh()->custodian_user_id);
     }
+
+    #[Test]
+    public function asset_checkbox_does_not_trigger_the_row_toggle()
+    {
+        Asset::factory()->create(['status' => 'DISPONIVEL']);
+
+        // Sem o .stop, o clique marca pelo wire:model e a linha desmarca em seguida
+        Livewire::actingAs($this->adminUser())
+            ->test(Create::class)
+            ->assertSeeHtml('x-on:click.stop wire:model.live="selectedAssets"');
+    }
+
+    #[Test]
+    public function removing_an_asset_from_the_selection_keeps_a_list()
+    {
+        Livewire::actingAs($this->adminUser())
+            ->test(Create::class)
+            ->set('selectedAssets', [1, 2, 3])
+            ->call('toggleAsset', 1)
+            ->assertSet('selectedAssets', [2, 3], true);
+    }
+
+    #[Test]
+    public function non_numeric_identifiers_return_not_found()
+    {
+        $this->actingAs($this->adminUser());
+
+        foreach (['/assets/abc/edit', '/custody/abc', '/inventory/abc', '/sectors/abc', '/categories/abc/edit', '/admin/users/abc'] as $url) {
+            $this->get($url)->assertNotFound();
+        }
+    }
 }

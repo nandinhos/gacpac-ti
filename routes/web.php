@@ -17,7 +17,13 @@ Route::get('/', function () {
     return redirect()->route('login');
 });
 
-Route::group(['middleware' => ['auth', 'verified']], function () {
+// Identificador fora do formato responde 404; sem isto o PostgreSQL recusa a consulta e vira 500
+$numericIds = array_fill_keys(
+    ['asset', 'assetPhoto', 'sector', 'category', 'custodyLog', 'inventory', 'user'],
+    '[0-9]{1,18}',
+);
+
+Route::group(['middleware' => ['auth', 'verified'], 'where' => $numericIds], function () {
     Route::livewire('/dashboard', Dashboard::class)->name('dashboard');
 
     Route::livewire('/sectors', Index::class)->name('sectors.index');

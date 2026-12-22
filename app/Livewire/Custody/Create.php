@@ -32,7 +32,7 @@ class Create extends Component
 
     public function getAvailableAssetsProperty()
     {
-        return Asset::where('status', AssetStatus::DISPONIVEL)
+        return Asset::with('sector')->where('status', AssetStatus::DISPONIVEL)
             ->where(function ($query) {
                 $query->whereLike('name', '%'.$this->searchAsset.'%')
                     ->orWhereLike('qr_code', '%'.$this->searchAsset.'%')
@@ -45,7 +45,7 @@ class Create extends Component
     public function toggleAsset($assetId)
     {
         if (in_array($assetId, $this->selectedAssets)) {
-            $this->selectedAssets = array_diff($this->selectedAssets, [$assetId]);
+            $this->selectedAssets = array_values(array_diff($this->selectedAssets, [$assetId]));
         } else {
             $this->selectedAssets[] = $assetId;
         }

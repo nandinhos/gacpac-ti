@@ -46,7 +46,7 @@
                         </div>
                         <div class="ml-4">
                             <p class="text-gray-900 font-medium">{{ $custodyLog->user->rank }} {{ $custodyLog->user->name }}</p>
-                            <p class="text-sm text-gray-500">ID: {{ $custodyLog->user->military_id }} | {{ $custodyLog->user->email ?? 'Sem email' }}</p>
+                            <p class="text-sm text-gray-500">ID: {{ $custodyLog->user->military_id ?? 'N/A' }} | {{ $custodyLog->user->email ?? 'Sem email' }}</p>
                         </div>
                     </div>
                 @else
@@ -130,12 +130,12 @@
                                 <div class="ml-4">
                                     <h4 class="text-sm font-medium text-green-800">{{ __('Documento Assinado Disponível') }}</h4>
                                     <p class="text-sm text-green-600">{{ __('A cautela possui o termo de responsabilidade assinado.') }}</p>
-                                    <p class="text-xs text-gray-500 mt-1">
+                                    <p class="text-xs text-gray-500 mt-1 break-all">
                                         <span class="font-medium">{{ __('Arquivo:') }}</span> {{ basename($custodyLog->signed_term_url) }}
                                     </p>
                                 </div>
                             </div>
-                            <div class="flex flex-wrap gap-2 sm:flex-nowrap">
+                            <div class="flex flex-wrap gap-2 sm:justify-end">
                                 <x-primary-button :href="route('custody.signed-document', $custodyLog)" target="_blank">
                                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
