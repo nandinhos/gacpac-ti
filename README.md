@@ -17,7 +17,7 @@ Controle de ativos de TI, cautelas (empréstimos), inventários, manutenções e
 | Camada | Tecnologia |
 |---|---|
 | Runtime | PHP 8.4 via Laravel Sail (Docker) |
-| Backend | Laravel 12 + Livewire 4 |
+| Backend | Laravel 13 + Livewire 4 |
 | Frontend | Blade + Tailwind CSS 3 + Vite 7 |
 | Banco | PostgreSQL (container `pgsql`) |
 | Auth Web | Sessão Laravel + throttle de login |

@@ -10,7 +10,7 @@ permalink: gacpac-ti/docs/architecture
 
 ## Visão geral
 
-Monolito Laravel 12 com duas superfícies sobre o mesmo domínio:
+Monolito Laravel 13 com duas superfícies sobre o mesmo domínio:
 
 ```
 Navegador ──► Blade + Livewire 4 ──► Services ──► Eloquent ──► PostgreSQL

@@ -10,15 +10,17 @@ use Illuminate\Support\Facades\Cache;
 
 class SectorController extends Controller
 {
+    // "_v2": a chave antiga pode conter a Collection gravada antes do Laravel 13.
+    private const CACHE_KEY = 'sectors_list_v2';
+
     public function __construct(private SectorService $service) {}
 
     public function index()
     {
         $this->authorize('viewAny', Sector::class);
 
-        return Cache::remember('sectors_list', 3600, function () { // Cache por 1 hora
-            return $this->service->all();
-        });
+        // Cache por 1 hora, em array: o cache não reconstrói objetos (serializable_classes).
+        return Cache::remember(self::CACHE_KEY, 3600, fn () => $this->service->all()->toArray());
     }
 
     public function store(StoreSectorRequest $request)
@@ -29,7 +31,7 @@ class SectorController extends Controller
             $sector = $this->service->create($request->validated());
 
             // Limpar cache de setores
-            Cache::forget('sectors_list');
+            Cache::forget(self::CACHE_KEY);
 
             return response()->json([
                 'message' => 'Setor criado com sucesso',
@@ -57,7 +59,7 @@ class SectorController extends Controller
         $sector = $this->service->update($sector, $request->validated());
 
         // Limpar cache de setores
-        Cache::forget('sectors_list');
+        Cache::forget(self::CACHE_KEY);
 
         return $sector;
     }
@@ -69,7 +71,7 @@ class SectorController extends Controller
         $this->service->delete($sector);
 
         // Limpar cache de setores
-        Cache::forget('sectors_list');
+        Cache::forget(self::CACHE_KEY);
 
         return response()->json(['message' => 'Deleted']);
     }

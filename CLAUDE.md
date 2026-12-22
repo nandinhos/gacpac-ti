@@ -67,7 +67,7 @@ O sistema detecta automaticamente:
 
 Para validar contra documentação oficial, usar MCP Context7:
 ```bash
-npx @context7/mcp-server query "Laravel 12 migrations"
+npx @context7/mcp-server query "Laravel 13 migrations"
 ```
 
 ## Configuração DEVORQ

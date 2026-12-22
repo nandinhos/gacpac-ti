@@ -214,4 +214,15 @@ return [
 
     'partitioned' => env('SESSION_PARTITIONED_COOKIE', false),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Session Serialization
+    |--------------------------------------------------------------------------
+    |
+    | Mantido em "php": trocar para "json" derrubaria as sessões abertas.
+    |
+    */
+
+    'serialization' => 'php',
+
 ];

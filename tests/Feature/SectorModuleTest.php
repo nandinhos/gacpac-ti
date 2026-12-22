@@ -65,4 +65,21 @@ class SectorModuleTest extends TestCase
 
         $this->assertSoftDeleted('sectors', ['id' => $sector->id]);
     }
+
+    public function test_cached_sector_list_is_intact_on_the_second_read()
+    {
+        // O store "array" dos testes não serializa; o de produção, sim.
+        config(['cache.default' => 'database']);
+        $sector = Sector::factory()->create(['name' => 'Setor em cache']);
+        $admin = $this->adminUser();
+
+        $first = $this->actingAs($admin, 'sanctum')->getJson('/api/sectors')->assertOk()->json();
+
+        // Sem passar pelo controller, o cache não é limpo: a segunda leitura vem dele.
+        $sector->update(['name' => 'Nome alterado direto no banco']);
+        $second = $this->getJson('/api/sectors')->assertOk()->json();
+
+        $this->assertSame('Setor em cache', $second[0]['name']);
+        $this->assertSame($first, $second);
+    }
 }

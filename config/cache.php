@@ -114,4 +114,15 @@ return [
 
     'prefix' => env('CACHE_PREFIX', Str::slug((string) env('APP_NAME', 'laravel')).'-cache-'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Serializable Classes
+    |--------------------------------------------------------------------------
+    |
+    | O cache não reconstrói objetos PHP: guarde apenas arrays e escalares.
+    |
+    */
+
+    'serializable_classes' => false,
+
 ];
