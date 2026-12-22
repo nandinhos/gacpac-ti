@@ -57,11 +57,13 @@
                                         <div>
                                             <div class="flex items-center">
                                                 <p class="font-bold text-gray-900">{{ $user->rank }} {{ $user->name }}</p>
-                                                <a href="{{ route('users.show', $user) }}" class="ml-2 text-indigo-400 hover:text-indigo-600" title="Ver Perfil Completo" @click.stop wire:navigate>
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                                                    </svg>
-                                                </a>
+                                                @can('users.manage')
+                                                    <a href="{{ route('admin.users.show', $user) }}" class="ml-2 text-indigo-400 hover:text-indigo-600" title="Ver Perfil Completo" @click.stop wire:navigate>
+                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                                                        </svg>
+                                                    </a>
+                                                @endcan
                                             </div>
                                             <p class="text-xs text-gray-500">ID: {{ $user->military_id }} | {{ $totalItems }} {{ __('item(ns)') }}</p>
                                         </div>
@@ -86,7 +88,7 @@
                                                 {{ __('Ativos do Setor') }}
                                             </h4>
                                             @if($sectorAssets->count() > 0)
-                                                @include('livewire.users.partials.asset-table', ['assets' => $sectorAssets])
+                                                @include('livewire.sectors.partials.asset-table', ['assets' => $sectorAssets])
                                             @else
                                                 <p class="text-xs text-gray-400 italic py-2">{{ __('Nenhum ativo de setor.') }}</p>
                                             @endif
@@ -98,7 +100,7 @@
                                                 {{ __('Itens sob Cautela') }}
                                             </h4>
                                             @if($custodyAssets->count() > 0)
-                                                @include('livewire.users.partials.asset-table', ['assets' => $custodyAssets, 'isCustody' => true])
+                                                @include('livewire.sectors.partials.asset-table', ['assets' => $custodyAssets, 'isCustody' => true])
                                             @else
                                                 <p class="text-xs text-gray-400 italic py-2">{{ __('Nenhuma cautela ativa.') }}</p>
                                             @endif

@@ -25,7 +25,7 @@ class AuthController extends Controller
         try {
             $user = User::where('military_id', $request->military_id)->first();
 
-            if (! $user || ! Hash::check($request->password, $user->password)) {
+            if (! $user || ! Hash::check($request->password, $user->password) || ! $user->is_active) {
                 throw ValidationException::withMessages([
                     'military_id' => ['As credenciais fornecidas estão incorretas.'],
                 ]);

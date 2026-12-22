@@ -8,6 +8,9 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\PersonalAccessToken;
+use Laravel\Sanctum\Sanctum;
+use Spatie\Permission\Exceptions\PermissionDoesNotExist;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -25,6 +28,17 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Vite::prefetch(concurrency: 3);
+
+        // Token de usuário desativado deixa de valer e é apagado
+        Sanctum::authenticateAccessTokensUsing(function (PersonalAccessToken $token, bool $isValid): bool {
+            if ($token->tokenable?->is_active === false) {
+                $token->delete();
+
+                return false;
+            }
+
+            return $isValid;
+        });
 
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
@@ -47,9 +61,11 @@ class AppServiceProvider extends ServiceProvider
             try {
                 $r = $user ? $user->hasPermissionTo($ability) : 'nouser';
                 logger()->info('GATEDBG2', ['uid' => $user?->getKey(), 'cls' => $user ? get_class($user) : null, 'a' => $ability, 'r' => $r]);
+
                 return $r === true ? true : null;
-            } catch (\Spatie\Permission\Exceptions\PermissionDoesNotExist) {
+            } catch (PermissionDoesNotExist) {
                 logger()->warning('GATEDBG2-MISSING', ['a' => $ability]);
+
                 return null;
             }
         });
