@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-    <title>{{ $title ?? 'Relatório - GACPAC-TI' }}</title>
+    <title>{{ $title ?? 'Relatório - SGTI-GAC' }}</title>
     <style>
         @page {
             margin: 1cm;
@@ -88,7 +88,7 @@
 </head>
 <body>
     <header>
-        <h1>{{ $title ?? 'GACPAC-TI Relatório' }}</h1>
+        <h1>{{ $title ?? 'SGTI-GAC Relatório' }}</h1>
         <p>Gerado em: {{ now()->format('d/m/Y H:i') }} por {{ auth()->user()->name ?? 'Sistema' }}</p>
         <p>{{ config('app.name') }} - Gestão de Ativos de TI</p>
     </header>

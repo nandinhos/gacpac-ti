@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Traits\WithSorting;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -12,6 +13,7 @@ use Livewire\WithPagination;
 class AuditLogs extends Component
 {
     use WithPagination;
+    use WithSorting;
 
     public $search = '';
 
@@ -24,6 +26,16 @@ class AuditLogs extends Component
     public $date_from = '';
 
     public $date_to = '';
+
+    protected function sortableFields(): array
+    {
+        return ['created_at', 'user_id', 'event'];
+    }
+
+    protected function defaultSort(): array
+    {
+        return ['created_at', 'desc'];
+    }
 
     public function updatedSearch()
     {
@@ -52,7 +64,7 @@ class AuditLogs extends Component
 
     public function render()
     {
-        $query = AuditLog::with('user', 'auditable')->latest();
+        $query = AuditLog::with('user', 'auditable');
 
         if ($this->search) {
             $query->where(function ($q) {
@@ -82,9 +94,10 @@ class AuditLogs extends Component
         }
 
         return view('livewire.admin.audit-logs', [
-            'logs' => $query->paginate(20),
+            'logs' => $this->applySort($query)->paginate(15),
             'users' => User::orderBy('name')->get(),
             'events' => ['created', 'updated', 'deleted'],
+            'eventLabels' => AuditLog::EVENTS,
             'models' => [
                 'App\Models\Asset' => 'Ativo',
                 'App\Models\CustodyLog' => 'Cautela',

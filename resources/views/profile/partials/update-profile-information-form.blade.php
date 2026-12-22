@@ -33,15 +33,15 @@
                     <p class="text-sm mt-2 text-gray-800">
                         {{ __('Seu endereço de e-mail não foi verificado.') }}
 
-                        <button form="send-verification" class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        <x-secondary-button type="submit" form="send-verification">
                             {{ __('Clique aqui para reenviar o e-mail de verificação.') }}
-                        </button>
+                        </x-secondary-button>
                     </p>
 
                     @if (session('status') === 'verification-link-sent')
-                        <p class="mt-2 font-medium text-sm text-green-600">
+                        <x-ui.alert type="success" class="mt-2">
                             {{ __('Um novo link de verificação foi enviado para o seu endereço de e-mail.') }}
-                        </p>
+                        </x-ui.alert>
                     @endif
                 </div>
             @endif

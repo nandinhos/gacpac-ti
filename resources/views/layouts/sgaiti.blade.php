@@ -7,10 +7,6 @@
 
     <title>{{ config('app.name', 'SGTI-GAC') }}</title>
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
-
     <!-- Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
@@ -112,14 +108,13 @@
 
             <!-- Toggle Button -->
             <div class="p-4 border-t border-gray-200">
-                 <button @click="toggleCollapse()" 
-                         class="w-full flex items-center justify-center p-2 rounded-md hover:bg-gray-100 text-gray-500 hover:text-gray-900 focus:outline-none">
-                     <svg class="w-6 h-6" 
+                 <x-ui.icon-button label="Recolher ou expandir menu" class="!w-full !text-gray-500 hover:!text-gray-900" @click="toggleCollapse()">
+                     <svg class="w-6 h-6"
                           :class="collapsed ? 'rotate-180' : ''"
                           fill="none" viewBox="0 0 24 24" stroke="currentColor">
                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
                      </svg>
-                 </button>
+                 </x-ui.icon-button>
             </div>
         </div>
 
@@ -144,12 +139,11 @@
                  x-transition:leave-end="-translate-x-full" 
                  class="relative flex flex-col flex-1 w-full max-w-xs bg-white">
                 <div class="absolute top-0 right-0 pt-2 -mr-12">
-                    <button type="button" class="flex items-center justify-center w-10 h-10 ml-1 rounded-full focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white" @click="sidebarOpen = false">
-                        <span class="sr-only">Fechar sidebar</span>
-                        <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <x-ui.icon-button label="Fechar menu" class="ml-1 !text-white hover:!bg-white/10" @click="sidebarOpen = false">
+                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                         </svg>
-                    </button>
+                    </x-ui.icon-button>
                 </div>
                 <div class="flex-1 h-0 pt-5 pb-4 overflow-y-auto">
                     <div class="flex items-center flex-shrink-0 px-4">
@@ -190,21 +184,15 @@
              :class="collapsed ? 'lg:pl-20' : 'lg:pl-64'">
             <!-- Top navigation -->
             <div class="sticky top-0 z-10 flex flex-shrink-0 h-16 bg-white shadow">
-                <button type="button" 
-                        class="px-4 border-r border-gray-200 text-gray-500 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-fab-blue lg:hidden" 
-                        @click="sidebarOpen = true">
-                    <span class="sr-only">Abrir sidebar</span>
-                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" />
-                    </svg>
-                </button>
+                <div class="flex items-center px-2 border-r border-gray-200 lg:hidden">
+                    <x-ui.icon-button label="Abrir menu" class="!text-gray-500" @click="sidebarOpen = true">
+                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" />
+                        </svg>
+                    </x-ui.icon-button>
+                </div>
                 <div class="flex justify-between flex-1 min-w-0 px-4">
                     <div class="flex items-center flex-1 min-w-0">
-                        @isset($header)
-                            <div class="text-xl font-semibold text-gray-800 leading-tight">
-                                {{ $header }}
-                            </div>
-                        @endisset
                     </div>
                     <div class="flex items-center ml-4 md:ml-6 space-x-4">
                         <!-- Notifications -->
@@ -214,7 +202,7 @@
                         <div class="relative ml-3">
                             <x-dropdown align="right" width="48">
                                 <x-slot name="trigger">
-                                    <button type="button" class="flex items-center max-w-xs text-sm bg-white rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-shadow hover:shadow-md">
+                                    <button type="button" class="flex items-center max-w-xs text-sm bg-white rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-fab-blue transition-shadow hover:shadow-md">
                                         <span class="sr-only">Menu do usuário</span>
                                         <div class="flex items-center justify-center w-8 h-8 font-medium text-white bg-fab-blue rounded-full text-sm shadow-sm">
                                             {{ substr(Auth::user()->name, 0, 1) }}

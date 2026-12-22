@@ -44,7 +44,7 @@ class Index extends Component
     public function render()
     {
         return view('livewire.notifications.index', [
-            'notifications' => Auth::user()->notifications()->paginate(15),
+            'notifications' => Auth::user()->notifications()->orderByDesc('id')->paginate(15),
         ])->layout('layouts.sgaiti');
     }
 }

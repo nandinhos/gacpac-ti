@@ -44,6 +44,21 @@ class User extends Authenticatable
         'profile_photo_path',
     ];
 
+    /**
+     * Rótulos de tela; o nome gravado do papel não muda.
+     */
+    public const ROLE_LABELS = [
+        'admin' => 'Administrador',
+        'operator' => 'Operador',
+        'auditor' => 'Auditor',
+        'viewer' => 'Consulta',
+    ];
+
+    public static function roleLabel(string $role): string
+    {
+        return self::ROLE_LABELS[$role] ?? ucfirst($role);
+    }
+
     public const OPEN_CUSTODY_MESSAGE = 'Este usuário tem cautela aberta e não pode ser desativado. Dê baixa nas cautelas antes.';
 
     /**

@@ -21,7 +21,7 @@
             <div class="text-xl font-bold mb-2">COMANDO DA AERONÁUTICA</div>
             <div class="text-lg font-bold mb-2">GRUPAMENTO DE APOIO CAMPO GRANDE</div>
             <div class="mb-2">SEÇÃO DE TECNOLOGIA DA INFORMAÇÃO</div>
-            <div class="text-sm" style="color: #666;">Sistema de Gestão de Ativos de TI - SGAITI</div>
+            <div class="text-sm" style="color: #666;">Sistema de Gestão de Ativos de TI - SGTI-GAC</div>
         </div>
 
         {{-- Título do Documento --}}
@@ -192,7 +192,7 @@
         {{-- Rodapé --}}
         <div style="margin-top: 40px; text-align: center; font-size: 9pt; color: #666; border-top: 1px solid #ccc; padding-top: 15px;">
             <p>
-                Documento gerado automaticamente pelo Sistema SGAITI em {{ now()->format('d/m/Y H:i:s') }}
+                Documento gerado automaticamente pelo Sistema SGTI-GAC em {{ now()->format('d/m/Y H:i:s') }}
             </p>
             <p>
                 Cautela Nº {{ $custodyLog->cautela_number }} | Comando da Aeronáutica - GAC/MS

@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Users;
 
 use App\Models\Sector;
 use App\Models\User;
+use App\Traits\WithSorting;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
@@ -13,6 +14,7 @@ use Spatie\Permission\Models\Role;
 class Index extends Component
 {
     use WithPagination;
+    use WithSorting;
 
     public $search = '';
 
@@ -34,6 +36,16 @@ class Index extends Component
         'filterStatus' => ['except' => ''],
         'filterSector' => ['except' => ''],
     ];
+
+    protected function sortableFields(): array
+    {
+        return ['name', 'military_id', 'organization', 'sector_id', 'is_active'];
+    }
+
+    protected function defaultSort(): array
+    {
+        return ['name', 'asc'];
+    }
 
     public function updatedSearch()
     {
@@ -119,7 +131,7 @@ class Index extends Component
 
     public function render()
     {
-        $users = User::query()
+        $users = $this->applySort(User::query()
             ->with(['sector', 'roles'])
             ->when($this->search, function ($query) {
                 $query->where(function ($q) {
@@ -145,8 +157,7 @@ class Index extends Component
             })
             ->when($this->filterSector, function ($query) {
                 $query->where('sector_id', $this->filterSector);
-            })
-            ->orderBy('name')
+            }))
             ->paginate(15);
 
         return view('livewire.admin.users.index', [

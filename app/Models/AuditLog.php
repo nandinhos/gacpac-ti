@@ -6,6 +6,16 @@ use Illuminate\Database\Eloquent\Model;
 
 class AuditLog extends Model
 {
+    /**
+     * Rótulo e cor de tela por evento; o valor gravado não muda.
+     */
+    public const EVENTS = [
+        'created' => ['Criação', 'green'],
+        'updated' => ['Alteração', 'blue'],
+        'deleted' => ['Exclusão', 'red'],
+        'restored' => ['Restauração', 'yellow'],
+    ];
+
     protected $fillable = [
         'user_id',
         'event',

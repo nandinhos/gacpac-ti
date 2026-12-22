@@ -56,9 +56,9 @@
                 </div>
 
                 <div class="pt-2">
-                    <button type="submit" class="w-full flex justify-center py-4 px-4 border border-white/10 rounded-xl shadow-[0_4px_15px_rgba(0,0,0,0.2)] text-sm font-black text-white bg-white/20 hover:bg-white/30 focus:outline-none focus:ring-2 focus:ring-white/50 transition-all duration-300 uppercase tracking-[0.2em]">
+                    <x-primary-button class="w-full justify-center !py-4 !border-white/10 !rounded-xl shadow-[0_4px_15px_rgba(0,0,0,0.2)] !text-sm !font-black !bg-white/20 hover:!bg-white/30 focus:!ring-white/50 focus:!ring-offset-0 !duration-300 !tracking-[0.2em]">
                         {{ __('Acessar Sistema') }}
-                    </button>
+                    </x-primary-button>
                 </div>
             </form>
 
