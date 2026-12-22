@@ -38,7 +38,7 @@
                         <span style="font-size: 8pt; color: #666;">NS: {{ $asset->serial_number ?? 'N/A' }}</span>
                     </td>
                     <td>{{ $asset->category->name ?? '-' }}</td>
-                    <td>{{ $asset->location->name ?? '-' }}</td>
+                    <td>{{ $asset->sector->name ?? '-' }}</td>
                     <td>
                         @php
                             $badgeClass = match($asset->status) {

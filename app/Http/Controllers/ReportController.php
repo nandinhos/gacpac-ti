@@ -3,7 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Asset;
-use App\Models\User; // Added this use statement
+use App\Models\MaintenanceRecord; // Added this use statement
+use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -12,7 +13,7 @@ class ReportController extends Controller
 {
     public function assets(Request $request)
     {
-        $query = Asset::query()->with(['category', 'location']);
+        $query = Asset::query()->with(['category', 'sector']);
 
         // Filtros (implementação básica inicial)
         if ($request->has('category_id') && $request->category_id) {
@@ -39,7 +40,7 @@ class ReportController extends Controller
     {
         // TODO: Implementar model MaintenanceRecord se não existir ou usar o relacionamento correto
         // Assumindo que MaintenanceRecord existe e tem relacionamento com Asset e User
-        $query = \App\Models\MaintenanceRecord::query()->with(['asset']);
+        $query = MaintenanceRecord::query()->with(['asset']);
 
         if ($request->has('asset_id') && $request->asset_id) {
             $query->where('asset_id', $request->asset_id);
@@ -79,7 +80,7 @@ class ReportController extends Controller
         // Buscar ativos sob a guarda deste usuário
         // Assumindo que Asset tem custodian_user_id
         $assets = Asset::where('custodian_user_id', $user->id)
-            ->with(['category', 'location'])
+            ->with(['category', 'sector'])
             ->orderBy('category_id') // Agrupar por categoria é útil
             ->orderBy('name')
             ->get();

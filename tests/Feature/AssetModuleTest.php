@@ -82,4 +82,14 @@ class AssetModuleTest extends TestCase
             'name' => 'Updated Name',
         ]);
     }
+
+    #[Test]
+    public function edit_form_does_not_fill_location_with_sector_data()
+    {
+        $asset = Asset::factory()->create();
+
+        Livewire::actingAs(User::factory()->create())
+            ->test(Edit::class, ['asset' => $asset])
+            ->assertSet('location', '');
+    }
 }
