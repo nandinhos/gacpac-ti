@@ -39,7 +39,7 @@ O `.env.example` já vem ajustado para Sail: `APP_PORT=8900`, banco `pgsql` no h
 docker compose up -d --build
 ```
 
-Serviços: `laravel.test` (PHP 8.4 + Nginx), `pgsql` (PostgreSQL), `pgadmin` (opcional, se habilitado no compose).
+Serviços: `laravel.test` (PHP 8.4 + Nginx) e `pgsql` (PostgreSQL).
 
 ### 4. Chave, banco e dados iniciais
 

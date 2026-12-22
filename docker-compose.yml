@@ -6,7 +6,8 @@ services:
             args:
                 WWWUSER: '${WWWUSER:-1000}'
                 WWWGROUP: '${WWWGROUP:-1000}'
-        image: sail-8.4/app
+        image: gacpac-ti/app
+        restart: unless-stopped
         extra_hosts:
             - 'host.docker.internal:host-gateway'
         ports:
@@ -27,9 +28,10 @@ services:
             - pgsql
 
     pgsql:
-        image: 'postgres:16'
+        image: 'postgres:16.16-trixie'
+        restart: unless-stopped
         ports:
-            - '${FORWARD_DB_PORT:-54320}:5432'
+            - '127.0.0.1:${FORWARD_DB_PORT:-54320}:5432'
         environment:
             PGPASSWORD: '${DB_PASSWORD:-secret}'
             POSTGRES_DB: '${DB_DATABASE}'
@@ -51,18 +53,6 @@ services:
                 - '${DB_USERNAME}'
             retries: 3
             timeout: 5s
-
-    pgadmin:
-        image: dpage/pgadmin4
-        ports:
-            - '${PGADMIN_PORT:-8950}:80'
-        environment:
-            PGADMIN_DEFAULT_EMAIL: '${PGADMIN_EMAIL:-admin@admin.com}'
-            PGADMIN_DEFAULT_PASSWORD: '${PGADMIN_PASSWORD:-secret}'
-        networks:
-            - sail
-        depends_on:
-            - pgsql
 
 networks:
     sail:
