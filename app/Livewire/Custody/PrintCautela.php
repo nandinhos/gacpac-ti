@@ -11,6 +11,8 @@ class PrintCautela extends Component
 
     public function mount(CustodyLog $custodyLog)
     {
+        $this->authorize('view', $custodyLog);
+
         $this->custodyLog = $custodyLog->load(['user.sector', 'assets']);
     }
 

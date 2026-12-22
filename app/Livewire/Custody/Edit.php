@@ -24,6 +24,8 @@ class Edit extends Component
 
     public function mount(CustodyLog $custodyLog)
     {
+        $this->authorize('update', $custodyLog);
+
         $this->custodyLog = $custodyLog;
         $this->cautela_number = $custodyLog->cautela_number;
         $this->user_name = $custodyLog->user->rank.' '.$custodyLog->user->name;
@@ -48,6 +50,8 @@ class Edit extends Component
 
     public function addAsset(Asset $asset)
     {
+        $this->authorize('update', $this->custodyLog);
+
         if ($this->custodyLog->checkin_date) {
             return;
         }
@@ -68,9 +72,13 @@ class Edit extends Component
 
     public function removeAsset(Asset $asset)
     {
+        $this->authorize('update', $this->custodyLog);
+
         if ($this->custodyLog->checkin_date) {
             return;
         }
+
+        $asset = $this->custodyLog->assets()->findOrFail($asset->id);
 
         DB::transaction(function () use ($asset) {
             $this->custodyLog->assets()->detach($asset->id);
@@ -80,6 +88,8 @@ class Edit extends Component
 
     public function closeCustody()
     {
+        $this->authorize('update', $this->custodyLog);
+
         DB::transaction(function () {
             $this->custodyLog->update([
                 'checkin_date' => now(),

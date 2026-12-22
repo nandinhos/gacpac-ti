@@ -128,12 +128,14 @@
             {{-- Ações --}}
             @if(!$custodyLog->checkin_date)
             <div class="p-6 bg-gray-50 dark:bg-gray-700/50 flex justify-end">
+                @can('update', $custodyLog)
                 <button wire:click="openCheckinModal" class="inline-flex items-center px-4 py-2 bg-green-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-700 transition">
                     <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                     </svg>
                     {{ __('Dar Baixa na Cautela') }}
                 </button>
+                @endcan
             </div>
             @endif
         </div>
@@ -180,12 +182,14 @@
                                     </svg>
                                     {{ __('Download') }}
                                 </button>
+                                @can('update', $custodyLog)
                                 <button wire:click="openRemoveModal" class="inline-flex items-center justify-center px-3 py-2 bg-red-600 text-white text-xs font-medium rounded hover:bg-red-700 transition flex-1 sm:flex-none">
                                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                     </svg>
                                     {{ __('Remover') }}
                                 </button>
+                                @endcan
                             </div>
                         </div>
                     </div>
@@ -204,12 +208,14 @@
                                     <p class="text-sm text-yellow-600 dark:text-yellow-400">{{ __('O termo de responsabilidade assinado ainda não foi enviado.') }}</p>
                                 </div>
                             </div>
+                            @can('update', $custodyLog)
                             <button @click="$wire.showUploadModal = true" class="inline-flex items-center justify-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded hover:bg-blue-700 transition w-full sm:w-auto">
                                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                                 </svg>
                                 {{ __('Enviar Documento') }}
                             </button>
+                            @endcan
                         </div>
                     </div>
                 @endif

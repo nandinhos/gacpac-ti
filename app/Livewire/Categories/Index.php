@@ -32,6 +32,7 @@ class Index extends Component
     public function delete($id)
     {
         $category = Category::findOrFail($id);
+        $this->authorize('delete', $category);
 
         // Verifica se tem ativos vinculados
         if ($category->assets()->count() > 0) {
@@ -50,6 +51,11 @@ class Index extends Component
         $category->delete();
         $this->dispatch('category-deleted');
         session()->flash('message', 'Categoria excluída com sucesso.');
+    }
+
+    public function mount()
+    {
+        $this->authorize('viewAny', Category::class);
     }
 
     public function render()

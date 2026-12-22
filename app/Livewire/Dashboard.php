@@ -12,6 +12,11 @@ use Livewire\Component;
 
 class Dashboard extends Component
 {
+    public function mount()
+    {
+        $this->authorize('system.access');
+    }
+
     public function render()
     {
         $overdueMaintenances = MaintenanceRecord::overdue()

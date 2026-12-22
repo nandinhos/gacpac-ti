@@ -20,11 +20,15 @@ class Index extends Component
 
     public function mount(Asset $asset)
     {
+        $this->authorize('view', $asset);
+
         $this->asset = $asset;
     }
 
     public function save()
     {
+        $this->authorize('update', $this->asset);
+
         $this->validate([
             'photos.*' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'caption' => ['nullable', 'string', 'max:255'],
@@ -52,14 +56,20 @@ class Index extends Component
 
     public function setPrimary($photoId)
     {
+        $this->authorize('update', $this->asset);
+
+        $photo = AssetPhoto::where('asset_id', $this->asset->id)->findOrFail($photoId);
+
         AssetPhoto::where('asset_id', $this->asset->id)->update(['is_primary' => false]);
-        AssetPhoto::where('id', $photoId)->where('asset_id', $this->asset->id)->update(['is_primary' => true]);
+        $photo->update(['is_primary' => true]);
 
         session()->flash('message', 'Foto principal definida com sucesso.');
     }
 
     public function deletePhoto($photoId)
     {
+        $this->authorize('update', $this->asset);
+
         $photo = AssetPhoto::where('asset_id', $this->asset->id)->findOrFail($photoId);
 
         Storage::disk('public')->delete($photo->url);

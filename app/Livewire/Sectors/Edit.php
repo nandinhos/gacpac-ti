@@ -18,6 +18,8 @@ class Edit extends Component
 
     public function mount(Sector $sector)
     {
+        $this->authorize('update', $sector);
+
         $this->sector = $sector;
         $this->name = $sector->name;
         $this->description = $sector->description ?? '';
@@ -26,6 +28,8 @@ class Edit extends Component
 
     public function save()
     {
+        $this->authorize('update', $this->sector);
+
         $this->validate([
             'name' => ['required', 'string', 'max:255', Rule::unique('sectors')->ignore($this->sector->id)],
             'description' => ['nullable', 'string'],

@@ -11,6 +11,8 @@ class Show extends Component
 
     public function mount(Sector $sector)
     {
+        $this->authorize('view', $sector);
+
         $this->sector = $sector;
     }
 

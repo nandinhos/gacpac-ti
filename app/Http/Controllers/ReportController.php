@@ -13,6 +13,8 @@ class ReportController extends Controller
 {
     public function assets(Request $request)
     {
+        $this->authorize('reports.view');
+
         $query = Asset::query()->with(['category', 'sector']);
 
         // Filtros (implementação básica inicial)
@@ -38,6 +40,8 @@ class ReportController extends Controller
 
     public function maintenance(Request $request)
     {
+        $this->authorize('reports.view');
+
         // TODO: Implementar model MaintenanceRecord se não existir ou usar o relacionamento correto
         // Assumindo que MaintenanceRecord existe e tem relacionamento com Asset e User
         $query = MaintenanceRecord::query()->with(['asset']);
@@ -71,6 +75,8 @@ class ReportController extends Controller
 
     public function term(Request $request)
     {
+        $this->authorize('reports.view');
+
         $request->validate([
             'user_id' => 'required|exists:users,id',
         ]);

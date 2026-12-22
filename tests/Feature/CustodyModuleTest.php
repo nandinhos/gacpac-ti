@@ -21,7 +21,7 @@ class CustodyModuleTest extends TestCase
     #[Test]
     public function custody_index_page_is_displayed()
     {
-        $user = User::factory()->create();
+        $user = $this->adminUser();
 
         Livewire::actingAs($user)
             ->test(Index::class)
@@ -32,7 +32,7 @@ class CustodyModuleTest extends TestCase
     #[Test]
     public function can_create_custody_with_available_assets()
     {
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $militaryUser = User::factory()->create();
         $asset = Asset::factory()->create(['status' => 'DISPONIVEL']);
 
@@ -62,7 +62,7 @@ class CustodyModuleTest extends TestCase
     #[Test]
     public function cannot_create_custody_with_unavailable_assets()
     {
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $militaryUser = User::factory()->create();
         $asset = Asset::factory()->create(['status' => 'EM_USO']);
 
@@ -84,7 +84,7 @@ class CustodyModuleTest extends TestCase
     #[Test]
     public function can_add_asset_to_open_custody()
     {
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $custody = CustodyLog::factory()->create();
         $asset = Asset::factory()->create(['status' => 'DISPONIVEL']);
 
@@ -100,7 +100,7 @@ class CustodyModuleTest extends TestCase
     #[Test]
     public function can_remove_asset_from_open_custody()
     {
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $custody = CustodyLog::factory()->create();
         $asset = Asset::factory()->create(['status' => 'EM_USO', 'custodian_user_id' => $custody->user_id]);
         $custody->assets()->attach($asset);
@@ -118,7 +118,7 @@ class CustodyModuleTest extends TestCase
     #[Test]
     public function can_close_custody()
     {
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $custody = CustodyLog::factory()->create(['checkin_date' => null]);
         $asset = Asset::factory()->create(['status' => 'EM_USO', 'custodian_user_id' => $custody->user_id]);
         $custody->assets()->attach($asset);

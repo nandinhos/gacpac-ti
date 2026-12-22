@@ -23,7 +23,9 @@ class Index extends Component
     public function delete()
     {
         if ($this->confirmingDelete) {
-            Sector::find($this->confirmingDelete)?->delete();
+            $sector = Sector::findOrFail($this->confirmingDelete);
+            $this->authorize('delete', $sector);
+            $sector->delete();
             $this->confirmingDelete = null;
         }
         $this->dispatch('close-confirm-delete-modal');
@@ -33,6 +35,11 @@ class Index extends Component
     {
         $this->confirmingDelete = null;
         $this->dispatch('close-confirm-delete-modal');
+    }
+
+    public function mount()
+    {
+        $this->authorize('viewAny', Sector::class);
     }
 
     public function render()

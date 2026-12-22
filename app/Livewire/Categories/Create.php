@@ -31,6 +31,8 @@ class Create extends Component
 
     public function save()
     {
+        $this->authorize('create', Category::class);
+
         $this->validate();
 
         Category::create([
@@ -64,6 +66,11 @@ class Create extends Component
         $brightness = (($r * 299) + ($g * 587) + ($b * 114)) / 1000;
 
         return ($brightness > 155) ? '#000000' : '#FFFFFF';
+    }
+
+    public function mount()
+    {
+        $this->authorize('create', Category::class);
     }
 
     public function render()

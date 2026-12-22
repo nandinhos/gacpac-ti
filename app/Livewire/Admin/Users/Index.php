@@ -73,6 +73,7 @@ class Index extends Component
     public function toggleStatus($userId)
     {
         $user = User::findOrFail($userId);
+        $this->authorize('update', $user);
 
         if ($user->id === Auth::id()) {
             session()->flash('error', 'Você não pode desativar seu próprio usuário.');
@@ -87,6 +88,7 @@ class Index extends Component
     public function delete($userId)
     {
         $user = User::findOrFail($userId);
+        $this->authorize('delete', $user);
 
         if ($user->id === Auth::id()) {
             session()->flash('error', 'Você não pode excluir seu próprio usuário.');
@@ -96,6 +98,11 @@ class Index extends Component
 
         $user->delete();
         session()->flash('message', 'Usuário excluído com sucesso.');
+    }
+
+    public function mount()
+    {
+        $this->authorize('viewAny', User::class);
     }
 
     public function render()

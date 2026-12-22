@@ -12,6 +12,8 @@ class Index extends Component
 
     public function markAsRead($notificationId)
     {
+        $this->authorize('system.access');
+
         $notification = Auth::user()->notifications()->findOrFail($notificationId);
         $notification->markAsRead();
 
@@ -22,12 +24,21 @@ class Index extends Component
 
     public function markAllAsRead()
     {
+        $this->authorize('system.access');
+
         Auth::user()->unreadNotifications->markAsRead();
     }
 
     public function deleteNotification($notificationId)
     {
+        $this->authorize('system.access');
+
         Auth::user()->notifications()->findOrFail($notificationId)->delete();
+    }
+
+    public function mount()
+    {
+        $this->authorize('system.access');
     }
 
     public function render()

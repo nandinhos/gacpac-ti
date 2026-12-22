@@ -7,7 +7,6 @@ use App\Models\Asset;
 use App\Models\InventoryAsset;
 use App\Models\InventoryRecord;
 use App\Models\Sector;
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -19,7 +18,7 @@ class InventoryBulkActionsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->actingAs(User::factory()->create());
+        $this->actingAs($this->adminUser());
     }
 
     public function test_can_select_all_pending_assets(): void

@@ -81,6 +81,8 @@ class Create extends Component
 
     public function save()
     {
+        $this->authorize('create', User::class);
+
         $validated = $this->validate();
 
         $password = $this->generatePassword
@@ -105,6 +107,11 @@ class Create extends Component
         session()->flash('message', 'Usuário criado com sucesso.'.($this->generatePassword ? " Senha gerada: {$password}" : ''));
 
         return redirect()->route('admin.users.index');
+    }
+
+    public function mount()
+    {
+        $this->authorize('create', User::class);
     }
 
     public function render()

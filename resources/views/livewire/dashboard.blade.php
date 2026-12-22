@@ -78,6 +78,7 @@
                 </div>
             </div>
 
+            @can('viewAny', \App\Models\MaintenanceRecord::class)
             <!-- Alertas de Manutenção -->
             @if($overdueMaintenances->count() > 0 || $upcomingMaintenances->count() > 0)
             <div class="space-y-4">
@@ -134,7 +135,9 @@
                 @endif
             </div>
             @endif
+            @endcan
 
+            @can('viewAny', \App\Models\CustodyLog::class)
             <!-- Recent Custodies Table -->
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 border-b border-gray-200">
@@ -180,5 +183,6 @@
                     <a href="{{ route('custody.index') }}" class="text-sm font-medium text-fab-blue hover:text-fab-blue-hover">{{ __('Ver todas as cautelas') }} →</a>
                 </div>
             </div>
+            @endcan
         </div>
     </div>

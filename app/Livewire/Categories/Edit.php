@@ -19,6 +19,8 @@ class Edit extends Component
 
     public function mount(Category $category)
     {
+        $this->authorize('update', $category);
+
         $this->category = $category;
         $this->name = $category->name;
         $this->description = $category->description;
@@ -45,6 +47,8 @@ class Edit extends Component
 
     public function save()
     {
+        $this->authorize('update', $this->category);
+
         $this->validate();
 
         // Verifica se não está tentando ser pai dela mesma

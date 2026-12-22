@@ -8,7 +8,6 @@ use App\Livewire\Maintenance\Index;
 use App\Models\Asset;
 use App\Models\MaintenanceRecord;
 use App\Models\Sector;
-use App\Models\User;
 use Database\Seeders\SectorSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -28,7 +27,7 @@ class MaintenanceTest extends TestCase
     #[Test]
     public function can_view_maintenance_list_for_asset()
     {
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $asset = Asset::factory()->create();
 
         MaintenanceRecord::factory()->count(3)->create(['asset_id' => $asset->id]);
@@ -42,7 +41,7 @@ class MaintenanceTest extends TestCase
     #[Test]
     public function can_create_corrective_maintenance()
     {
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $asset = Asset::factory()->create();
 
         Livewire::actingAs($user)
@@ -66,7 +65,7 @@ class MaintenanceTest extends TestCase
     #[Test]
     public function can_create_preventive_maintenance_with_next_date()
     {
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $asset = Asset::factory()->create();
 
         Livewire::actingAs($user)
@@ -93,7 +92,7 @@ class MaintenanceTest extends TestCase
     #[Test]
     public function maintenance_with_chosen_sector_moves_the_asset()
     {
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $asset = Asset::factory()->create();
         $destination = Sector::factory()->create();
 
@@ -113,7 +112,7 @@ class MaintenanceTest extends TestCase
     #[Test]
     public function maintenance_without_sector_keeps_the_current_one()
     {
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $asset = Asset::factory()->create();
         $currentSectorId = $asset->sector_id;
 
@@ -134,7 +133,7 @@ class MaintenanceTest extends TestCase
     #[Test]
     public function validates_sector_must_exist()
     {
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $asset = Asset::factory()->create();
 
         Livewire::actingAs($user)
@@ -149,7 +148,7 @@ class MaintenanceTest extends TestCase
     #[Test]
     public function validates_required_fields()
     {
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $asset = Asset::factory()->create();
 
         Livewire::actingAs($user)
@@ -163,7 +162,7 @@ class MaintenanceTest extends TestCase
     #[Test]
     public function validates_type_must_be_valid()
     {
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $asset = Asset::factory()->create();
 
         Livewire::actingAs($user)
@@ -179,7 +178,7 @@ class MaintenanceTest extends TestCase
     #[Test]
     public function validates_next_maintenance_date_must_be_after_date()
     {
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $asset = Asset::factory()->create();
 
         Livewire::actingAs($user)
@@ -196,7 +195,7 @@ class MaintenanceTest extends TestCase
     #[Test]
     public function can_delete_maintenance_record()
     {
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $asset = Asset::factory()->create();
         $record = MaintenanceRecord::factory()->create(['asset_id' => $asset->id]);
 
@@ -210,7 +209,7 @@ class MaintenanceTest extends TestCase
     #[Test]
     public function can_filter_by_type()
     {
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $asset = Asset::factory()->create();
 
         MaintenanceRecord::factory()->create([
@@ -234,7 +233,7 @@ class MaintenanceTest extends TestCase
     #[Test]
     public function shows_total_cost_summary()
     {
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $asset = Asset::factory()->create();
 
         MaintenanceRecord::factory()->create(['asset_id' => $asset->id, 'cost' => 100.00]);

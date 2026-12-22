@@ -78,6 +78,7 @@
                             </span>
                         </button>
 
+                        @can('viewAny', \App\Models\MaintenanceRecord::class)
                         <button wire:click="$set('activeTab', 'manutencao')"
                                 class="px-6 py-3 border-b-2 font-medium text-sm transition-colors duration-200 {{ $activeTab === 'manutencao' ? 'border-fab-blue text-fab-blue' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
                             <svg class="w-4 h-4 inline-block mr-1 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -89,6 +90,7 @@
                                 {{ $maintenanceCount }}
                             </span>
                         </button>
+                        @endcan
                     </nav>
                 </div>
 
@@ -227,9 +229,11 @@
                 @endif
 
                 @if($activeTab === 'manutencao')
+                    @can('viewAny', \App\Models\MaintenanceRecord::class)
                     <div class="p-6">
                         <livewire:maintenance.index :asset="$asset" :isEmbedded="true" />
                     </div>
+                    @endcan
                 @endif
 
                 <!-- Tab: Fotos -->

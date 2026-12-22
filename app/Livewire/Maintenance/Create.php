@@ -34,12 +34,16 @@ class Create extends Component
 
     public function mount(Asset $asset)
     {
+        $this->authorize('create', MaintenanceRecord::class);
+
         $this->asset = $asset;
         $this->date = now()->format('Y-m-d');
     }
 
     public function save()
     {
+        $this->authorize('create', MaintenanceRecord::class);
+
         $validated = $this->validate([
             'type' => ['required', 'string', 'in:preventiva,corretiva'],
             'date' => ['required', 'date'],

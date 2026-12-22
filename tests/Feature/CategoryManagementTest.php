@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Livewire\Categories\Create;
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\Test;
@@ -18,7 +17,7 @@ class CategoryManagementTest extends TestCase
     #[Test]
     public function can_create_new_category()
     {
-        $user = User::factory()->create();
+        $user = $this->adminUser();
 
         Livewire::actingAs($user)
             ->test(Create::class)

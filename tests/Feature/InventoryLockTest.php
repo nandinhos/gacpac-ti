@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\Inventory\Index;
 use App\Livewire\Inventory\Show;
 use App\Models\Asset;
 use App\Models\InventoryRecord;
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -17,7 +17,7 @@ class InventoryLockTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->actingAs(User::factory()->create());
+        $this->actingAs($this->adminUser());
     }
 
     public function test_cannot_modify_concluded_inventory(): void
@@ -55,7 +55,7 @@ class InventoryLockTest extends TestCase
     {
         $inventory = InventoryRecord::factory()->create(['status' => 'Concluído']);
 
-        Livewire::test(\App\Livewire\Inventory\Index::class)
+        Livewire::test(Index::class)
             ->call('delete', $inventory->id)
             ->assertSee('Inventários concluídos não podem ser excluídos.');
 

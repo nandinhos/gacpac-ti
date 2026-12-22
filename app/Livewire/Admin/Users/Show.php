@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin\Users;
 
+use App\Models\Asset;
 use App\Models\User;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -15,6 +16,8 @@ class Show extends Component
 
     public function mount(User $user)
     {
+        $this->authorize('view', $user);
+
         $this->user = $user->load(['sector', 'roles']);
     }
 
@@ -42,7 +45,7 @@ class Show extends Component
         })->unique()->toArray();
 
         // Ativos do setor do usuário que NÃO estão em cautela
-        $assets = \App\Models\Asset::query()
+        $assets = Asset::query()
             ->where('sector_id', $this->user->sector_id)
             ->whereNotIn('id', $custodyAssetIds)
             ->with('category')

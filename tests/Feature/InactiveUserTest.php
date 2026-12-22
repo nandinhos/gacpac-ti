@@ -33,7 +33,7 @@ class InactiveUserTest extends TestCase
 
     public function test_deactivated_user_loses_the_open_web_session(): void
     {
-        $user = User::factory()->active()->create();
+        $user = $this->adminUser();
 
         $this->post('/login', ['email' => $user->email, 'password' => 'password']);
         $this->get('/dashboard')->assertOk();

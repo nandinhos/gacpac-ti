@@ -5,6 +5,7 @@ namespace App\Livewire\Inventory;
 use App\Models\Asset;
 use App\Models\InventoryAsset;
 use App\Models\InventoryRecord;
+use App\Models\ReopenHistory;
 use App\Models\UncataloguedItem;
 use Livewire\Component;
 
@@ -63,6 +64,8 @@ class Show extends Component
 
     public function confirmReopen()
     {
+        $this->authorize('inventory.approve');
+
         $this->validate([
             'reopenJustification' => 'required|string|min:5|max:255',
         ]);
@@ -72,7 +75,7 @@ class Show extends Component
             'end_date' => null,
         ]);
 
-        \App\Models\ReopenHistory::create([
+        ReopenHistory::create([
             'inventory_id' => $this->inventory->id,
             'reopened_by_user_id' => auth()->id(),
             'reopened_at' => now(),
@@ -121,12 +124,16 @@ class Show extends Component
 
     public function mount(InventoryRecord $inventory)
     {
+        $this->authorize('view', $inventory);
+
         $this->inventory = $inventory->load(['sector', 'responsibleUser']);
         $this->notes = $inventory->notes;
     }
 
     public function findAsset()
     {
+        $this->authorize('update', $this->inventory);
+
         if ($this->inventory->status === 'Concluído') {
             return;
         }
@@ -164,6 +171,10 @@ class Show extends Component
 
     public function addUncatalogued()
     {
+        $this->authorize('create', UncataloguedItem::class);
+
+        $this->authorize('update', $this->inventory);
+
         if ($this->inventory->status === 'Concluído') {
             return;
         }
@@ -185,16 +196,10 @@ class Show extends Component
 
     public function editUncatalogued($id)
     {
-        $item = UncataloguedItem::find($id);
-        if (! $item) {
-            return;
-        }
+        $item = $this->uncataloguedItem($id);
+        $this->authorize('update', $item);
 
-        if (! \Gate::allows('update', $item)) {
-            return;
-        }
-
-        $this->editingUncataloguedId = $id;
+        $this->editingUncataloguedId = $item->id;
         $this->editingDescription = $item->description;
     }
 
@@ -206,21 +211,16 @@ class Show extends Component
 
     public function updateUncatalogued()
     {
+        $item = $this->uncataloguedItem($this->editingUncataloguedId);
+        $this->authorize('update', $item);
+
         if ($this->inventory->status === 'Concluído') {
             return;
         }
 
         $this->validate(['editingDescription' => 'required|string|max:255']);
 
-        $item = UncataloguedItem::find($this->editingUncataloguedId);
-
-        if ($item) {
-            if (! \Gate::allows('update', $item)) {
-                return;
-            }
-
-            $item->update(['description' => $this->editingDescription]);
-        }
+        $item->update(['description' => $this->editingDescription]);
 
         $this->editingUncataloguedId = null;
         $this->editingDescription = '';
@@ -228,20 +228,25 @@ class Show extends Component
 
     public function removeUncatalogued($id)
     {
+        $item = $this->uncataloguedItem($id);
+        $this->authorize('delete', $item);
+
         if ($this->inventory->status === 'Concluído') {
             return;
         }
 
-        $item = UncataloguedItem::find($id);
-        if (! $item || ! \Gate::allows('delete', $item)) {
-            return;
-        }
+        $item->delete();
+    }
 
-        UncataloguedItem::where('inventory_id', $this->inventory->id)->where('id', $id)->delete();
+    private function uncataloguedItem($id): UncataloguedItem
+    {
+        return UncataloguedItem::where('inventory_id', $this->inventory->id)->findOrFail($id);
     }
 
     public function bulkFind()
     {
+        $this->authorize('update', $this->inventory);
+
         if ($this->inventory->status === 'Concluído') {
             return;
         }
@@ -253,7 +258,11 @@ class Show extends Component
             ->pluck('asset_id')
             ->toArray();
 
-        $newAssets = array_diff($this->selectedPending, $existingIds);
+        $newAssets = Asset::whereIn('id', $this->selectedPending)
+            ->when($this->inventory->sector_id, fn ($query, $sectorId) => $query->where('sector_id', $sectorId))
+            ->whereNotIn('id', $existingIds)
+            ->pluck('id')
+            ->all();
 
         if (! empty($newAssets)) {
             $records = array_map(function ($assetId) {
@@ -274,6 +283,8 @@ class Show extends Component
 
     public function bulkRemove()
     {
+        $this->authorize('update', $this->inventory);
+
         if ($this->inventory->status === 'Concluído') {
             return;
         }
@@ -291,6 +302,8 @@ class Show extends Component
 
     public function finalize()
     {
+        $this->authorize('update', $this->inventory);
+
         if ($this->inventory->status === 'Concluído') {
             return;
         }

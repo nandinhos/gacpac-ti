@@ -34,12 +34,14 @@
                             </div>
                         </div>
 
+                        @can('create', \App\Models\InventoryRecord::class)
                         <a href="{{ route('inventory.create') }}" class="inline-flex items-center px-4 py-2 bg-fab-blue border border-transparent rounded-xl font-bold text-xs text-white uppercase tracking-widest hover:bg-fab-blue-hover active:bg-fab-blue-hover focus:outline-none focus:ring-2 focus:ring-fab-blue focus:ring-offset-2 transition ease-in-out duration-150 shadow-lg shadow-fab-blue/20 whitespace-nowrap">
                             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                             </svg>
                             {{ __('Novo Inventário') }}
                         </a>
+                        @endcan
                     </div>
 
                     <div class="overflow-x-auto">
@@ -93,19 +95,23 @@
                                                 </a>
                                                 
                                                 @if($inventory->status === 'Concluído')
+                                                @can('inventory.approve')
                                                 <button wire:click="openReopenModal({{ $inventory->id }})" class="text-yellow-600 hover:text-yellow-900 transition-colors" title="Reabrir">
                                                     <svg class="w-5 h-5 transition-transform hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                                                     </svg>
                                                 </button>
+                                                @endcan
                                                 @endif
 
                                                 @if($inventory->status !== 'Concluído')
+                                                @can('delete', $inventory)
                                                 <button wire:click="delete({{ $inventory->id }})" wire:confirm="Tem certeza que deseja excluir este inventário?" class="text-red-600 hover:text-red-900 transition-colors" title="Excluir">
                                                     <svg class="w-5 h-5 transition-transform hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                                     </svg>
                                                 </button>
+                                                @endcan
                                                 @endif
                                             </div>
                                         </td>

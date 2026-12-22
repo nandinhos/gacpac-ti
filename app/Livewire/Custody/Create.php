@@ -26,6 +26,8 @@ class Create extends Component
 
     public function mount()
     {
+        $this->authorize('create', CustodyLog::class);
+
         $this->checkout_date = date('Y-m-d');
         $this->generateNumber();
     }
@@ -59,6 +61,8 @@ class Create extends Component
 
     public function save()
     {
+        $this->authorize('create', CustodyLog::class);
+
         $this->validate([
             'user_id' => 'required|exists:users,id',
             'checkout_date' => 'required|date',

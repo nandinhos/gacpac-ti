@@ -15,6 +15,8 @@ class Create extends Component
 
     public function save()
     {
+        $this->authorize('create', Sector::class);
+
         $this->validate([
             'name' => ['required', 'string', 'max:255', 'unique:sectors'],
             'description' => ['nullable', 'string'],
@@ -28,6 +30,11 @@ class Create extends Component
         ]);
 
         return redirect()->route('sectors.index');
+    }
+
+    public function mount()
+    {
+        $this->authorize('create', Sector::class);
     }
 
     public function render()

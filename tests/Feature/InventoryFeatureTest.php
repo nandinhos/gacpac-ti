@@ -22,7 +22,7 @@ class InventoryFeatureTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->actingAs(User::factory()->create());
+        $this->actingAs($this->adminUser());
     }
 
     public function test_can_view_inventory_index(): void

@@ -16,10 +16,12 @@
                    class="inline-flex items-center px-4 py-2 bg-gray-200 border border-transparent rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest hover:bg-gray-300 transition ease-in-out duration-150">
                     {{ __('Voltar') }}
                 </a>
+                @can('create', \App\Models\MaintenanceRecord::class)
                 <a href="{{ route('maintenance.create', $asset) }}"
                    class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 active:bg-indigo-900 focus:outline-none focus:border-indigo-900 focus:ring ring-indigo-300 transition ease-in-out duration-150">
                     {{ __('Nova Manutenção') }}
                 </a>
+                @endcan
             </div>
         </div>
     </x-slot>
@@ -35,10 +37,12 @@
 
             @if($isEmbedded)
                 <div class="mb-6 flex justify-end">
+                    @can('create', \App\Models\MaintenanceRecord::class)
                     <a href="{{ route('maintenance.create', $asset) }}"
                        class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 active:bg-indigo-900 focus:outline-none focus:border-indigo-900 focus:ring ring-indigo-300 transition ease-in-out duration-150">
                         {{ __('Nova Manutenção') }}
                     </a>
+                    @endcan
                 </div>
             @endif
 
@@ -149,6 +153,7 @@
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-right">
                                             <div class="flex justify-end space-x-2">
+                                                @can('delete', $record)
                                                 <button type="button"
                                                         @click="$dispatch('open-delete-modal', { id: {{ $record->id }} })"
                                                         class="text-red-600 hover:text-red-900"
@@ -157,6 +162,7 @@
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                                     </svg>
                                                 </button>
+                                                @endcan
                                             </div>
                                         </td>
                                     </tr>

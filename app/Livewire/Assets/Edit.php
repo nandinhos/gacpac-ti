@@ -70,6 +70,8 @@ class Edit extends Component
 
     public function mount(Asset $asset)
     {
+        $this->authorize('update', $asset);
+
         $this->asset = $asset;
         $this->name = $asset->name;
         $this->brand = $asset->brand ?? '';
@@ -91,6 +93,8 @@ class Edit extends Component
 
     public function save()
     {
+        $this->authorize('update', $this->asset);
+
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
             'brand' => ['nullable', 'string', 'max:255'],
@@ -145,6 +149,8 @@ class Edit extends Component
 
     public function savePhotos()
     {
+        $this->authorize('update', $this->asset);
+
         $this->validate([
             'uploadPhotos' => ['required', 'array', 'min:1'],
             'uploadPhotos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
@@ -179,14 +185,20 @@ class Edit extends Component
 
     public function setPrimary($photoId)
     {
+        $this->authorize('update', $this->asset);
+
+        $photo = AssetPhoto::where('asset_id', $this->asset->id)->findOrFail($photoId);
+
         AssetPhoto::where('asset_id', $this->asset->id)->update(['is_primary' => false]);
-        AssetPhoto::where('id', $photoId)->where('asset_id', $this->asset->id)->update(['is_primary' => true]);
+        $photo->update(['is_primary' => true]);
 
         session()->flash('photo-message', 'Foto principal definida com sucesso.');
     }
 
     public function updateCaption($photoId, $newCaption)
     {
+        $this->authorize('update', $this->asset);
+
         $newCaption = trim($newCaption);
 
         AssetPhoto::where('id', $photoId)
@@ -198,6 +210,8 @@ class Edit extends Component
 
     public function deletePhoto($photoId)
     {
+        $this->authorize('update', $this->asset);
+
         $photo = AssetPhoto::where('asset_id', $this->asset->id)->findOrFail($photoId);
 
         $filePath = $photo->url;

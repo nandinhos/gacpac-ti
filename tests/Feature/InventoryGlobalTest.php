@@ -19,7 +19,7 @@ class InventoryGlobalTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->actingAs(User::factory()->create());
+        $this->actingAs($this->adminUser());
     }
 
     public function test_can_create_global_inventory(): void

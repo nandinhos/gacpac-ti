@@ -72,7 +72,9 @@ class Index extends Component
     public function delete()
     {
         if ($this->confirmingDelete) {
-            Asset::find($this->confirmingDelete)?->delete();
+            $asset = Asset::findOrFail($this->confirmingDelete);
+            $this->authorize('delete', $asset);
+            $asset->delete();
             $this->confirmingDelete = null;
         }
         $this->dispatch('close-confirm-delete-modal');
@@ -82,6 +84,11 @@ class Index extends Component
     {
         $this->confirmingDelete = null;
         $this->dispatch('close-confirm-delete-modal');
+    }
+
+    public function mount()
+    {
+        $this->authorize('viewAny', Asset::class);
     }
 
     public function render()

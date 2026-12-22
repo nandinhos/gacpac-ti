@@ -45,6 +45,11 @@ class AuditLogs extends Component
         $this->resetPage();
     }
 
+    public function mount()
+    {
+        $this->authorize('audit.view');
+    }
+
     public function render()
     {
         $query = AuditLog::with('user', 'auditable')->latest();

@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Livewire\Assets\Edit;
 use App\Models\Asset;
 use App\Models\AssetPhoto;
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -20,7 +19,7 @@ class AssetPhotoTest extends TestCase
     #[Test]
     public function can_view_photos_tab()
     {
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $asset = Asset::factory()->create();
 
         Livewire::actingAs($user)
@@ -35,7 +34,7 @@ class AssetPhotoTest extends TestCase
     {
         Storage::fake('public');
 
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $asset = Asset::factory()->create();
 
         $file = UploadedFile::fake()->image('photo.jpg', 800, 600)->size(1024);
@@ -64,7 +63,7 @@ class AssetPhotoTest extends TestCase
     {
         Storage::fake('public');
 
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $asset = Asset::factory()->create();
 
         $files = [
@@ -87,7 +86,7 @@ class AssetPhotoTest extends TestCase
     {
         Storage::fake('public');
 
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $asset = Asset::factory()->create();
 
         $file = UploadedFile::fake()->image('photo.jpg')->size(512);
@@ -106,7 +105,7 @@ class AssetPhotoTest extends TestCase
     {
         Storage::fake('public');
 
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $asset = Asset::factory()->create();
 
         $file = UploadedFile::fake()->create('document.pdf', 1024, 'application/pdf');
@@ -123,7 +122,7 @@ class AssetPhotoTest extends TestCase
     {
         Storage::fake('public');
 
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $asset = Asset::factory()->create();
 
         $file = UploadedFile::fake()->image('huge.jpg')->size(11000); // 11MB > 10MB limit
@@ -138,7 +137,7 @@ class AssetPhotoTest extends TestCase
     #[Test]
     public function can_set_primary_photo()
     {
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $asset = Asset::factory()->create();
 
         $photo1 = AssetPhoto::factory()->create(['asset_id' => $asset->id, 'is_primary' => true]);
@@ -158,7 +157,7 @@ class AssetPhotoTest extends TestCase
         $this->withoutDefer();
         Storage::fake('public');
 
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $asset = Asset::factory()->create();
 
         $path = 'asset-photos/test.jpg';
@@ -183,7 +182,7 @@ class AssetPhotoTest extends TestCase
     {
         Storage::fake('public');
 
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $asset = Asset::factory()->create();
 
         $path1 = 'asset-photos/primary.jpg';
@@ -212,7 +211,7 @@ class AssetPhotoTest extends TestCase
     #[Test]
     public function shows_gallery_with_photos()
     {
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $asset = Asset::factory()->create();
 
         AssetPhoto::factory()->create([
@@ -230,7 +229,7 @@ class AssetPhotoTest extends TestCase
     #[Test]
     public function tabs_switch_correctly()
     {
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $asset = Asset::factory()->create();
 
         Livewire::actingAs($user)

@@ -26,6 +26,8 @@ class Create extends Component
 
     public function mount()
     {
+        $this->authorize('create', InventoryRecord::class);
+
         $this->start_date = date('Y-m-d');
         $this->generateCommissionNumber();
     }
@@ -39,6 +41,8 @@ class Create extends Component
 
     public function save()
     {
+        $this->authorize('create', InventoryRecord::class);
+
         $this->validate([
             'commission_number' => 'required|string|max:50|unique:inventory_records,commission_number',
             'start_date' => 'required|date',
@@ -46,6 +50,7 @@ class Create extends Component
             'responsible_user_id' => 'required|exists:users,id',
             'notes' => 'nullable|string|max:2000',
             'selected_members' => $this->is_commission ? 'required|array|min:1' : 'nullable',
+            'selected_members.*' => 'bail|integer|exists:users,id',
         ], [
             'commission_number.required' => 'O número da comissão é obrigatório.',
             'commission_number.unique' => 'Este número de comissão já existe.',
@@ -53,6 +58,8 @@ class Create extends Component
             'responsible_user_id.required' => 'Selecione um responsável.',
             'selected_members.required' => 'Selecione os membros da comissão.',
             'selected_members.min' => 'Selecione pelo menos um membro para a comissão.',
+            'selected_members.*.integer' => 'Membro da comissão inválido.',
+            'selected_members.*.exists' => 'Membro da comissão inválido.',
         ]);
 
         $inventory = InventoryRecord::create([

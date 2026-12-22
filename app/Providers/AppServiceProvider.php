@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -43,6 +44,9 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
+
+        // Quem não tem nenhum papel nem permissão não entra nas telas comuns
+        Gate::define('system.access', fn (User $user) => $user->getAllPermissions()->isNotEmpty());
 
         // Bridge $this->authorize('permission.name') to Spatie permissions.
         // Uses hasPermissionTo() (never $user->can(): that re-enters Gate

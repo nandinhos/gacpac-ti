@@ -28,6 +28,8 @@ class Index extends Component
 
     public function mount(Asset $asset, bool $isEmbedded = false)
     {
+        $this->authorize('viewAny', MaintenanceRecord::class);
+
         $this->asset = $asset;
         $this->isEmbedded = $isEmbedded;
     }
@@ -45,6 +47,7 @@ class Index extends Component
     public function delete($id)
     {
         $record = MaintenanceRecord::where('asset_id', $this->asset->id)->findOrFail($id);
+        $this->authorize('delete', $record);
         $record->delete();
         $this->dispatch('maintenance-deleted');
         session()->flash('message', 'Registro de manutenção excluído com sucesso.');

@@ -101,7 +101,7 @@
                                     @endforeach
                                 </select>
                                 <p class="text-xs text-gray-500 mt-1">Segure Ctrl (Windows) ou Cmd (Mac) para selecionar múltiplos.</p>
-                                <x-input-error :messages="$errors->get('selected_members')" class="mt-2" />
+                                <x-input-error :messages="$errors->first('selected_members') ?: $errors->first('selected_members.*')" class="mt-2" />
                             </div>
                             @endif
                         </div>

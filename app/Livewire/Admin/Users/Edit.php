@@ -43,6 +43,8 @@ class Edit extends Component
 
     public function mount(User $user)
     {
+        $this->authorize('update', $user);
+
         $this->user = $user;
         $this->name = $user->name;
         $this->email = $user->email;
@@ -96,6 +98,8 @@ class Edit extends Component
 
     public function update()
     {
+        $this->authorize('update', $this->user);
+
         $this->validate();
 
         if ($this->user->id === Auth::id() && ! $this->is_active) {

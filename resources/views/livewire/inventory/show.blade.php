@@ -34,9 +34,11 @@
             
             <div class="flex items-center space-x-2">
                 @if($inventory->status === 'Concluído')
+                @can('inventory.approve')
                 <button wire:click="openReopenModal" class="px-4 py-2 text-sm font-medium text-yellow-700 bg-yellow-100 border border-yellow-300 rounded-md shadow-sm hover:bg-yellow-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500">
                     {{ __('Reabrir Inventário') }}
                 </button>
+                @endcan
                 @endif
                 <a href="{{ route('inventory.pdf', $inventory) }}" target="_blank" class="px-4 py-2 text-sm font-medium text-white bg-fab-blue border border-transparent rounded-xl shadow-lg shadow-fab-blue/20 hover:bg-fab-blue-hover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-fab-blue transition duration-150 font-bold uppercase text-[10px] tracking-widest">
                     <svg class="w-4 h-4 mr-2 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -52,6 +54,7 @@
         @if($inventory->status !== 'Concluído')
         <div class="mb-6 bg-white shadow sm:rounded-lg">
             <div class="p-6">
+                @can('update', $inventory)
                 <form wire:submit.prevent="findAsset" class="flex flex-col md:flex-row items-center gap-4">
                     <div class="flex-1 w-full relative">
                         <x-text-input 
@@ -83,6 +86,7 @@
                         </x-primary-button>
                     </div>
                 </form>
+                @endcan
             </div>
         </div>
         @endif
@@ -186,14 +190,18 @@
                 <div class="p-4 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
                     <div class="flex items-center space-x-2">
                         @if($inventory->status !== 'Concluído')
+                        @can('update', $inventory)
                         <input type="checkbox" wire:model.live="selectAllPending" class="w-4 h-4 text-fab-blue border-gray-300 rounded focus:ring-fab-blue">
+                        @endcan
                         @endif
                         <h3 class="text-lg font-medium text-red-600">Pendentes ({{ $pendingAssets->count() }})</h3>
                     </div>
                     @if($selectedPending && $inventory->status !== 'Concluído')
+                    @can('update', $inventory)
                     <button wire:click="bulkFind" class="text-sm font-medium text-green-600 hover:text-green-800">
                         Marcar Selecionados ({{ count($selectedPending) }})
                     </button>
+                    @endcan
                     @endif
                 </div>
                 <div class="flex-1 p-0 overflow-y-auto max-h-[500px]">
@@ -202,7 +210,9 @@
                         <li wire:key="pending-{{ $asset->id }}" class="p-4 hover:bg-gray-50">
                             <label class="flex items-center space-x-3 cursor-pointer">
                                 @if($inventory->status !== 'Concluído')
+                                @can('update', $inventory)
                                 <input type="checkbox" wire:model.live="selectedPending" value="{{ $asset->id }}" class="w-4 h-4 text-fab-blue border-gray-300 rounded focus:ring-fab-blue">
+                                @endcan
                                 @endif
                                 <div>
                                     <p class="font-medium text-gray-900">{{ $asset->name }}</p>
@@ -222,14 +232,18 @@
                 <div class="p-4 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
                     <div class="flex items-center space-x-2">
                         @if($inventory->status !== 'Concluído')
+                        @can('update', $inventory)
                         <input type="checkbox" wire:model.live="selectAllFound" class="w-4 h-4 text-fab-blue border-gray-300 rounded focus:ring-fab-blue">
+                        @endcan
                         @endif
                         <h3 class="text-lg font-medium text-green-600">Conferidos ({{ $foundAssets->count() }})</h3>
                     </div>
                     @if($selectedFound && $inventory->status !== 'Concluído')
+                    @can('update', $inventory)
                     <button wire:click="bulkRemove" class="text-sm font-medium text-orange-600 hover:text-orange-800">
                         Remover Selecionados ({{ count($selectedFound) }})
                     </button>
+                    @endcan
                     @endif
                 </div>
                 <div class="flex-1 p-0 overflow-y-auto max-h-[500px]">
@@ -238,7 +252,9 @@
                         <li wire:key="found-{{ $asset->id }}" class="p-4 hover:bg-gray-50">
                             <label class="flex items-center space-x-3 cursor-pointer">
                                 @if($inventory->status !== 'Concluído')
+                                @can('update', $inventory)
                                 <input type="checkbox" wire:model.live="selectedFound" value="{{ $asset->id }}" class="w-4 h-4 text-fab-blue border-gray-300 rounded focus:ring-fab-blue">
+                                @endcan
                                 @endif
                                 <div>
                                     <p class="font-medium text-gray-900">{{ $asset->name }}</p>
@@ -288,19 +304,21 @@
 
                             @if($inventory->status !== 'Concluído' && $editingUncataloguedId !== $item['id'])
                             <div class="flex space-x-2 opacity-0 group-hover:opacity-100 transition">
-                                @if($item['created_by_user_id'] === auth()->id() || auth()->user()->role === 'admin')
+                                @can('update', $item)
                                 <button wire:click="editUncatalogued({{ $item['id'] }})" class="text-blue-500 hover:text-blue-700">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                     </svg>
                                 </button>
-                                @endif
+                                @endcan
                                 
+                                @can('delete', $item)
                                 <button wire:click="removeUncatalogued({{ $item['id'] }})" class="text-red-500 hover:text-red-700">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                     </svg>
                                 </button>
+                                @endcan
                             </div>
                             @endif
                         </li>
@@ -311,12 +329,14 @@
                 </div>
                 <div class="p-4 border-t border-gray-200">
                     @if($inventory->status !== 'Concluído')
+                    @can('update', $inventory)
                     <form wire:submit.prevent="addUncatalogued" class="flex items-center space-x-2">
                         <x-text-input wire:model="uncataloguedDescription" type="text" class="flex-1 text-sm" placeholder="Descrever item extra..." />
                         <x-secondary-button type="submit" class="!py-1.5 !px-3">
                             {{ __('Adicionar') }}
                         </x-secondary-button>
                     </form>
+                    @endcan
                     @endif
                 </div>
             </div>
@@ -331,9 +351,11 @@
                 </div>
                 @if($inventory->status !== 'Concluído')
                 <div class="flex justify-end">
+                    @can('update', $inventory)
                     <x-primary-button wire:click="openFinalizeModal" class="bg-green-600 hover:bg-green-700 active:bg-green-900">
                         {{ __('Finalizar Inventário') }}
                     </x-primary-button>
+                    @endcan
                 </div>
                 @endif
             </div>

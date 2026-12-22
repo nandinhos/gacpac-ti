@@ -33,6 +33,8 @@ class Show extends Component
 
     public function mount(CustodyLog $custodyLog)
     {
+        $this->authorize('view', $custodyLog);
+
         $this->custodyLog = $custodyLog->load(['user', 'assets']);
     }
 
@@ -51,6 +53,8 @@ class Show extends Component
 
     public function uploadSignedDocument()
     {
+        $this->authorize('update', $this->custodyLog);
+
         $this->validate([
             'signedDocument' => 'required|file|mimes:pdf,jpg,jpeg,png|max:10240',
             'uploadJustification' => 'required|string|min:5',
@@ -87,6 +91,8 @@ class Show extends Component
 
     public function removeSignedDocument()
     {
+        $this->authorize('update', $this->custodyLog);
+
         $this->validate([
             'removeJustification' => 'required|string|min:5',
         ], [
@@ -111,6 +117,8 @@ class Show extends Component
 
     public function downloadSignedDocument()
     {
+        $this->authorize('view', $this->custodyLog);
+
         if ($this->custodyLog->signed_term_url) {
             return Storage::disk('public')->download($this->custodyLog->signed_term_url);
         }
@@ -130,6 +138,8 @@ class Show extends Component
 
     public function performCheckin()
     {
+        $this->authorize('update', $this->custodyLog);
+
         $this->validate([
             'checkinJustification' => 'required|string|min:5',
         ], [

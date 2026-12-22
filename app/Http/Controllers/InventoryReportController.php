@@ -12,6 +12,8 @@ class InventoryReportController extends Controller
 {
     public function download(InventoryRecord $inventory)
     {
+        $this->authorize('view', $inventory);
+
         $foundAssetIds = InventoryAsset::where('inventory_id', $inventory->id)->pluck('asset_id');
         $foundAssets = Asset::whereIn('id', $foundAssetIds)->get();
 

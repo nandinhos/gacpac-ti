@@ -7,7 +7,6 @@ use App\Livewire\Assets\Edit;
 use App\Livewire\Assets\Index;
 use App\Models\Asset;
 use App\Models\Sector;
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\Test;
@@ -20,7 +19,7 @@ class AssetModuleTest extends TestCase
     #[Test]
     public function assets_page_is_displayed_and_component_renders()
     {
-        $user = User::factory()->create();
+        $user = $this->adminUser();
 
         Livewire::actingAs($user)
             ->test(Index::class)
@@ -31,7 +30,7 @@ class AssetModuleTest extends TestCase
     #[Test]
     public function can_create_asset_with_required_fields()
     {
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $sector = Sector::factory()->create();
 
         Livewire::actingAs($user)
@@ -68,7 +67,7 @@ class AssetModuleTest extends TestCase
     #[Test]
     public function can_edit_asset()
     {
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $asset = Asset::factory()->create(['name' => 'Old Name']);
 
         Livewire::actingAs($user)
@@ -88,7 +87,7 @@ class AssetModuleTest extends TestCase
     {
         $asset = Asset::factory()->create();
 
-        Livewire::actingAs(User::factory()->create())
+        Livewire::actingAs($this->adminUser())
             ->test(Edit::class, ['asset' => $asset])
             ->assertSet('location', '');
     }

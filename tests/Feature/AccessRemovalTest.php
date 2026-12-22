@@ -56,6 +56,8 @@ class AccessRemovalTest extends TestCase
         $admin->assignRole('admin');
         $operator = User::factory()->create();
         $operator->assignRole('operator');
+        // Vê o setor, mas não administra usuários
+        $operator->givePermissionTo('sectors.manage');
         $profile = 'href="'.route('admin.users.show', $military).'"';
 
         foreach ([route('sectors.index'), route('sectors.show', $sector)] as $url) {
@@ -72,7 +74,7 @@ class AccessRemovalTest extends TestCase
         $custodyAsset = Asset::factory()->create();
         CustodyLog::factory()->create(['user_id' => $military->id])->assets()->attach($custodyAsset);
 
-        $this->actingAs(User::factory()->create())
+        $this->actingAs($this->adminUser())
             ->get(route('sectors.show', $sector))
             ->assertOk()
             ->assertSee($sectorAsset->qr_code)

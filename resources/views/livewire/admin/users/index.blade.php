@@ -9,12 +9,14 @@
                     Gerenciamento completo de usuários, funções e permissões
                 </p>
             </div>
+            @can('create', \App\Models\User::class)
             <a href="{{ route('admin.users.create') }}" class="inline-flex items-center px-4 py-2 bg-fab-blue border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-fab-blue-hover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-fab-blue transition ease-in-out duration-150" wire:navigate>
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                 </svg>
                 {{ __('Novo Usuário') }}
             </a>
+            @endcan
         </div>
     </x-slot>
 
@@ -204,10 +206,12 @@
                                             </div>
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-center">
+                                            @can('update', $user)
                                             <button wire:click="toggleStatus({{ $user->id }})" 
                                                     class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $user->is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
                                                 {{ $user->is_active ? 'Ativo' : 'Inativo' }}
                                             </button>
+                                            @endcan
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                             <div class="flex items-center justify-end gap-2">
@@ -217,11 +221,13 @@
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                                                     </svg>
                                                 </a>
+                                                @can('update', $user)
                                                 <a href="{{ route('admin.users.edit', $user) }}" class="text-fab-blue hover:text-fab-blue-hover" title="Editar" wire:navigate>
                                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                                     </svg>
                                                 </a>
+                                                @endcan
                                             </div>
                                         </td>
                                     </tr>

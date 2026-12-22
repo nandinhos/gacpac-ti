@@ -14,7 +14,7 @@ class ReportTest extends TestCase
 
     public function test_assets_report_can_be_generated()
     {
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $this->actingAs($user);
 
         Asset::factory()->create(['name' => 'Notebook Dell', 'status' => 'DISPONIVEL']);
@@ -27,7 +27,7 @@ class ReportTest extends TestCase
 
     public function test_assets_report_with_filters()
     {
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $this->actingAs($user);
 
         $asset1 = Asset::factory()->create(['name' => 'Notebook Dell', 'status' => 'DISPONIVEL']);
@@ -42,7 +42,7 @@ class ReportTest extends TestCase
 
     public function test_maintenance_report_can_be_generated()
     {
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $this->actingAs($user);
 
         $asset = Asset::factory()->create();
@@ -65,7 +65,7 @@ class ReportTest extends TestCase
 
     public function test_term_report_can_be_generated()
     {
-        $user = User::factory()->create();
+        $user = $this->adminUser();
         $this->actingAs($user);
 
         $militaryUser = User::factory()->create();

@@ -27,6 +27,11 @@ class Index extends Component
 
     public $user_id;
 
+    public function mount()
+    {
+        $this->authorize('reports.view');
+    }
+
     public function render()
     {
         return view('livewire.reports.index', [

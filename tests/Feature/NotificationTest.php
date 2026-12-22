@@ -2,8 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\Notifications\Dropdown;
+use App\Livewire\Notifications\Index;
 use App\Models\InventoryRecord;
-use App\Models\User;
 use App\Notifications\InventoryAssignedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -18,7 +19,7 @@ class NotificationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->user = User::factory()->create();
+        $this->user = $this->adminUser();
     }
 
     public function test_dropdown_displays_unread_notifications_count()
@@ -30,7 +31,7 @@ class NotificationTest extends TestCase
         $this->user->notify(new InventoryAssignedNotification($inventory));
 
         Livewire::actingAs($this->user)
-            ->test(\App\Livewire\Notifications\Dropdown::class)
+            ->test(Dropdown::class)
             ->assertSet('unreadCount', 1)
             ->assertSee('Inventário Atribuído');
     }
@@ -45,7 +46,7 @@ class NotificationTest extends TestCase
         $notification = $this->user->unreadNotifications->first();
 
         Livewire::actingAs($this->user)
-            ->test(\App\Livewire\Notifications\Dropdown::class)
+            ->test(Dropdown::class)
             ->call('markAsRead', $notification->id)
             ->assertRedirect("/inventory/{$inventory->id}");
 
@@ -63,7 +64,7 @@ class NotificationTest extends TestCase
         $this->assertEquals(2, $this->user->unreadNotifications()->count());
 
         Livewire::actingAs($this->user)
-            ->test(\App\Livewire\Notifications\Dropdown::class)
+            ->test(Dropdown::class)
             ->call('markAllAsRead');
 
         $this->assertEquals(0, $this->user->unreadNotifications()->count());
@@ -87,7 +88,7 @@ class NotificationTest extends TestCase
         $notification = $this->user->notifications->first();
 
         Livewire::actingAs($this->user)
-            ->test(\App\Livewire\Notifications\Index::class)
+            ->test(Index::class)
             ->call('deleteNotification', $notification->id);
 
         $this->assertEquals(0, $this->user->notifications()->count());

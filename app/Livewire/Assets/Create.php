@@ -54,11 +54,15 @@ class Create extends Component
 
     public function mount()
     {
+        $this->authorize('create', Asset::class);
+
         $this->generateQrCode();
     }
 
     public function save()
     {
+        $this->authorize('create', Asset::class);
+
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
             'brand' => ['nullable', 'string', 'max:255'],

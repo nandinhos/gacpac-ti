@@ -30,17 +30,17 @@ class Index extends Component
     public function delete()
     {
         if ($this->confirmingDelete) {
-            $custody = CustodyLog::find($this->confirmingDelete);
-            if ($custody) {
-                DB::transaction(function () use ($custody) {
-                    // Restore assets to available if custody is deleted and was open
-                    if (! $custody->checkin_date) {
-                        $custody->assets()->update(['status' => AssetStatus::DISPONIVEL]);
-                    }
-                    $custody->assets()->detach();
-                    $custody->delete();
-                });
-            }
+            $custody = CustodyLog::findOrFail($this->confirmingDelete);
+            $this->authorize('delete', $custody);
+
+            DB::transaction(function () use ($custody) {
+                // Restore assets to available if custody is deleted and was open
+                if (! $custody->checkin_date) {
+                    $custody->assets()->update(['status' => AssetStatus::DISPONIVEL]);
+                }
+                $custody->assets()->detach();
+                $custody->delete();
+            });
             $this->confirmingDelete = null;
         }
         $this->dispatch('close-confirm-delete-modal');
@@ -50,6 +50,11 @@ class Index extends Component
     {
         $this->confirmingDelete = null;
         $this->dispatch('close-confirm-delete-modal');
+    }
+
+    public function mount()
+    {
+        $this->authorize('viewAny', CustodyLog::class);
     }
 
     public function render()

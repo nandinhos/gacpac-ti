@@ -19,6 +19,8 @@ class Dropdown extends Component
 
     public function markAsRead($notificationId)
     {
+        $this->authorize('system.access');
+
         $notification = Auth::user()->notifications()->findOrFail($notificationId);
         $notification->markAsRead();
 
@@ -29,6 +31,8 @@ class Dropdown extends Component
 
     public function markAllAsRead()
     {
+        $this->authorize('system.access');
+
         Auth::user()->unreadNotifications->markAsRead();
     }
 
