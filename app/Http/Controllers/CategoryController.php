@@ -15,6 +15,8 @@ class CategoryController extends Controller
 
     public function index(Request $request): AnonymousResourceCollection
     {
+        $this->authorize('viewAny', Category::class);
+
         $categories = $this->service->list($request->only(['search', 'per_page']));
 
         return CategoryResource::collection($categories);
@@ -22,7 +24,7 @@ class CategoryController extends Controller
 
     public function store(Request $request): CategoryResource
     {
-        $this->authorize('assets.create');
+        $this->authorize('create', Category::class);
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255', 'unique:categories,name'],
@@ -34,12 +36,14 @@ class CategoryController extends Controller
 
     public function show(Category $category): CategoryResource
     {
+        $this->authorize('view', $category);
+
         return new CategoryResource($category);
     }
 
     public function update(Request $request, Category $category): CategoryResource
     {
-        $this->authorize('assets.edit');
+        $this->authorize('update', $category);
 
         $validated = $request->validate([
             'name' => ['sometimes', 'string', 'max:255', 'unique:categories,name,'.$category->id],
@@ -51,7 +55,7 @@ class CategoryController extends Controller
 
     public function destroy(Category $category): JsonResponse
     {
-        $this->authorize('assets.delete');
+        $this->authorize('delete', $category);
 
         $this->service->delete($category);
 

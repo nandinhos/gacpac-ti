@@ -16,7 +16,7 @@ class CustodyLogController extends Controller
 
     public function index(Request $request): AnonymousResourceCollection
     {
-        $this->authorize('assets.view'); // Usando permissão de ativos para cautelas por enquanto ou role auditor
+        $this->authorize('viewAny', CustodyLog::class);
 
         $logs = $this->service->list($request->only(['sector_id', 'user_id', 'status', 'per_page']));
 
@@ -25,7 +25,7 @@ class CustodyLogController extends Controller
 
     public function store(StoreCustodyLogRequest $request): CustodyLogResource
     {
-        $this->authorize('assets.edit');
+        $this->authorize('create', CustodyLog::class);
 
         $log = $this->service->create($request->only([
             'cautela_number', 'user_id', 'checkout_date', 'term_url', 'notes',
@@ -38,20 +38,22 @@ class CustodyLogController extends Controller
 
     public function show(CustodyLog $custodyLog): CustodyLogResource
     {
-        $this->authorize('assets.view');
+        $this->authorize('view', $custodyLog);
 
         return new CustodyLogResource($custodyLog->load(['assets', 'user']));
     }
 
     public function checkin(CustodyLog $custodyLog): CustodyLogResource
     {
-        $this->authorize('assets.edit');
+        $this->authorize('update', $custodyLog);
 
         return new CustodyLogResource($this->service->checkin($custodyLog));
     }
 
     public function nextNumber(): JsonResponse
     {
+        $this->authorize('create', CustodyLog::class);
+
         return response()->json(['number' => $this->service->getNextNumber()]);
     }
 }

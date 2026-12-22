@@ -59,13 +59,8 @@ class AppServiceProvider extends ServiceProvider
             }
 
             try {
-                $r = $user ? $user->hasPermissionTo($ability) : 'nouser';
-                logger()->info('GATEDBG2', ['uid' => $user?->getKey(), 'cls' => $user ? get_class($user) : null, 'a' => $ability, 'r' => $r]);
-
-                return $r === true ? true : null;
+                return $user->hasPermissionTo($ability) ? true : null;
             } catch (PermissionDoesNotExist) {
-                logger()->warning('GATEDBG2-MISSING', ['a' => $ability]);
-
                 return null;
             }
         });

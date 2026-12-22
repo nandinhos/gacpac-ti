@@ -14,6 +14,8 @@ class SectorController extends Controller
 
     public function index()
     {
+        $this->authorize('viewAny', Sector::class);
+
         return Cache::remember('sectors_list', 3600, function () { // Cache por 1 hora
             return $this->service->all();
         });
@@ -21,6 +23,8 @@ class SectorController extends Controller
 
     public function store(StoreSectorRequest $request)
     {
+        $this->authorize('create', Sector::class);
+
         try {
             $sector = $this->service->create($request->validated());
 
@@ -41,11 +45,15 @@ class SectorController extends Controller
 
     public function show(Sector $sector)
     {
+        $this->authorize('view', $sector);
+
         return $sector;
     }
 
     public function update(UpdateSectorRequest $request, Sector $sector)
     {
+        $this->authorize('update', $sector);
+
         $sector = $this->service->update($sector, $request->validated());
 
         // Limpar cache de setores
@@ -56,6 +64,8 @@ class SectorController extends Controller
 
     public function destroy(Sector $sector)
     {
+        $this->authorize('delete', $sector);
+
         $this->service->delete($sector);
 
         // Limpar cache de setores

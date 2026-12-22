@@ -19,7 +19,9 @@ class RolesAndPermissionsSeeder extends Seeder
         $permissions = [
             'assets.view', 'assets.create', 'assets.edit', 'assets.delete',
             'inventory.view', 'inventory.create', 'inventory.approve',
-            'maintenance.view', 'maintenance.create', 'maintenance.edit',
+            'maintenance.view', 'maintenance.create', 'maintenance.edit', 'maintenance.delete',
+            'custody.view', 'custody.create', 'custody.edit', 'custody.delete',
+            'sectors.manage', 'categories.manage',
             'reports.view',
             'users.manage',
             'audit.view',
@@ -37,12 +39,13 @@ class RolesAndPermissionsSeeder extends Seeder
                 'assets.view', 'assets.create', 'assets.edit',
                 'inventory.view', 'inventory.create',
                 'maintenance.view', 'maintenance.create', 'maintenance.edit',
+                'custody.view', 'custody.create', 'custody.edit',
                 'reports.view',
             ]);
 
         Role::firstOrCreate(['name' => 'auditor', 'guard_name' => $guard])
             ->syncPermissions([
-                'assets.view', 'inventory.view', 'maintenance.view', 'reports.view', 'audit.view',
+                'assets.view', 'inventory.view', 'maintenance.view', 'custody.view', 'reports.view', 'audit.view',
             ]);
 
         Role::firstOrCreate(['name' => 'viewer', 'guard_name' => $guard])
