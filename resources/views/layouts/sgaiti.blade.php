@@ -29,7 +29,7 @@
       }">
     <div class="flex min-h-screen">
         <!-- Sidebar para Desktop -->
-        <div class="hidden md:flex md:flex-col md:fixed md:inset-y-0 bg-white border-r border-gray-200 shadow-sm z-30"
+        <div class="hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-gray-200 shadow-sm z-30"
              :class="collapsed ? 'w-20' : 'w-64'">
             
             <!-- Logo -->
@@ -124,7 +124,7 @@
         </div>
 
         <!-- Mobile sidebar -->
-        <div x-show="sidebarOpen" class="fixed inset-0 z-40 flex md:hidden" style="display: none;" x-cloak>
+        <div x-show="sidebarOpen" class="fixed inset-0 z-40 flex lg:hidden" style="display: none;" x-cloak>
             <div x-show="sidebarOpen" 
                  x-transition:enter="transition-opacity ease-linear duration-300" 
                  x-transition:enter-start="opacity-0" 
@@ -186,20 +186,20 @@
         </div>
 
         <!-- Main content -->
-        <div class="flex flex-col flex-1" 
-             :class="collapsed ? 'md:pl-20' : 'md:pl-64'">
+        <div class="flex flex-col flex-1 min-w-0" 
+             :class="collapsed ? 'lg:pl-20' : 'lg:pl-64'">
             <!-- Top navigation -->
             <div class="sticky top-0 z-10 flex flex-shrink-0 h-16 bg-white shadow">
                 <button type="button" 
-                        class="px-4 border-r border-gray-200 text-gray-500 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500 md:hidden" 
+                        class="px-4 border-r border-gray-200 text-gray-500 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-fab-blue lg:hidden" 
                         @click="sidebarOpen = true">
                     <span class="sr-only">Abrir sidebar</span>
                     <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" />
                     </svg>
                 </button>
-                <div class="flex justify-between flex-1 px-4">
-                    <div class="flex items-center flex-1">
+                <div class="flex justify-between flex-1 min-w-0 px-4">
+                    <div class="flex items-center flex-1 min-w-0">
                         @isset($header)
                             <div class="text-xl font-semibold text-gray-800 leading-tight">
                                 {{ $header }}

@@ -5,6 +5,7 @@ namespace App\Livewire\Assets;
 use App\Enums\AssetStatus;
 use App\Models\Asset;
 use App\Models\Sector;
+use App\Traits\WithSorting;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -12,6 +13,7 @@ use Livewire\WithPagination;
 class Index extends Component
 {
     use WithPagination;
+    use WithSorting;
 
     #[Url(history: true)]
     public $search = '';
@@ -25,20 +27,14 @@ class Index extends Component
     #[Url(history: true)]
     public $type = '';
 
-    #[Url(history: true)]
-    public $sortField = 'created_at';
-
-    #[Url(history: true)]
-    public $sortDirection = 'desc';
-
-    public function sortBy($field)
+    protected function sortableFields(): array
     {
-        if ($this->sortField === $field) {
-            $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
-        } else {
-            $this->sortField = $field;
-            $this->sortDirection = 'asc';
-        }
+        return ['name', 'patrimony_number', 'type', 'sector_id', 'status', 'created_at'];
+    }
+
+    protected function defaultSort(): array
+    {
+        return ['created_at', 'desc'];
     }
 
     public function updatedSearch()
@@ -94,7 +90,7 @@ class Index extends Component
     public function render()
     {
         return view('livewire.assets.index', [
-            'assets' => Asset::with('sector')
+            'assets' => $this->applySort(Asset::with('sector')
                 ->where(function ($query) {
                     $query->where('name', 'like', '%'.$this->search.'%')
                         ->orWhere('serial_number', 'like', '%'.$this->search.'%')
@@ -109,8 +105,7 @@ class Index extends Component
                 })
                 ->when($this->type, function ($query) {
                     $query->where('type', $this->type);
-                })
-                ->orderBy($this->sortField, $this->sortDirection)
+                }))
                 ->paginate(10),
             'sectors' => Sector::orderBy('name')->get(),
             'types' => ['COMPUTADOR', 'NOTEBOOK', 'MONITOR', 'IMPRESSORA', 'PERIFERICO', 'REDE', 'NOBREAK', 'OUTRO'],

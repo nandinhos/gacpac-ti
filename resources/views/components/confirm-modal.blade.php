@@ -1,17 +1,17 @@
 @props([
     'id' => 'confirm-modal',
-    'title' => 'Confirmar Acao',
+    'title' => 'Confirmar Ação',
     'message' => 'Tem certeza que deseja continuar?',
     'confirmText' => 'Confirmar',
     'cancelText' => 'Cancelar',
-    'confirmColor' => 'red', // red, green, indigo
+    'confirmColor' => 'red', // red, green, blue
 ])
 
 @php
 $confirmColors = [
     'red' => 'bg-red-600 hover:bg-red-500 focus:ring-red-500',
     'green' => 'bg-green-600 hover:bg-green-500 focus:ring-green-500',
-    'indigo' => 'bg-indigo-600 hover:bg-indigo-500 focus:ring-indigo-500',
+    'blue' => 'bg-fab-blue hover:bg-fab-blue-hover focus:ring-fab-blue',
 ];
 $confirmClass = $confirmColors[$confirmColor] ?? $confirmColors['red'];
 @endphp
