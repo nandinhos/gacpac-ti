@@ -65,13 +65,19 @@ class CustodyModuleTest extends TestCase
         $militaryUser = User::factory()->create();
         $asset = Asset::factory()->create(['status' => 'EM_USO']);
 
-        Livewire::actingAs($user)
+        $component = Livewire::actingAs($user)
             ->test(Create::class)
             ->set('user_id', $militaryUser->id)
             ->set('checkout_date', '2025-01-01')
             ->set('selectedAssets', [$asset->id])
             ->call('save')
             ->assertHasErrors(['selectedAssets']);
+
+        $this->assertSame(
+            'Um ou mais itens selecionados não estão mais disponíveis.',
+            $component->errors()->first('selectedAssets')
+        );
+        $this->assertDatabaseCount('custody_logs', 0);
     }
 
     #[Test]

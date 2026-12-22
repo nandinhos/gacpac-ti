@@ -68,9 +68,11 @@ class Create extends Component
 
         try {
             DB::transaction(function () {
+                // Trava todos os selecionados e conta em PHP: o PostgreSQL recusa FOR UPDATE com agregação.
                 $unavailableAssets = Asset::whereIn('id', $this->selectedAssets)
-                    ->where('status', '!=', 'DISPONIVEL')
                     ->lockForUpdate()
+                    ->get()
+                    ->where('status', '!=', 'DISPONIVEL')
                     ->count();
 
                 if ($unavailableAssets > 0) {

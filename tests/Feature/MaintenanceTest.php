@@ -6,7 +6,9 @@ use App\Livewire\Maintenance\Create;
 use App\Livewire\Maintenance\Index;
 use App\Models\Asset;
 use App\Models\MaintenanceRecord;
+use App\Models\Sector;
 use App\Models\User;
+use Database\Seeders\SectorSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\Test;
@@ -19,7 +21,7 @@ class MaintenanceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed(\Database\Seeders\SectorSeeder::class);
+        $this->seed(SectorSeeder::class);
     }
 
     #[Test]
@@ -85,6 +87,62 @@ class MaintenanceTest extends TestCase
 
         $record = MaintenanceRecord::where('asset_id', $asset->id)->first();
         $this->assertEquals('2026-08-06', $record->next_maintenance_date->format('Y-m-d'));
+    }
+
+    #[Test]
+    public function maintenance_with_chosen_sector_moves_the_asset()
+    {
+        $user = User::factory()->create();
+        $asset = Asset::factory()->create();
+        $destination = Sector::factory()->create();
+
+        Livewire::actingAs($user)
+            ->test(Create::class, ['asset' => $asset])
+            ->assertSet('sector_id', null)
+            ->set('description', 'Troca de fonte')
+            ->set('performed_by', 'SGT Silva')
+            ->set('sector_id', (string) $destination->id)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertEquals($destination->id, $asset->fresh()->sector_id);
+        $this->assertEquals('MANUTENCAO', $asset->fresh()->status);
+    }
+
+    #[Test]
+    public function maintenance_without_sector_keeps_the_current_one()
+    {
+        $user = User::factory()->create();
+        $asset = Asset::factory()->create();
+        $currentSectorId = $asset->sector_id;
+
+        // O navegador envia string vazia na opção "Manter o setor atual".
+        Livewire::actingAs($user)
+            ->test(Create::class, ['asset' => $asset])
+            ->set('description', 'Troca de fonte')
+            ->set('performed_by', 'SGT Silva')
+            ->set('sector_id', '')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertNotNull($currentSectorId);
+        $this->assertEquals($currentSectorId, $asset->fresh()->sector_id);
+        $this->assertEquals('MANUTENCAO', $asset->fresh()->status);
+    }
+
+    #[Test]
+    public function validates_sector_must_exist()
+    {
+        $user = User::factory()->create();
+        $asset = Asset::factory()->create();
+
+        Livewire::actingAs($user)
+            ->test(Create::class, ['asset' => $asset])
+            ->set('description', 'Teste')
+            ->set('performed_by', 'Teste')
+            ->set('sector_id', 999999)
+            ->call('save')
+            ->assertHasErrors(['sector_id']);
     }
 
     #[Test]

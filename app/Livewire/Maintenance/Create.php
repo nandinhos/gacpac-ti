@@ -4,6 +4,7 @@ namespace App\Livewire\Maintenance;
 
 use App\Models\Asset;
 use App\Models\MaintenanceRecord;
+use App\Models\Sector;
 use Livewire\Component;
 
 class Create extends Component
@@ -34,8 +35,6 @@ class Create extends Component
     {
         $this->asset = $asset;
         $this->date = now()->format('Y-m-d');
-        // Setor padrão de manutenção: ATI (ID 2)
-        $this->sector_id = 2;
     }
 
     public function save()
@@ -50,6 +49,7 @@ class Create extends Component
             'is_upgrade' => ['boolean'],
             'parts_replaced' => ['nullable', 'string', 'max:2000'],
             'cost' => ['nullable', 'numeric', 'min:0'],
+            'sector_id' => ['nullable', 'exists:sectors,id'],
         ]);
 
         $validated['asset_id'] = $this->asset->id;
@@ -60,8 +60,12 @@ class Create extends Component
         // Lógica de Status, Setor e Modificação
         $updateData = [
             'status' => 'MANUTENCAO',
-            'sector_id' => $this->sector_id,
         ];
+
+        // Sem setor escolhido, o ativo permanece onde está.
+        if ($this->sector_id) {
+            $updateData['sector_id'] = $this->sector_id;
+        }
 
         if ($this->is_upgrade) {
             $updateData['is_modified'] = true;
@@ -69,7 +73,7 @@ class Create extends Component
 
         $this->asset->update($updateData);
 
-        session()->flash('message', 'Manutenção registrada com sucesso. O ativo foi movido para o setor de TI e seu status alterado para MANUTENÇÃO.');
+        session()->flash('message', 'Manutenção registrada com sucesso. O status do ativo foi alterado para MANUTENÇÃO.');
 
         return redirect()->route('assets.edit', ['asset' => $this->asset, 'tab' => 'manutencao']);
     }
@@ -77,7 +81,7 @@ class Create extends Component
     public function render()
     {
         return view('livewire.maintenance.create', [
-            'sectors' => \App\Models\Sector::where('is_active', true)->orderBy('name')->get(),
+            'sectors' => Sector::where('is_active', true)->orderBy('name')->get(),
         ])->layout('layouts.sgaiti');
     }
 }

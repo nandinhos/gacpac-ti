@@ -53,12 +53,13 @@
 
                             <div>
                                 <x-input-label for="sector_id" :value="__('Encaminhar para Setor')" />
-                                <select wire:model="sector_id" id="sector_id" class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" required>
+                                <select wire:model="sector_id" id="sector_id" class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+                                    <option value="">Manter o setor atual</option>
                                     @foreach($sectors as $sector)
                                         <option value="{{ $sector->id }}">{{ $sector->name }}</option>
                                     @endforeach
                                 </select>
-                                <p class="text-xs text-gray-500 mt-1">O ativo será movido para este setor durante a manutenção.</p>
+                                <p class="text-xs text-gray-500 mt-1">Opcional. Se escolher um setor, o ativo será movido para ele.</p>
                                 <x-input-error :messages="$errors->get('sector_id')" class="mt-2" />
                             </div>
                         </div>
