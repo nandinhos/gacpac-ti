@@ -41,6 +41,7 @@ CRUD padrão (`index/store/show/update/destroy`):
 - `/api/categories` → `api.categories.*`
 - `/api/sectors` → `api.sectors.*`
 - `/api/users` → `api.users.*`, mais `GET /api/users/active` (`api.users.active`) e `GET /api/users/sector/{sectorId}` (`api.users.by-sector`)
+- `DELETE /api/users/{user}` não apaga: desativa o usuário. Responde 422 se houver cautela aberta ou se for o próprio usuário.
 
 ## Cautelas (`CustodyLogController`)
 

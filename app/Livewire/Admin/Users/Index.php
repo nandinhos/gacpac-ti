@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Users;
 use App\Models\Sector;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Spatie\Permission\Models\Role;
@@ -81,8 +82,7 @@ class Index extends Component
             return;
         }
 
-        $user->update(['is_active' => ! $user->is_active]);
-        session()->flash('message', 'Status do usuário atualizado com sucesso.');
+        $this->setActive($user, ! $user->is_active, 'Status do usuário atualizado com sucesso.');
     }
 
     public function delete($userId)
@@ -91,13 +91,25 @@ class Index extends Component
         $this->authorize('delete', $user);
 
         if ($user->id === Auth::id()) {
-            session()->flash('error', 'Você não pode excluir seu próprio usuário.');
+            session()->flash('error', 'Você não pode desativar seu próprio usuário.');
 
             return;
         }
 
-        $user->delete();
-        session()->flash('message', 'Usuário excluído com sucesso.');
+        $this->setActive($user, false, 'Usuário desativado com sucesso.');
+    }
+
+    private function setActive(User $user, bool $active, string $message): void
+    {
+        try {
+            $user->update(['is_active' => $active]);
+        } catch (ValidationException $e) {
+            session()->flash('error', $e->getMessage());
+
+            return;
+        }
+
+        session()->flash('message', $message);
     }
 
     public function mount()

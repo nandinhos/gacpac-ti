@@ -35,7 +35,7 @@ class Index extends Component
         ]);
 
         foreach ($this->photos as $photo) {
-            $path = $photo->store('asset-photos/'.$this->asset->id, 'public');
+            $path = $photo->store('asset-photos/'.$this->asset->id, 'local');
 
             $isFirst = $this->asset->photos()->count() === 0;
 
@@ -72,7 +72,7 @@ class Index extends Component
 
         $photo = AssetPhoto::where('asset_id', $this->asset->id)->findOrFail($photoId);
 
-        Storage::disk('public')->delete($photo->url);
+        Storage::disk('local')->delete($photo->url);
 
         $wasPrimary = $photo->is_primary;
         $photo->delete();
@@ -95,7 +95,7 @@ class Index extends Component
             ->get()
             // Skip records whose file no longer exists on disk (stale rows
             // would otherwise render as broken images in the gallery).
-            ->filter(fn (AssetPhoto $photo) => Storage::disk('public')->exists($photo->url))
+            ->filter(fn (AssetPhoto $photo) => Storage::disk('local')->exists($photo->url))
             ->values();
 
         return view('livewire.photos.index', [

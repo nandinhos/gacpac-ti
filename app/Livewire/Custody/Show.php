@@ -66,10 +66,12 @@ class Show extends Component
             'uploadJustification.min' => 'A justificativa deve ter pelo menos 5 caracteres.',
         ]);
 
-        $path = $this->signedDocument->store('signed-documents', 'public');
+        $path = $this->signedDocument->store('signed-documents', 'local');
 
         $this->custodyLog->update([
             'signed_term_url' => $path,
+            'signed_document_uploaded_at' => now(),
+            'signed_document_justification' => $this->uploadJustification,
         ]);
 
         $this->closeUploadModal();
@@ -101,12 +103,14 @@ class Show extends Component
         ]);
 
         // Delete file from storage
-        if ($this->custodyLog->signed_term_url) {
-            Storage::disk('public')->delete($this->custodyLog->signed_term_url);
+        if ($path = $this->custodyLog->signedTermPath()) {
+            Storage::disk('local')->delete($path);
         }
 
         $this->custodyLog->update([
             'signed_term_url' => null,
+            'signed_document_removed_at' => now(),
+            'signed_document_removal_justification' => $this->removeJustification,
         ]);
 
         $this->closeRemoveModal();
@@ -119,8 +123,8 @@ class Show extends Component
     {
         $this->authorize('view', $this->custodyLog);
 
-        if ($this->custodyLog->signed_term_url) {
-            return Storage::disk('public')->download($this->custodyLog->signed_term_url);
+        if ($path = $this->custodyLog->signedTermPath()) {
+            return Storage::disk('local')->download($path);
         }
     }
 

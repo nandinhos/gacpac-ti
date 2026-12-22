@@ -32,7 +32,7 @@ class AssetPhotoTest extends TestCase
     #[Test]
     public function can_upload_single_photo()
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $user = $this->adminUser();
         $asset = Asset::factory()->create();
@@ -55,13 +55,13 @@ class AssetPhotoTest extends TestCase
         ]);
 
         $photo = AssetPhoto::where('asset_id', $asset->id)->first();
-        Storage::disk('public')->assertExists($photo->url);
+        Storage::disk('local')->assertExists($photo->url);
     }
 
     #[Test]
     public function can_upload_multiple_photos()
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $user = $this->adminUser();
         $asset = Asset::factory()->create();
@@ -84,7 +84,7 @@ class AssetPhotoTest extends TestCase
     #[Test]
     public function first_photo_is_set_as_primary()
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $user = $this->adminUser();
         $asset = Asset::factory()->create();
@@ -103,7 +103,7 @@ class AssetPhotoTest extends TestCase
     #[Test]
     public function validates_file_type()
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $user = $this->adminUser();
         $asset = Asset::factory()->create();
@@ -120,7 +120,7 @@ class AssetPhotoTest extends TestCase
     #[Test]
     public function validates_file_size()
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $user = $this->adminUser();
         $asset = Asset::factory()->create();
@@ -155,13 +155,13 @@ class AssetPhotoTest extends TestCase
     public function can_delete_photo()
     {
         $this->withoutDefer();
-        Storage::fake('public');
+        Storage::fake('local');
 
         $user = $this->adminUser();
         $asset = Asset::factory()->create();
 
         $path = 'asset-photos/test.jpg';
-        Storage::disk('public')->put($path, 'fake-image-content');
+        Storage::disk('local')->put($path, 'fake-image-content');
 
         $photo = AssetPhoto::factory()->create([
             'asset_id' => $asset->id,
@@ -174,21 +174,21 @@ class AssetPhotoTest extends TestCase
             ->call('deletePhoto', $photo->id);
 
         $this->assertDatabaseMissing('asset_photos', ['id' => $photo->id]);
-        Storage::disk('public')->assertMissing($path);
+        Storage::disk('local')->assertMissing($path);
     }
 
     #[Test]
     public function deleting_primary_promotes_next_photo()
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $user = $this->adminUser();
         $asset = Asset::factory()->create();
 
         $path1 = 'asset-photos/primary.jpg';
         $path2 = 'asset-photos/secondary.jpg';
-        Storage::disk('public')->put($path1, 'content');
-        Storage::disk('public')->put($path2, 'content');
+        Storage::disk('local')->put($path1, 'content');
+        Storage::disk('local')->put($path2, 'content');
 
         $primary = AssetPhoto::factory()->create([
             'asset_id' => $asset->id,

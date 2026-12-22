@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Traits\Auditable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class CustodyLog extends Model
 {
-    use HasFactory;
+    use Auditable, HasFactory;
 
     protected $table = 'custody_logs';
 
@@ -31,13 +32,30 @@ class CustodyLog extends Model
         'checkin_date',
         'term_url',
         'signed_term_url',
+        'signed_document_uploaded_at',
+        'signed_document_justification',
+        'signed_document_removed_at',
+        'signed_document_removal_justification',
         'notes',
     ];
 
     protected $casts = [
         'checkout_date' => 'datetime',
         'checkin_date' => 'datetime',
+        'signed_document_uploaded_at' => 'datetime',
+        'signed_document_removed_at' => 'datetime',
     ];
+
+    /**
+     * Caminho do termo no disco privado. A API aceita texto livre em signed_term_url,
+     * por isso só vale o que está dentro da pasta dos termos.
+     */
+    public function signedTermPath(): ?string
+    {
+        $path = (string) $this->signed_term_url;
+
+        return str_starts_with($path, 'signed-documents/') && ! str_contains($path, '..') ? $path : null;
+    }
 
     // Relationships
     public function user()

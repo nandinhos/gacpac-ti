@@ -164,7 +164,7 @@ class Edit extends Component
         ]);
 
         foreach ($this->uploadPhotos as $photo) {
-            $path = $photo->store('asset-photos/'.$this->asset->id, 'public');
+            $path = $photo->store('asset-photos/'.$this->asset->id, 'local');
 
             $isFirst = $this->asset->photos()->count() === 0;
 
@@ -227,7 +227,7 @@ class Edit extends Component
 
         // Deleta o arquivo físico após a resposta HTTP ser enviada,
         // evitando 403 durante o morph do Livewire
-        defer(fn () => Storage::disk('public')->delete($filePath))->always();
+        defer(fn () => Storage::disk('local')->delete($filePath))->always();
 
         session()->flash('photo-message', 'Foto excluída com sucesso.');
     }

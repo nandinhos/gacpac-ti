@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 
 class AssetPhoto extends Model
 {
@@ -39,6 +38,6 @@ class AssetPhoto extends Model
 
     public function getStorageUrlAttribute(): string
     {
-        return Storage::url($this->url);
+        return route('asset-photos.show', $this);
     }
 }

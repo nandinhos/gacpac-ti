@@ -66,7 +66,7 @@ class AuditLogs extends Component
         }
 
         if ($this->model_type) {
-            $query->where('auditable_type', 'like', '%'.$this->model_type.'%');
+            $query->where('auditable_type', $this->model_type);
         }
 
         if ($this->event) {
@@ -87,6 +87,7 @@ class AuditLogs extends Component
             'events' => ['created', 'updated', 'deleted'],
             'models' => [
                 'App\Models\Asset' => 'Ativo',
+                'App\Models\CustodyLog' => 'Cautela',
                 'App\Models\InventoryRecord' => 'Inventário',
                 'App\Models\MaintenanceRecord' => 'Manutenção',
                 'App\Models\User' => 'Usuário',

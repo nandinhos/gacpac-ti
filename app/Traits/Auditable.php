@@ -36,6 +36,11 @@ trait Auditable
             $oldValues = $model->getAttributes();
         }
 
+        // Senha e demais atributos ocultos do modelo nunca vão para a auditoria
+        $hidden = array_flip($model->getHidden());
+        $oldValues = $oldValues === null ? null : array_diff_key($oldValues, $hidden);
+        $newValues = $newValues === null ? null : array_diff_key($newValues, $hidden);
+
         AuditLog::create([
             'user_id' => Auth::id(),
             'event' => $event,

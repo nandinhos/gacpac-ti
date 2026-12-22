@@ -4,15 +4,18 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Traits\Auditable;
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
+    /** @use HasFactory<UserFactory> */
     use Auditable, HasApiTokens, HasFactory, HasRoles, Notifiable;
 
     /**
@@ -41,10 +44,24 @@ class User extends Authenticatable
         'profile_photo_path',
     ];
 
+    public const OPEN_CUSTODY_MESSAGE = 'Este usuário tem cautela aberta e não pode ser desativado. Dê baixa nas cautelas antes.';
+
+    /**
+     * A regra vale para qualquer caminho de desativação: tela, edição e API.
+     */
+    protected static function booted(): void
+    {
+        static::updating(function (User $user) {
+            if ($user->isDirty('is_active') && ! $user->is_active && $user->custodyLogs()->open()->exists()) {
+                throw ValidationException::withMessages(['is_active' => self::OPEN_CUSTODY_MESSAGE]);
+            }
+        });
+    }
+
     public function getProfilePhotoUrlAttribute()
     {
         return $this->profile_photo_path
-            ? \Illuminate\Support\Facades\Storage::url($this->profile_photo_path)
+            ? Storage::url($this->profile_photo_path)
             : 'https://ui-avatars.com/api/?name='.urlencode($this->name).'&color=7F9CF5&background=EBF4FF';
     }
 

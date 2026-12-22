@@ -82,7 +82,7 @@ class CustodyShowTest extends TestCase
     public function test_can_upload_signed_document(): void
     {
         $this->actingAs($this->user);
-        Storage::fake('public');
+        Storage::fake('local');
 
         $file = UploadedFile::fake()->create('signed_document.pdf', 1024, 'application/pdf');
 
@@ -100,7 +100,7 @@ class CustodyShowTest extends TestCase
     public function test_upload_requires_justification(): void
     {
         $this->actingAs($this->user);
-        Storage::fake('public');
+        Storage::fake('local');
 
         $file = UploadedFile::fake()->create('signed_document.pdf', 1024, 'application/pdf');
 
@@ -115,7 +115,7 @@ class CustodyShowTest extends TestCase
     public function test_can_remove_signed_document(): void
     {
         $this->actingAs($this->user);
-        Storage::fake('public');
+        Storage::fake('local');
 
         // First upload a document
         $this->custody->update(['signed_term_url' => 'signed-documents/test.pdf']);

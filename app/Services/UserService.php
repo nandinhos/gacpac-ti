@@ -37,9 +37,12 @@ class UserService
         return $user->fresh();
     }
 
-    public function delete(User $user): void
+    /**
+     * Usuário nunca é apagado: o histórico aponta para ele.
+     */
+    public function deactivate(User $user): void
     {
-        $user->delete();
+        $user->update(['is_active' => false]);
     }
 
     public function getActive(): Collection

@@ -207,7 +207,12 @@
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-center">
                                             @can('update', $user)
-                                            <button wire:click="toggleStatus({{ $user->id }})" 
+                                            <button type="button"
+                                                    @if ($user->is_active)
+                                                        x-data x-on:click="$dispatch('open-confirm-deactivate-user', { id: {{ $user->id }} })"
+                                                    @else
+                                                        wire:click="toggleStatus({{ $user->id }})"
+                                                    @endif
                                                     class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $user->is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
                                                 {{ $user->is_active ? 'Ativo' : 'Inativo' }}
                                             </button>
@@ -255,5 +260,18 @@
                 </div>
             </div>
         </div>
+    </div>
+
+    <div x-data="{ userId: null }" x-on:open-confirm-deactivate-user.window="userId = $event.detail.id">
+        <x-confirm-modal
+            id="deactivate-user"
+            title="Desativar Usuário"
+            message="O usuário perde o acesso ao sistema. O histórico é mantido e ele pode ser reativado."
+            confirmText="Desativar"
+        >
+            <x-danger-button type="button" class="justify-center" x-on:click="$wire.toggleStatus(userId); open = false">
+                Desativar
+            </x-danger-button>
+        </x-confirm-modal>
     </div>
 </div>

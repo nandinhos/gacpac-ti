@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\InventoryReportController;
+use App\Http\Controllers\PrivateFileController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use App\Livewire\Admin\AuditLogs;
@@ -33,6 +34,10 @@ Route::group(['middleware' => ['auth', 'verified']], function () {
     Route::livewire('/custody/{custodyLog}', App\Livewire\Custody\Show::class)->name('custody.show');
     Route::livewire('/custody/{custodyLog}/edit', App\Livewire\Custody\Edit::class)->name('custody.edit');
     Route::livewire('/custody/{custodyLog}/print', PrintCautela::class)->name('custody.print');
+
+    // Arquivos do disco privado
+    Route::get('/custody/{custodyLog}/signed-document', [PrivateFileController::class, 'signedDocument'])->name('custody.signed-document');
+    Route::get('/asset-photos/{assetPhoto}', [PrivateFileController::class, 'assetPhoto'])->name('asset-photos.show');
 
     Route::livewire('/inventory', App\Livewire\Inventory\Index::class)->name('inventory.index');
     Route::livewire('/inventory/create', App\Livewire\Inventory\Create::class)->name('inventory.create');

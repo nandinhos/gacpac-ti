@@ -5,7 +5,7 @@
         open: false,
         current: 0,
         photos: @js($photos->map(fn($p) => [
-            'url' => Storage::url($p->url),
+            'url' => $p->storage_url,
             'caption' => $p->caption,
             'date' => $p->uploaded_at?->format('d/m/Y H:i'),
             'size' => $p->file_size ? number_format($p->file_size / 1024, 0) . ' KB' : null,

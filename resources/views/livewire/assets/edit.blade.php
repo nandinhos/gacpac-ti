@@ -447,7 +447,7 @@
                                 {{-- Image (click abre lightbox) --}}
                                 <div class="relative aspect-square overflow-hidden cursor-pointer"
                                      onclick="window.dispatchEvent(new CustomEvent('open-lightbox', { detail: { index: {{ $loop->index }} } }))">
-                                    <img src="{{ Storage::url($photo->url) }}"
+                                    <img src="{{ $photo->storage_url }}"
                                          alt="{{ $photo->caption ?: 'Foto do ativo' }}"
                                          class="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                                          loading="lazy" />

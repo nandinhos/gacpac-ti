@@ -99,8 +99,8 @@
                     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                         @foreach($assetPhotos as $photo)
                         <div class="relative group rounded-lg overflow-hidden border {{ $photo->is_primary ? 'ring-2 ring-indigo-500' : '' }}">
-                            <a href="{{ Storage::url($photo->url) }}" target="_blank">
-                                <img src="{{ Storage::url($photo->url) }}"
+                            <a href="{{ $photo->storage_url }}" target="_blank">
+                                <img src="{{ $photo->storage_url }}"
                                      alt="{{ $photo->caption }}"
                                      class="w-full h-48 object-cover transition-transform group-hover:scale-105" />
                             </a>

@@ -61,9 +61,11 @@ class UserController extends Controller
     {
         $this->authorize('users.manage');
 
-        $this->service->delete($user);
+        abort_if($user->is(request()->user()), 422, 'Você não pode desativar seu próprio usuário.');
 
-        return response()->json(['message' => 'Usuário removido com sucesso.']);
+        $this->service->deactivate($user);
+
+        return response()->json(['message' => 'Usuário desativado com sucesso.']);
     }
 
     public function active(): AnonymousResourceCollection
