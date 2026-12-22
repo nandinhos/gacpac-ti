@@ -44,12 +44,23 @@ class Index extends Component
         $this->resetPage();
     }
 
+    public $confirmingDelete = null;
+
+    public function confirmDelete($id)
+    {
+        $record = MaintenanceRecord::where('asset_id', $this->asset->id)->findOrFail($id);
+        $this->authorize('delete', $record);
+
+        $this->confirmingDelete = $record->id;
+        $this->dispatch('open-confirm-delete-maintenance');
+    }
+
     public function delete($id)
     {
         $record = MaintenanceRecord::where('asset_id', $this->asset->id)->findOrFail($id);
         $this->authorize('delete', $record);
         $record->delete();
-        $this->dispatch('maintenance-deleted');
+        $this->dispatch('close-confirm-delete-maintenance');
         session()->flash('message', 'Registro de manutenção excluído com sucesso.');
     }
 
@@ -59,9 +70,9 @@ class Index extends Component
 
         if ($this->search) {
             $query->where(function ($q) {
-                $q->where('description', 'like', '%'.$this->search.'%')
-                    ->orWhere('performed_by', 'like', '%'.$this->search.'%')
-                    ->orWhere('notes', 'like', '%'.$this->search.'%');
+                $q->whereLike('description', '%'.$this->search.'%')
+                    ->orWhereLike('performed_by', '%'.$this->search.'%')
+                    ->orWhereLike('notes', '%'.$this->search.'%');
             });
         }
 
@@ -69,8 +80,9 @@ class Index extends Component
             $query->where('type', $this->typeFilter);
         }
 
-        $records = $query->orderByDesc('date')->paginate(10);
-        $totalCost = $query->sum('cost');
+        // Antes de paginar: paginate() deixa limit e offset na consulta, e a soma viria zerada
+        $totalCost = (clone $query)->sum('cost');
+        $records = $query->orderByDesc('date')->orderByDesc('id')->paginate(15);
 
         return view('livewire.maintenance.index', [
             'records' => $records,

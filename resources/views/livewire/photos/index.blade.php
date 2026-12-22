@@ -1,33 +1,17 @@
-<div>
-    <x-slot name="header">
-        <div class="flex justify-between items-center">
-            <div>
-                <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                    {{ __('Fotos do Ativo') }}
-                </h2>
-                <p class="text-sm text-gray-500 mt-1">
-                    Ativo: <span class="font-medium text-gray-700">{{ $asset->name }}</span>
-                    ({{ $asset->qr_code }})
-                </p>
-            </div>
-            <a href="javascript:history.back()"
-               class="inline-flex items-center px-4 py-2 bg-gray-200 border border-transparent rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest hover:bg-gray-300 transition ease-in-out duration-150">
-                {{ __('Voltar') }}
-            </a>
-        </div>
-    </x-slot>
+<div x-data="{ deletePhotoId: null }">
+    <x-ui.page-header :title="__('Fotos do Ativo')" :subtitle="'Ativo: '.$asset->name.' ('.$asset->qr_code.')'">
+        <x-slot name="actions">
+            <x-secondary-button href="javascript:history.back()">{{ __('Voltar') }}</x-secondary-button>
+        </x-slot>
+    </x-ui.page-header>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            @if (session()->has('message'))
-                <div class="p-4 bg-green-100 border border-green-400 text-green-700 rounded">
-                    {{ session('message') }}
-                </div>
-            @endif
+    <div class="space-y-6">
+        @if (session()->has('message'))
+            <x-ui.alert type="success">{{ session('message') }}</x-ui.alert>
+        @endif
 
-            <!-- Upload -->
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6">
+        <!-- Upload -->
+            <x-ui.card>
                     <h3 class="text-lg font-semibold text-gray-800 mb-4">{{ __('Enviar Fotos') }}</h3>
 
                     <form wire:submit="save" class="space-y-4">
@@ -55,13 +39,13 @@
                             <!-- Progress -->
                             <div x-show="uploading" class="mt-2">
                                 <div class="w-full bg-gray-200 rounded-full h-2">
-                                    <div class="bg-indigo-600 h-2 rounded-full transition-all duration-300" :style="'width: ' + progress + '%'"></div>
+                                    <div class="bg-fab-blue h-2 rounded-full transition-all duration-300" :style="'width: ' + progress + '%'"></div>
                                 </div>
                                 <p class="text-xs text-gray-500 mt-1" x-text="'Enviando... ' + progress + '%'"></p>
                             </div>
                         </div>
 
-                        @error('photos.*') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
+                        <x-input-error :messages="$errors->get('photos.*')" />
 
                         <!-- Preview -->
                         @if($photos)
@@ -84,12 +68,10 @@
                             <x-primary-button>{{ __('Enviar') }}</x-primary-button>
                         </div>
                     </form>
-                </div>
-            </div>
+            </x-ui.card>
 
             <!-- Galeria -->
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6">
+            <x-ui.card>
                     <h3 class="text-lg font-semibold text-gray-800 mb-4">
                         {{ __('Galeria') }}
                         <span class="text-sm font-normal text-gray-500">({{ $assetPhotos->count() }} foto(s))</span>
@@ -98,7 +80,7 @@
                     @if($assetPhotos->count() > 0)
                     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                         @foreach($assetPhotos as $photo)
-                        <div class="relative group rounded-lg overflow-hidden border {{ $photo->is_primary ? 'ring-2 ring-indigo-500' : '' }}">
+                        <div class="relative group rounded-lg overflow-hidden border {{ $photo->is_primary ? 'ring-2 ring-fab-blue' : '' }}">
                             <a href="{{ $photo->storage_url }}" target="_blank">
                                 <img src="{{ $photo->storage_url }}"
                                      alt="{{ $photo->caption }}"
@@ -107,26 +89,21 @@
 
                             @if($photo->is_primary)
                             <div class="absolute top-2 left-2">
-                                <span class="px-2 py-1 text-xs font-semibold bg-indigo-600 text-white rounded-full">Principal</span>
+                                <x-ui.badge color="blue">Principal</x-ui.badge>
                             </div>
                             @endif
 
                             <!-- Overlay com ações -->
-                            <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-40 transition-all flex items-end justify-center opacity-0 group-hover:opacity-100">
+                            <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-40 transition-all flex items-end justify-center md:opacity-0 md:group-hover:opacity-100">
                                 <div class="flex gap-2 p-3">
                                     @if(!$photo->is_primary)
-                                    <button wire:click="setPrimary({{ $photo->id }})"
-                                            class="px-3 py-1 bg-white text-gray-800 text-xs font-medium rounded hover:bg-gray-100 transition"
-                                            title="Definir como principal">
+                                    <x-secondary-button wire:click="setPrimary({{ $photo->id }})" title="Definir como principal">
                                         Definir Principal
-                                    </button>
+                                    </x-secondary-button>
                                     @endif
-                                    <button wire:click="deletePhoto({{ $photo->id }})"
-                                            wire:confirm="Tem certeza que deseja excluir esta foto?"
-                                            class="px-3 py-1 bg-red-600 text-white text-xs font-medium rounded hover:bg-red-700 transition"
-                                            title="Excluir">
+                                    <x-danger-button type="button" x-on:click="deletePhotoId = {{ $photo->id }}; $dispatch('open-confirm-delete-photo')" title="Excluir">
                                         Excluir
-                                    </button>
+                                    </x-danger-button>
                                 </div>
                             </div>
 
@@ -154,8 +131,17 @@
                         <p class="text-xs text-gray-400">Use o formulário acima para enviar fotos.</p>
                     </div>
                     @endif
-                </div>
-            </div>
-        </div>
+            </x-ui.card>
     </div>
+
+    <x-confirm-modal
+        id="delete-photo"
+        title="Excluir foto"
+        message="Tem certeza que deseja excluir esta foto?"
+        cancelText="Cancelar"
+    >
+        <x-danger-button type="button" x-on:click="$wire.deletePhoto(deletePhotoId); open = false" class="w-full justify-center sm:ml-3 sm:w-auto">
+            Excluir
+        </x-danger-button>
+    </x-confirm-modal>
 </div>

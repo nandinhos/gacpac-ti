@@ -123,10 +123,10 @@ class Index extends Component
             ->with(['sector', 'roles'])
             ->when($this->search, function ($query) {
                 $query->where(function ($q) {
-                    $q->where('name', 'like', '%'.$this->search.'%')
-                        ->orWhere('email', 'like', '%'.$this->search.'%')
-                        ->orWhere('military_id', 'like', '%'.$this->search.'%')
-                        ->orWhere('rank', 'like', '%'.$this->search.'%');
+                    $q->whereLike('name', '%'.$this->search.'%')
+                        ->orWhereLike('email', '%'.$this->search.'%')
+                        ->orWhereLike('military_id', '%'.$this->search.'%')
+                        ->orWhereLike('rank', '%'.$this->search.'%');
                 });
             })
             ->when($this->filterForce, function ($query) {

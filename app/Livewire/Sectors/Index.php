@@ -3,16 +3,33 @@
 namespace App\Livewire\Sectors;
 
 use App\Models\Sector;
+use App\Traits\WithSorting;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
     use WithPagination;
+    use WithSorting;
 
     public $search = '';
 
     public $confirmingDelete = null;
+
+    protected function sortableFields(): array
+    {
+        return ['name', 'users_count', 'is_active'];
+    }
+
+    protected function defaultSort(): array
+    {
+        return ['name', 'asc'];
+    }
+
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
 
     public function confirmDelete($id)
     {
@@ -45,15 +62,17 @@ class Index extends Component
     public function render()
     {
         return view('livewire.sectors.index', [
-            'sectors' => Sector::where('name', 'like', '%'.$this->search.'%')
-                ->orWhere('description', 'like', '%'.$this->search.'%')
+            'sectors' => $this->applySort(Sector::where(function ($query) {
+                $query->whereLike('name', '%'.$this->search.'%')
+                    ->orWhereLike('description', '%'.$this->search.'%');
+            })
                 ->withCount(['users' => function ($query) {
                     $query->where('is_active', true);
                 }])
                 ->with(['users' => function ($query) {
                     $query->where('is_active', true);
-                }])
-                ->paginate(10),
+                }]))
+                ->paginate(15),
         ])->layout('layouts.sgaiti');
     }
 }

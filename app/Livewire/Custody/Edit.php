@@ -40,9 +40,9 @@ class Edit extends Component
     {
         return Asset::where('status', AssetStatus::DISPONIVEL)
             ->where(function ($query) {
-                $query->where('name', 'like', '%'.$this->searchAsset.'%')
-                    ->orWhere('qr_code', 'like', '%'.$this->searchAsset.'%')
-                    ->orWhere('patrimony_number', 'like', '%'.$this->searchAsset.'%');
+                $query->whereLike('name', '%'.$this->searchAsset.'%')
+                    ->orWhereLike('qr_code', '%'.$this->searchAsset.'%')
+                    ->orWhereLike('patrimony_number', '%'.$this->searchAsset.'%');
             })
             ->limit(10)
             ->get();

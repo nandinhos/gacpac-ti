@@ -1,15 +1,8 @@
+<div>
+    <x-ui.page-header :title="__('Novo Ativo')" />
 
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Novo Ativo') }}
-        </h2>
-    </x-slot>
-
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900">
-                    <form wire:submit="save" class="space-y-6">
+            <x-ui.card>
+                <form wire:submit="save" class="space-y-6">
                         <!-- Basic Info -->
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
@@ -22,9 +15,9 @@
                                 <x-input-label for="qr_code" :value="__('Código QR')" />
                                 <div class="flex gap-2">
                                     <x-text-input wire:model="qr_code" id="qr_code" class="block mt-1 w-full bg-gray-50" type="text" readonly />
-                                    <button type="button" wire:click="generateQrCode" class="mt-1 px-4 py-2 bg-gray-200 border border-gray-300 rounded-md text-sm font-semibold text-gray-700 hover:bg-gray-300">
+                                    <x-secondary-button wire:click="generateQrCode" class="mt-1">
                                         {{ __('Gerar') }}
-                                    </button>
+                                    </x-secondary-button>
                                 </div>
                                 <x-input-error :messages="$errors->get('qr_code')" class="mt-2" />
                             </div>
@@ -61,31 +54,31 @@
                         <div class="border-t pt-4 grid grid-cols-1 md:grid-cols-3 gap-6">
                             <div>
                                 <x-input-label for="type" :value="__('Tipo')" />
-                                <select wire:model="type" id="type" class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+                                <x-select wire:model="type" id="type" class="block mt-1 w-full">
                                     @foreach($types as $typeOption)
                                         <option value="{{ $typeOption }}">{{ $typeOption }}</option>
                                     @endforeach
-                                </select>
+                                </x-select>
                                 <x-input-error :messages="$errors->get('type')" class="mt-2" />
                             </div>
 
                             <div>
                                 <x-input-label for="status" :value="__('Status')" />
-                                <select wire:model="status" id="status" class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+                                <x-select wire:model="status" id="status" class="block mt-1 w-full">
                                     @foreach($statuses as $statusOption)
                                         <option value="{{ $statusOption->value }}">{{ $statusOption->label() }}</option>
                                     @endforeach
-                                </select>
+                                </x-select>
                                 <x-input-error :messages="$errors->get('status')" class="mt-2" />
                             </div>
 
                             <div>
                                 <x-input-label for="condition" :value="__('Condição')" />
-                                <select wire:model="condition" id="condition" class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+                                <x-select wire:model="condition" id="condition" class="block mt-1 w-full">
                                     @foreach($conditions as $conditionOption)
                                         <option value="{{ $conditionOption }}">{{ $conditionOption }}</option>
                                     @endforeach
-                                </select>
+                                </x-select>
                                 <x-input-error :messages="$errors->get('condition')" class="mt-2" />
                             </div>
                         </div>
@@ -94,12 +87,12 @@
                         <div class="border-t pt-4 grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
                                 <x-input-label for="sector_id" :value="__('Setor')" />
-                                <select wire:model="sector_id" id="sector_id" class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+                                <x-select wire:model="sector_id" id="sector_id" class="block mt-1 w-full">
                                     <option value="">{{ __('Selecione um Setor') }}</option>
                                     @foreach($sectors as $sector)
                                         <option value="{{ $sector->id }}">{{ $sector->name }}</option>
                                     @endforeach
-                                </select>
+                                </x-select>
                                 <x-input-error :messages="$errors->get('sector_id')" class="mt-2" />
                             </div>
 
@@ -130,19 +123,17 @@
                                 <x-input-error :messages="$errors->get('purchase_value')" class="mt-2" />
                             </div>
 
-                            <div class="col-span-2">
+                            <div class="md:col-span-2">
                                 <x-input-label for="notes" :value="__('Observações')" />
-                                <textarea wire:model="notes" id="notes" class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" rows="3"></textarea>
+                                <x-textarea wire:model="notes" id="notes" rows="3" class="block mt-1 w-full" />
                                 <x-input-error :messages="$errors->get('notes')" class="mt-2" />
                             </div>
                         </div>
 
                         <div class="flex items-center justify-end gap-4 pt-4 border-t">
-                            <a href="{{ route('assets.index') }}" class="text-gray-600 hover:text-gray-900">{{ __('Cancelar') }}</a>
+                            <x-secondary-button :href="route('assets.index')">{{ __('Cancelar') }}</x-secondary-button>
                             <x-primary-button>{{ __('Salvar') }}</x-primary-button>
                         </div>
                     </form>
-                </div>
-            </div>
-        </div>
-    </div>
+            </x-ui.card>
+</div>

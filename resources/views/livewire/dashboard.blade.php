@@ -1,12 +1,7 @@
+<div>
+    <x-ui.page-header :title="__('Painel de Controle')" />
 
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Painel de Controle') }}
-        </h2>
-    </x-slot>
-
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8">
+    <div class="space-y-8">
             <!-- Stats Cards -->
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <!-- Total Assets -->
@@ -83,7 +78,7 @@
             @if($overdueMaintenances->count() > 0 || $upcomingMaintenances->count() > 0)
             <div class="space-y-4">
                 @if($overdueMaintenances->count() > 0)
-                <div class="bg-red-50 border-l-4 border-red-500 shadow-sm sm:rounded-lg p-4">
+                <x-ui.alert type="error">
                     <div class="flex items-start">
                         <div class="flex-shrink-0">
                             <svg class="h-6 w-6 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -94,22 +89,22 @@
                             <h3 class="text-sm font-semibold text-red-800">{{ __('Manutenções Atrasadas') }} ({{ $overdueMaintenances->count() }})</h3>
                             <div class="mt-2 space-y-1">
                                 @foreach($overdueMaintenances->take(5) as $m)
-                                <div class="flex justify-between items-center text-sm">
+                                <div class="flex justify-between items-center gap-4 text-sm">
                                     <span class="text-red-700">
                                         <a href="{{ route('maintenance.index', $m->asset_id) }}" class="hover:underline font-medium">{{ $m->asset?->name ?? 'Ativo removido' }}</a>
                                         — {{ $m->description }}
                                     </span>
-                                    <span class="text-red-600 font-medium whitespace-nowrap ml-4">{{ $m->next_maintenance_date->format('d/m/Y') }}</span>
+                                    <span class="text-red-600 font-medium whitespace-nowrap">{{ $m->next_maintenance_date->format('d/m/Y') }}</span>
                                 </div>
                                 @endforeach
                             </div>
                         </div>
                     </div>
-                </div>
+                </x-ui.alert>
                 @endif
 
                 @if($upcomingMaintenances->count() > 0)
-                <div class="bg-yellow-50 border-l-4 border-yellow-500 shadow-sm sm:rounded-lg p-4">
+                <x-ui.alert type="warning">
                     <div class="flex items-start">
                         <div class="flex-shrink-0">
                             <svg class="h-6 w-6 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -120,18 +115,18 @@
                             <h3 class="text-sm font-semibold text-yellow-800">{{ __('Manutenções Próximas (30 dias)') }} ({{ $upcomingMaintenances->count() }})</h3>
                             <div class="mt-2 space-y-1">
                                 @foreach($upcomingMaintenances->take(5) as $m)
-                                <div class="flex justify-between items-center text-sm">
+                                <div class="flex justify-between items-center gap-4 text-sm">
                                     <span class="text-yellow-700">
                                         <a href="{{ route('maintenance.index', $m->asset_id) }}" class="hover:underline font-medium">{{ $m->asset?->name ?? 'Ativo removido' }}</a>
                                         — {{ $m->description }}
                                     </span>
-                                    <span class="text-yellow-600 font-medium whitespace-nowrap ml-4">{{ $m->next_maintenance_date->format('d/m/Y') }}</span>
+                                    <span class="text-yellow-600 font-medium whitespace-nowrap">{{ $m->next_maintenance_date->format('d/m/Y') }}</span>
                                 </div>
                                 @endforeach
                             </div>
                         </div>
                     </div>
-                </div>
+                </x-ui.alert>
                 @endif
             </div>
             @endif
@@ -139,50 +134,41 @@
 
             @can('viewAny', \App\Models\CustodyLog::class)
             <!-- Recent Custodies Table -->
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 border-b border-gray-200">
-                    <h3 class="text-lg font-semibold text-gray-800 mb-4">{{ __('Cautelas Recentes') }}</h3>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-200">
-                        <thead class="bg-gray-50">
-                            <tr>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Número') }}</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Militar') }}</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Data') }}</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Status') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody class="bg-white divide-y divide-gray-200">
-                            @forelse($recentCustodies as $custody)
-                                <tr>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $custody->cautela_number }}</td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                        @if($custody->user)
-                                            {{ $custody->user->rank }} {{ $custody->user->name }}
-                                        @else
-                                            <span class="text-gray-400 italic">N/A</span>
-                                        @endif
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ optional($custody->checkout_date)->format('d/m/Y') ?? 'N/A' }}</td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $custody->checkin_date ? 'bg-gray-100 text-gray-800' : 'bg-green-100 text-green-800' }}">
-                                            {{ $custody->status }}
-                                        </span>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="4" class="px-6 py-4 text-center text-sm text-gray-500">{{ __('Nenhuma cautela recente encontrada.') }}</td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-                <div class="p-4 bg-gray-50 text-right">
+            <x-ui.card>
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">{{ __('Cautelas Recentes') }}</h3>
+
+                <x-ui.table>
+                    <x-slot name="head">
+                        <x-ui.th>{{ __('Número') }}</x-ui.th>
+                        <x-ui.th>{{ __('Militar') }}</x-ui.th>
+                        <x-ui.th>{{ __('Data') }}</x-ui.th>
+                        <x-ui.th>{{ __('Status') }}</x-ui.th>
+                    </x-slot>
+
+                    @forelse($recentCustodies as $custody)
+                        <tr wire:key="custody-{{ $custody->id }}">
+                            <x-ui.td label="Número">{{ $custody->cautela_number }}</x-ui.td>
+                            <x-ui.td label="Militar">
+                                @if($custody->user)
+                                    {{ $custody->user->rank }} {{ $custody->user->name }}
+                                @else
+                                    <span class="text-gray-400 italic">N/A</span>
+                                @endif
+                            </x-ui.td>
+                            <x-ui.td label="Data">{{ optional($custody->checkout_date)->format('d/m/Y') ?? 'N/A' }}</x-ui.td>
+                            <x-ui.td label="Status">
+                                <x-ui.badge :color="$custody->checkin_date ? 'gray' : 'green'">{{ $custody->status }}</x-ui.badge>
+                            </x-ui.td>
+                        </tr>
+                    @empty
+                        <x-ui.empty-row :colspan="4" :message="__('Nenhuma cautela recente encontrada.')" />
+                    @endforelse
+                </x-ui.table>
+
+                <div class="mt-4 text-right">
                     <a href="{{ route('custody.index') }}" class="text-sm font-medium text-fab-blue hover:text-fab-blue-hover">{{ __('Ver todas as cautelas') }} →</a>
                 </div>
-            </div>
+            </x-ui.card>
             @endcan
         </div>
-    </div>
+</div>

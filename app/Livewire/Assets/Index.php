@@ -92,10 +92,10 @@ class Index extends Component
         return view('livewire.assets.index', [
             'assets' => $this->applySort(Asset::with('sector')
                 ->where(function ($query) {
-                    $query->where('name', 'like', '%'.$this->search.'%')
-                        ->orWhere('serial_number', 'like', '%'.$this->search.'%')
-                        ->orWhere('patrimony_number', 'like', '%'.$this->search.'%')
-                        ->orWhere('qr_code', 'like', '%'.$this->search.'%');
+                    $query->whereLike('name', '%'.$this->search.'%')
+                        ->orWhereLike('serial_number', '%'.$this->search.'%')
+                        ->orWhereLike('patrimony_number', '%'.$this->search.'%')
+                        ->orWhereLike('qr_code', '%'.$this->search.'%');
                 })
                 ->when($this->sector_id, function ($query) {
                     $query->where('sector_id', $this->sector_id);
@@ -106,7 +106,7 @@ class Index extends Component
                 ->when($this->type, function ($query) {
                     $query->where('type', $this->type);
                 }))
-                ->paginate(10),
+                ->paginate(15),
             'sectors' => Sector::orderBy('name')->get(),
             'types' => ['COMPUTADOR', 'NOTEBOOK', 'MONITOR', 'IMPRESSORA', 'PERIFERICO', 'REDE', 'NOBREAK', 'OUTRO'],
             'statuses' => AssetStatus::cases(),

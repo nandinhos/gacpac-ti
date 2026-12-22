@@ -3,12 +3,14 @@
 namespace App\Livewire\Categories;
 
 use App\Models\Category;
+use App\Traits\WithSorting;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
     use WithPagination;
+    use WithSorting;
 
     public $search = '';
 
@@ -18,6 +20,16 @@ class Index extends Component
         'search' => ['except' => ''],
         'parentId' => ['except' => ''],
     ];
+
+    protected function sortableFields(): array
+    {
+        return ['name', 'assets_count'];
+    }
+
+    protected function defaultSort(): array
+    {
+        return ['name', 'asc'];
+    }
 
     public function updatedSearch()
     {
@@ -29,10 +41,26 @@ class Index extends Component
         $this->resetPage();
     }
 
+    public $confirmingDelete = null;
+
+    public string $confirmingName = '';
+
+    public function confirmDelete($id)
+    {
+        $category = Category::findOrFail($id);
+        $this->authorize('delete', $category);
+
+        $this->confirmingDelete = $category->id;
+        $this->confirmingName = $category->name;
+        $this->dispatch('open-confirm-delete-modal');
+    }
+
     public function delete($id)
     {
         $category = Category::findOrFail($id);
         $this->authorize('delete', $category);
+
+        $this->dispatch('close-confirm-delete-modal');
 
         // Verifica se tem ativos vinculados
         if ($category->assets()->count() > 0) {
@@ -64,7 +92,7 @@ class Index extends Component
             ->withCount('assets');
 
         if ($this->search) {
-            $query->where('name', 'like', '%'.$this->search.'%');
+            $query->whereLike('name', '%'.$this->search.'%');
         }
 
         if ($this->parentId === 'root') {
@@ -73,7 +101,7 @@ class Index extends Component
             $query->where('parent_id', $this->parentId);
         }
 
-        $categories = $query->orderBy('name')->paginate(10);
+        $categories = $this->applySort($query)->paginate(15);
 
         // Carrega todas as categorias para o filtro de pai
         $allCategories = Category::orderBy('name')->get();

@@ -56,8 +56,8 @@ class AuditLogs extends Component
 
         if ($this->search) {
             $query->where(function ($q) {
-                $q->where('old_values', 'like', '%'.$this->search.'%')
-                    ->orWhere('new_values', 'like', '%'.$this->search.'%');
+                $q->whereLike('old_values', '%'.$this->search.'%')
+                    ->orWhereLike('new_values', '%'.$this->search.'%');
             });
         }
 

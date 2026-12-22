@@ -52,5 +52,14 @@
         .ui-table td[data-actions] {
             @apply order-last border-t border-gray-100;
         }
+
+        /* Linha expansível: sobe e emenda no cartão da linha que a abriu */
+        .ui-table tbody tr[aria-expanded="true"] {
+            @apply rounded-b-none border-b-0;
+        }
+
+        .ui-table tbody tr[data-expand] {
+            @apply -mt-3 rounded-t-none border-t-0;
+        }
     }
 }
