@@ -12,6 +12,10 @@
         @endcan
     </x-ui.page-header>
 
+    @error('asset')
+        <x-ui.alert type="error" class="mb-6">{{ $message }}</x-ui.alert>
+    @enderror
+
     <x-ui.card>
         <div class="mb-6 flex flex-wrap items-center gap-4">
             <x-text-input wire:model.live.debounce.300ms="search" type="text" placeholder="Buscar ativos..." class="w-full md:flex-1" />

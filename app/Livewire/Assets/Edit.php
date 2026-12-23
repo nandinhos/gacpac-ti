@@ -7,6 +7,7 @@ use App\Models\Asset;
 use App\Models\AssetPhoto;
 use App\Models\Category;
 use App\Models\Sector;
+use App\Services\AssetService;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Url;
@@ -92,7 +93,7 @@ class Edit extends Component
         $this->notes = $asset->notes;
     }
 
-    public function save()
+    public function save(AssetService $service)
     {
         $this->authorize('update', $this->asset);
 
@@ -122,7 +123,7 @@ class Edit extends Component
             'category_id.exists' => 'A categoria selecionada não existe.',
         ]);
 
-        $this->asset->update($validated);
+        $service->update($this->asset, $validated);
 
         session()->flash('message', 'Ativo atualizado com sucesso.');
 

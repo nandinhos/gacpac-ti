@@ -5,6 +5,7 @@ namespace App\Livewire\Assets;
 use App\Enums\AssetStatus;
 use App\Models\Asset;
 use App\Models\Sector;
+use App\Services\AssetService;
 use App\Traits\WithSorting;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -65,15 +66,17 @@ class Index extends Component
         $this->dispatch('open-confirm-delete-modal');
     }
 
-    public function delete()
+    public function delete(AssetService $service)
     {
+        // Fecha antes: se a exclusão for recusada, o aviso aparece na lista
+        $this->dispatch('close-confirm-delete-modal');
+
         if ($this->confirmingDelete) {
             $asset = Asset::findOrFail($this->confirmingDelete);
             $this->authorize('delete', $asset);
-            $asset->delete();
             $this->confirmingDelete = null;
+            $service->delete($asset);
         }
-        $this->dispatch('close-confirm-delete-modal');
     }
 
     public function cancelDelete()

@@ -51,7 +51,7 @@ class CustodyLogController extends Controller
     {
         $this->authorize('update', $custodyLog);
 
-        $columns = ['notes' => 'notes', 'termUrl' => 'term_url', 'signedTermUrl' => 'signed_term_url'];
+        $columns = ['notes' => 'notes', 'termUrl' => 'term_url'];
         $data = [];
 
         foreach ($request->validated() as $field => $value) {

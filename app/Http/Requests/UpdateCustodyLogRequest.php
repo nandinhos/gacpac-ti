@@ -16,7 +16,15 @@ class UpdateCustodyLogRequest extends FormRequest
         return [
             'notes' => 'nullable|string',
             'termUrl' => 'nullable|string|max:500',
-            'signedTermUrl' => 'nullable|string|max:500',
+            // O termo assinado só muda pela tela, com arquivo e justificativa
+            'signedTermUrl' => 'missing',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'signedTermUrl.missing' => 'O termo assinado só pode ser alterado pela tela da cautela, com justificativa.',
         ];
     }
 }

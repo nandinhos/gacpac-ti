@@ -64,6 +64,9 @@ CRUD padrão (`index/store/show/update/destroy`):
 | DELETE | `/api/custody/{custody}` | `api.custody.destroy` |
 | PUT | `/api/custody/{custodyLog}/checkin` | `api.custody.checkin` (devolução) |
 
+- Alteração: `notes` e `termUrl`. `signedTermUrl` é recusado (422): o termo assinado só muda pela tela, com justificativa.
+- Ativo em cautela aberta não muda de status nem é excluído por `/api/assets/{asset}` (422).
+
 ## Inventários (`InventoryRecordController`)
 
 | Método | URI | Nome | Permissão |
@@ -87,7 +90,7 @@ CRUD padrão (`index/store/show/update/destroy`):
 ## Manutenções · Notificações
 
 - Manutenção: `/api/assets/{asset}/maintenance` (CRUD `api.maintenance.*`) + `GET /api/maintenance/upcoming?days=30`
-  - A listagem **não** é filtrada pelo `{asset}` da URL: devolve os registros de todos os ativos (`type`, `search`, `per_page`).
+  - Só alcança registros do `{asset}` da URL: a listagem traz apenas os dele (`type`, `search`, `per_page`) e registro de outro ativo responde 404.
 - `/api/notifications` (`index`), `PATCH /read-all`, `GET /unread-count`, `PATCH /{id}/read` (`id` é UUID)
 
 ## Exemplo

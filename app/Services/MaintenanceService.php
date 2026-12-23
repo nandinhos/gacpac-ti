@@ -17,8 +17,8 @@ class MaintenanceService
             ->when(isset($filters['asset_id']), fn ($q) => $q->where('asset_id', $filters['asset_id']))
             ->when(isset($filters['type']), fn ($q) => $q->where('type', $filters['type']))
             ->when(isset($filters['search']), function ($q) use ($filters) {
-                $q->where('description', 'ilike', "%{$filters['search']}%")
-                    ->orWhere('performed_by', 'ilike', "%{$filters['search']}%");
+                $q->where(fn ($q) => $q->where('description', 'ilike', "%{$filters['search']}%")
+                    ->orWhere('performed_by', 'ilike', "%{$filters['search']}%"));
             })
             ->latest('date')
             ->paginate($filters['per_page'] ?? 15);

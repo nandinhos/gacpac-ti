@@ -3,10 +3,13 @@
 namespace Tests\Feature;
 
 use App\Enums\AssetStatus;
+use App\Livewire\Assets;
 use App\Livewire\Custody;
 use App\Livewire\Maintenance;
 use App\Models\Asset;
+use App\Models\Category;
 use App\Models\CustodyLog;
+use App\Models\MaintenanceRecord;
 use App\Models\User;
 use App\Services\CustodyService;
 use Illuminate\Database\QueryException;
@@ -278,5 +281,103 @@ class CustodyRulesTest extends TestCase
             ->assertHasNoErrors();
 
         $this->assertSame(AssetStatus::MANUTENCAO, $asset->fresh()->status);
+    }
+
+    public function test_asset_in_open_custody_keeps_its_status_on_screen_and_api(): void
+    {
+        $asset = Asset::factory()->create(['status' => AssetStatus::DISPONIVEL, 'condition' => 'BOM', 'category_id' => Category::factory()]);
+        $custody = $this->open($asset);
+
+        foreach ([AssetStatus::DISPONIVEL, AssetStatus::BAIXADO] as $status) {
+            Livewire::test(Assets\Edit::class, ['asset' => $asset->fresh()])
+                ->set('status', $status->value)
+                ->call('save')
+                ->assertHasErrors('status')
+                ->assertSee('Este ativo está em uma cautela aberta.');
+
+            $this->putJson("/api/assets/{$asset->id}", ['status' => $status->value])
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors('status');
+        }
+        $this->assertHeld($asset);
+
+        // Os demais dados continuam editáveis durante a cautela
+        Livewire::test(Assets\Edit::class, ['asset' => $asset->fresh()])
+            ->set('name', 'Nome pela tela')->call('save')->assertHasNoErrors();
+        $this->assertSame('Nome pela tela', $asset->fresh()->name);
+        $this->putJson("/api/assets/{$asset->id}", ['name' => 'Nome pela API', 'status' => 'EM_USO'])->assertOk();
+        $this->assertSame('Nome pela API', $asset->fresh()->name);
+        $this->assertHeld($asset);
+
+        app(CustodyService::class)->checkin($custody);
+        $this->putJson("/api/assets/{$asset->id}", ['status' => 'BAIXADO'])->assertOk();
+        $this->assertSame(AssetStatus::BAIXADO, $asset->fresh()->status);
+    }
+
+    public function test_edit_form_opened_before_the_custody_does_not_free_the_asset(): void
+    {
+        $asset = Asset::factory()->create(['status' => AssetStatus::DISPONIVEL, 'condition' => 'BOM', 'category_id' => Category::factory()]);
+        $form = Livewire::test(Assets\Edit::class, ['asset' => $asset]);
+        $this->open($asset);
+
+        $form->set('name', 'Outro nome')->call('save')->assertHasErrors('status');
+
+        $this->assertHeld($asset);
+    }
+
+    public function test_asset_in_open_custody_cannot_be_deleted_on_screen_or_api(): void
+    {
+        $custody = $this->open($asset = $this->available());
+
+        Livewire::test(Assets\Index::class)
+            ->call('confirmDelete', $asset->id)
+            ->call('delete')
+            ->assertDispatched('close-confirm-delete-modal')
+            ->assertSee('Este ativo está em uma cautela aberta.');
+        $this->deleteJson("/api/assets/{$asset->id}")->assertUnprocessable()->assertJsonValidationErrors('asset');
+
+        $this->assertNotSoftDeleted($asset);
+        $this->assertHeld($asset);
+
+        app(CustodyService::class)->checkin($custody);
+        $this->deleteJson("/api/assets/{$asset->id}")->assertOk();
+        $this->assertSoftDeleted($asset);
+    }
+
+    public function test_api_does_not_change_the_signed_term(): void
+    {
+        $custody = $this->open($this->available());
+        $custody->update(['signed_term_url' => 'signed-documents/original.pdf']);
+
+        foreach (['signed-documents/outro.pdf', '', null] as $value) {
+            $this->putJson("/api/custody/{$custody->id}", ['notes' => 'x', 'signedTermUrl' => $value])
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors('signedTermUrl');
+        }
+
+        $this->assertSame('signed-documents/original.pdf', $custody->fresh()->signed_term_url);
+        $this->assertNull($custody->fresh()->notes);
+    }
+
+    public function test_api_maintenance_only_reaches_records_of_the_asset_in_the_url(): void
+    {
+        $asset = $this->available();
+        $own = MaintenanceRecord::factory()->create(['asset_id' => $asset->id, 'performed_by' => 'Oficina']);
+        $foreign = MaintenanceRecord::factory()->create(['description' => 'Original', 'performed_by' => 'Oficina']);
+
+        foreach (['', '?search=oficina', "?asset_id={$foreign->asset_id}"] as $query) {
+            $this->assertSame([$own->id], $this->getJson("/api/assets/{$asset->id}/maintenance{$query}")->assertOk()->json('data.*.id'), $query);
+        }
+
+        $url = "/api/assets/{$asset->id}/maintenance/{$foreign->id}";
+        $this->getJson($url)->assertNotFound();
+        $this->putJson($url, ['description' => 'Trocada'])->assertNotFound();
+        $this->deleteJson($url)->assertNotFound();
+        $this->assertSame('Original', $foreign->fresh()->description);
+
+        $url = "/api/assets/{$asset->id}/maintenance/{$own->id}";
+        $this->getJson($url)->assertOk();
+        $this->putJson($url, ['description' => 'Trocada'])->assertOk();
+        $this->deleteJson($url)->assertOk();
     }
 }

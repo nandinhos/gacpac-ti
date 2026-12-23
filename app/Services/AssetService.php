@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Models\Asset;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class AssetService
 {
@@ -34,14 +36,45 @@ class AssetService
 
     public function update(Asset $asset, array $data): Asset
     {
-        $asset->update($data);
+        return DB::transaction(function () use ($asset, $data) {
+            $locked = $this->lock($asset);
+            $locked->fill($data);
 
-        return $asset->fresh();
+            if ($locked->isDirty('status')) {
+                $this->ensureNotInOpenCustody($locked, 'status', 'mudar o status');
+            }
+
+            $locked->save();
+
+            return $locked->fresh();
+        });
     }
 
     public function delete(Asset $asset): void
     {
-        $asset->delete();
+        DB::transaction(function () use ($asset) {
+            $locked = $this->lock($asset);
+            $this->ensureNotInOpenCustody($locked, 'asset', 'excluir');
+
+            $locked->delete();
+        });
+    }
+
+    /**
+     * A mesma trava da cautela: uma não passa enquanto a outra decide sobre o ativo.
+     */
+    private function lock(Asset $asset): Asset
+    {
+        return Asset::lockForUpdate()->findOrFail($asset->id);
+    }
+
+    private function ensureNotInOpenCustody(Asset $asset, string $field, string $action): void
+    {
+        if ($asset->custodyLogs()->open()->exists()) {
+            throw ValidationException::withMessages([
+                $field => "Este ativo está em uma cautela aberta. Baixe a cautela ou remova o ativo dela antes de {$action}.",
+            ]);
+        }
     }
 
     public function getNextQrCode(): string

@@ -14,11 +14,11 @@ class MaintenanceController extends Controller
 {
     public function __construct(private readonly MaintenanceService $service) {}
 
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(Request $request, Asset $asset): AnonymousResourceCollection
     {
         $this->authorize('maintenance.view');
 
-        $records = $this->service->list($request->only(['asset_id', 'type', 'search', 'per_page']));
+        $records = $this->service->list(['asset_id' => $asset->id] + $request->only(['type', 'search', 'per_page']));
 
         return MaintenanceRecordResource::collection($records);
     }

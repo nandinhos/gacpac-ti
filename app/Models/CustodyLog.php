@@ -47,8 +47,8 @@ class CustodyLog extends Model
     ];
 
     /**
-     * Caminho do termo no disco privado. A API aceita texto livre em signed_term_url,
-     * por isso só vale o que está dentro da pasta dos termos.
+     * Caminho do termo no disco privado. Registros antigos podem ter texto livre em
+     * signed_term_url, por isso só vale o que está dentro da pasta dos termos.
      */
     public function signedTermPath(): ?string
     {

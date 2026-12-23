@@ -54,7 +54,8 @@ Route::name('api.')->where($numericIds)->middleware(['auth:sanctum', 'throttle:a
 
     // Maintenance (nested resource)
     Route::apiResource('assets/{asset}/maintenance', MaintenanceController::class)
-        ->parameters(['maintenance' => 'maintenanceRecord']);
+        ->parameters(['maintenance' => 'maintenanceRecord'])
+        ->scoped();
     Route::get('maintenance/upcoming', [MaintenanceController::class, 'upcoming'])->name('maintenance.upcoming');
 
     // Custody
