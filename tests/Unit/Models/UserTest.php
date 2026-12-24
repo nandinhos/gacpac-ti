@@ -5,6 +5,7 @@ namespace Tests\Unit\Models;
 use App\Models\CustodyLog;
 use App\Models\Sector;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Role;
@@ -63,7 +64,7 @@ class UserTest extends TestCase
     {
         User::factory()->create(['email' => 'test@fab.mil.br']);
 
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
         User::factory()->create(['email' => 'test@fab.mil.br']);
     }
 

@@ -2,16 +2,18 @@
 
 namespace Database\Factories;
 
+use App\Models\Asset;
+use App\Models\AssetPhoto;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class AssetPhotoFactory extends Factory
 {
-    protected $model = \App\Models\AssetPhoto::class;
+    protected $model = AssetPhoto::class;
 
     public function definition(): array
     {
         return [
-            'asset_id' => \App\Models\Asset::factory(),
+            'asset_id' => Asset::factory(),
             'url' => 'asset-photos/'.$this->faker->uuid().'.jpg',
             'caption' => $this->faker->sentence(),
             'uploaded_at' => now(),

@@ -3,10 +3,11 @@
 namespace Database\Factories;
 
 use App\Models\InventoryRecord;
+use App\Models\UncataloguedItem;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\UncataloguedItem>
+ * @extends Factory<UncataloguedItem>
  */
 class UncataloguedItemFactory extends Factory
 {

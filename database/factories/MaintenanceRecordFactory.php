@@ -2,16 +2,18 @@
 
 namespace Database\Factories;
 
+use App\Models\Asset;
+use App\Models\MaintenanceRecord;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class MaintenanceRecordFactory extends Factory
 {
-    protected $model = \App\Models\MaintenanceRecord::class;
+    protected $model = MaintenanceRecord::class;
 
     public function definition(): array
     {
         return [
-            'asset_id' => \App\Models\Asset::factory(),
+            'asset_id' => Asset::factory(),
             'type' => $this->faker->randomElement(['preventiva', 'corretiva']),
             'date' => $this->faker->date(),
             'description' => $this->faker->sentence(),

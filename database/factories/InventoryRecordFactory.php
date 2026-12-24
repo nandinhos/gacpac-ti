@@ -2,12 +2,13 @@
 
 namespace Database\Factories;
 
+use App\Models\InventoryRecord;
 use App\Models\Sector;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\InventoryRecord>
+ * @extends Factory<InventoryRecord>
  */
 class InventoryRecordFactory extends Factory
 {

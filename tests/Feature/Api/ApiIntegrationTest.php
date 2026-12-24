@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 class ApiIntegrationTest extends TestCase
@@ -21,7 +22,7 @@ class ApiIntegrationTest extends TestCase
 
         // Spatie caches permissions: refresh the cache so RefreshDatabase
         // state is visible to hasPermissionTo() in every test.
-        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
         // Setup Roles and Permissions for Spatie
         $adminRole = Role::create(['name' => 'admin']);

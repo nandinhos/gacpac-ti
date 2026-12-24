@@ -9,6 +9,8 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Laravel\Sanctum\Sanctum;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class AssetControllerTest extends TestCase
@@ -20,10 +22,10 @@ class AssetControllerTest extends TestCase
         parent::setUp();
 
         // Seed permissions
-        $role = \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'admin']);
+        $role = Role::firstOrCreate(['name' => 'admin']);
         $permissions = ['assets.view', 'assets.create', 'assets.edit', 'assets.delete'];
         foreach ($permissions as $permission) {
-            \Spatie\Permission\Models\Permission::firstOrCreate(['name' => $permission]);
+            Permission::firstOrCreate(['name' => $permission]);
         }
         $role->syncPermissions($permissions);
     }

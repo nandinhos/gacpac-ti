@@ -90,7 +90,7 @@ class InventoryRecord extends Model
     {
         $foundAssetIds = $this->inventoryAssets()->pluck('asset_id')->toArray();
 
-        $query = \App\Models\Asset::query();
+        $query = Asset::query();
 
         // Se tem setor específico, filtrar por setor, senão pegar todos
         if ($this->sector_id) {
@@ -112,7 +112,7 @@ class InventoryRecord extends Model
         $uncataloguedCount = $this->uncataloguedItems()->count();
 
         // Calcular total de assets do setor
-        $totalQuery = \App\Models\Asset::query();
+        $totalQuery = Asset::query();
         if ($this->sector_id) {
             $totalQuery->where('sector_id', $this->sector_id);
         }

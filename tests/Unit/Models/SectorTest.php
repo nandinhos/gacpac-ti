@@ -5,6 +5,7 @@ namespace Tests\Unit\Models;
 use App\Models\Asset;
 use App\Models\Sector;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -53,7 +54,7 @@ class SectorTest extends TestCase
     {
         Sector::factory()->create(['code' => 'SI']);
 
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
         Sector::factory()->create(['code' => 'SI']);
     }
 
