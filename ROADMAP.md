@@ -11,6 +11,15 @@ permalink: gacpac-ti/roadmap
 > **Última varredura:** 2026-09-18
 > **Status atual:** Ciclo 1 concluído · **Ciclo 2 aberto com 1 falha crítica de segurança**
 
+> **Atualização de 2026-12-23:** as 15 fases do ciclo 3 foram entregues na branch `feature/ciclo-3-base`
+> (439 testes passando). As seções abaixo são o retrato de 2026-09-18, e suas caixas não foram reconferidas.
+>
+> Pendências do ciclo 3:
+> - [ ] Filtros e corpos inválidos na API respondem 500; devem responder 422
+> - [ ] Incluir teste de navegador na verificação automática
+> - [ ] Manutenção: a tela muda o status do ativo e a API não; o campo `type` é livre na API
+> - [ ] Em cada máquina, atualizar a instalação e renovar os segredos locais ([INSTALL](INSTALL.md))
+
 Este é o **documento único de planejamento** do projeto. Qualquer plano, backlog ou lista
 de pendências vive aqui. Não criar planos paralelos.
 

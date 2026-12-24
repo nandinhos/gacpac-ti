@@ -7,7 +7,7 @@
         "@upstash/context7-mcp@latest"
       ],
       "env": {
-        "CONTEXT7_API_KEY": ""
+        "CONTEXT7_API_KEY": "${CONTEXT7_API_KEY:-}"
       },
       "description": "Context7 server for documentation lookups"
     },
@@ -21,6 +21,9 @@
     },
     "context-mode": {
       "command": "context-mode",
+      "args": [
+        "server"
+      ],
       "description": "Context saving, session continuity and sandboxed execution"
     },
     "laravel-boost": {

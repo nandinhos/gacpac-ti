@@ -96,11 +96,35 @@ O arquivo vivo `.mcp.json` é **ignorado no Git** (pode conter chaves pessoais).
 
 ```bash
 cp .mcp.json.example .mcp.json
-# edite .mcp.json e preencha CONTEXT7_API_KEY com a sua chave
+# defina CONTEXT7_API_KEY no ambiente do seu usuário (ex.: ~/.zshrc); o arquivo só lê a variável
 # reinicie o agente/IDE para carregar os servidores
 ```
 
-Servidores padrão: `laravel-boost` (via Sail), `context7` (docs oficiais), `basic-memory` (memória entre sessões), `context-mode` (economia de contexto e sandbox). Nunca commite chaves reais — o template versionado mantém `CONTEXT7_API_KEY` vazia.
+Servidores padrão: `laravel-boost` (via Sail), `context7` (docs oficiais), `basic-memory` (memória entre sessões), `context-mode` (economia de contexto e sandbox). Nunca commite chaves reais — o template versionado só aponta para a variável de ambiente.
+
+## Atualizar uma instalação existente
+
+Algumas migrations do ciclo 3 não têm volta: faça a cópia do banco antes.
+
+```bash
+docker compose exec -T pgsql sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > ~/gacpac-antes.dump
+git pull
+docker compose up -d --build
+docker compose exec laravel.test composer install
+docker compose exec laravel.test npm install
+docker compose exec laravel.test npm run build
+docker compose exec laravel.test php artisan migrate --seed   # devolve as permissões dos papéis ao padrão
+docker compose restart laravel.test
+```
+
+A cópia contém dados reais: guarde fora do repositório.
+
+## Renovar os segredos locais
+
+Cada máquina tem a sua `APP_KEY` e a sua senha de banco. Nenhuma das duas vai para o Git.
+
+- **`APP_KEY`:** `docker compose exec laravel.test php artisan key:generate --force` e reinicie o `laravel.test`. As sessões abertas caem. Dados criptografados com a chave antiga deixam de abrir; hoje o sistema não grava nenhum.
+- **Senha do banco:** troque primeiro no PostgreSQL (`docker compose exec pgsql sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'` e, no prompt, `\password`), depois em `DB_PASSWORD` no `.env`, e rode `docker compose up -d`. Mudar só o `.env` derruba a conexão, porque a senha fica gravada no volume.
 
 ## Comandos do dia a dia
 
