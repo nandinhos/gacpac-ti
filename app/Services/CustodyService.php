@@ -50,9 +50,13 @@ class CustodyService
 
     public function update(CustodyLog $custodyLog, array $data): CustodyLog
     {
-        $custodyLog->update($data);
+        return DB::transaction(function () use ($custodyLog, $data) {
+            // Depois da baixa, as observações guardam a justificativa e não mudam mais.
+            $custody = $this->lockOpen($custodyLog);
+            $custody->update($data);
 
-        return $custodyLog->fresh();
+            return $custody;
+        });
     }
 
     public function addAsset(CustodyLog $custodyLog, int $assetId): void

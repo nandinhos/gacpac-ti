@@ -359,6 +359,23 @@ class CustodyRulesTest extends TestCase
         $this->assertNull($custody->fresh()->notes);
     }
 
+    public function test_api_does_not_change_a_closed_custody(): void
+    {
+        $custody = $this->open($this->available());
+        $custody->update(['term_url' => 'original.pdf']);
+        $notes = app(CustodyService::class)->checkin($custody, 'Devolvido com a tela trincada')->notes;
+        $this->assertStringContainsString('Devolvido com a tela trincada', $notes);
+
+        foreach ([['notes' => 'Devolvido sem avarias'], ['notes' => null], ['termUrl' => 'outro.pdf']] as $data) {
+            $this->putJson("/api/custody/{$custody->id}", $data)
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors('custody');
+        }
+
+        $this->assertSame($notes, $custody->fresh()->notes);
+        $this->assertSame('original.pdf', $custody->fresh()->term_url);
+    }
+
     public function test_api_maintenance_only_reaches_records_of_the_asset_in_the_url(): void
     {
         $asset = $this->available();

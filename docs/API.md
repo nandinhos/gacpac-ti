@@ -64,7 +64,7 @@ CRUD padrão (`index/store/show/update/destroy`):
 | DELETE | `/api/custody/{custody}` | `api.custody.destroy` |
 | PUT | `/api/custody/{custodyLog}/checkin` | `api.custody.checkin` (devolução) |
 
-- Alteração: `notes` e `termUrl`. `signedTermUrl` é recusado (422): o termo assinado só muda pela tela, com justificativa.
+- Alteração: `notes` e `termUrl`. `signedTermUrl` é recusado (422): o termo assinado só muda pela tela, com justificativa. Cautela já baixada não é alterada (422).
 - Ativo em cautela aberta não muda de status nem é excluído por `/api/assets/{asset}` (422).
 
 ## Inventários (`InventoryRecordController`)
