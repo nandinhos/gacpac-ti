@@ -90,6 +90,9 @@ RUN php artisan view:cache
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY docker/nginx-main.conf /etc/nginx/nginx.conf
 
+# Limites de envio de arquivo
+COPY docker/php-uploads.ini /usr/local/etc/php/conf.d/uploads.ini
+
 # Copy supervisor configuration
 COPY docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 
