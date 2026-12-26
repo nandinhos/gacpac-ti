@@ -20,6 +20,10 @@ permalink: gacpac-ti/roadmap
 > - [ ] Manutenção: a tela muda o status do ativo e a API não; o campo `type` é livre na API
 > - [ ] Em cada máquina, atualizar a instalação e renovar os segredos locais ([INSTALL](INSTALL.md))
 
+> **Ciclo 4 (contrato aprovado em 2026-12-26, ainda não executado):** descrição oficial e configuração real,
+> acessibilidade, celular e QR Code, em 3 runs e 15 fases. Contrato: `.devorq/state/contracts/ct_20261226_ciclo4.md`.
+> Backlog do produto: [docs/BACKLOG.md](docs/BACKLOG.md).
+
 Este é o **documento único de planejamento** do projeto. Qualquer plano, backlog ou lista
 de pendências vive aqui. Não criar planos paralelos.
 
