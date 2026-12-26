@@ -24,7 +24,7 @@
                     <x-ui.td label="Data">{{ $notification->created_at->format('d/m/Y H:i') }}</x-ui.td>
                     <x-ui.td actions>
                         @if(isset($notification->data['action_url']))
-                            <x-secondary-button wire:click="markAsRead('{{ $notification->id }}')">Ver Detalhes</x-secondary-button>
+                            <x-secondary-button wire:click="open('{{ $notification->id }}')">Ver Detalhes</x-secondary-button>
                         @endif
                         @if(! $notification->read_at)
                             <x-secondary-button wire:click="markAsRead('{{ $notification->id }}')">Marcar como lida</x-secondary-button>

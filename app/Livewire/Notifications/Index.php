@@ -14,6 +14,15 @@ class Index extends Component
     {
         $this->authorize('system.access');
 
+        Auth::user()->notifications()->findOrFail($notificationId)->markAsRead();
+        $this->dispatch('notifications-changed');
+    }
+
+    // "Ver Detalhes": marca como lida e abre o registro.
+    public function open($notificationId)
+    {
+        $this->authorize('system.access');
+
         $notification = Auth::user()->notifications()->findOrFail($notificationId);
         $notification->markAsRead();
 
@@ -27,6 +36,7 @@ class Index extends Component
         $this->authorize('system.access');
 
         Auth::user()->unreadNotifications->markAsRead();
+        $this->dispatch('notifications-changed');
     }
 
     public function deleteNotification($notificationId)
@@ -34,6 +44,7 @@ class Index extends Component
         $this->authorize('system.access');
 
         Auth::user()->notifications()->findOrFail($notificationId)->delete();
+        $this->dispatch('notifications-changed');
     }
 
     public function mount()

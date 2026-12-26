@@ -93,4 +93,34 @@ class NotificationTest extends TestCase
 
         $this->assertEquals(0, $this->user->notifications()->count());
     }
+
+    public function test_marking_as_read_on_the_list_stays_on_the_screen(): void
+    {
+        $inventory = InventoryRecord::factory()->create(['responsible_user_id' => $this->user->id]);
+        $this->user->notify(new InventoryAssignedNotification($inventory));
+        $id = $this->user->unreadNotifications->first()->id;
+
+        Livewire::actingAs($this->user)
+            ->test(Index::class)
+            ->call('markAsRead', $id)
+            ->assertNoRedirect()
+            ->assertDispatched('notifications-changed');
+
+        $this->assertSame(0, $this->user->unreadNotifications()->count());
+    }
+
+    public function test_viewing_details_from_the_list_opens_the_record(): void
+    {
+        $inventory = InventoryRecord::factory()->create(['responsible_user_id' => $this->user->id]);
+        $this->user->notify(new InventoryAssignedNotification($inventory));
+        $id = $this->user->unreadNotifications->first()->id;
+
+        Livewire::actingAs($this->user)
+            ->test(Index::class)
+            ->assertSeeHtml("open('{$id}')")
+            ->call('open', $id)
+            ->assertRedirect("/inventory/{$inventory->id}");
+
+        $this->assertSame(0, $this->user->unreadNotifications()->count());
+    }
 }

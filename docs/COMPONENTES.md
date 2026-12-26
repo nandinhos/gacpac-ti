@@ -64,6 +64,15 @@ protected function defaultSort(): array { return ['name', 'asc']; }
 <x-ui.demo-badge :record="$asset" />                               {{-- selo "Exemplo" se is_demo --}}
 ```
 
+## Telas de acesso (login e senha)
+```blade
+<x-auth.card titulo="Redefinir Senha">                             {{-- fundo, cartão, logotipo e nome do sistema; sem titulo no login --}}
+    <x-auth.label for="email">E-mail</x-auth.label>                {{-- rótulo claro sobre o fundo escuro --}}
+    <x-auth.input id="email" type="email" name="email" />
+    <x-auth.button>Redefinir Senha</x-auth.button>
+</x-auth.card>
+```
+
 ## Janelas e mídia
 ```blade
 <x-confirm-modal id="delete-modal" title="Excluir" message="Confirma?">   {{-- abre com o evento open-confirm-delete-modal --}}

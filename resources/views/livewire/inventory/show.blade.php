@@ -318,10 +318,15 @@
                 <div class="mb-4">
                     <x-input-label for="notes" :value="__('Observações de Auditoria')" />
                     <x-textarea wire:model="notes" id="notes" rows="4" class="mt-1 block w-full" :disabled="$inventory->status === 'Concluído'" />
+                    <x-input-error :messages="$errors->get('notes')" class="mt-2" />
                 </div>
+                @if(session()->has('message'))
+                    <x-ui.alert type="success" class="mb-4">{{ session('message') }}</x-ui.alert>
+                @endif
                 @if($inventory->status !== 'Concluído')
-                <div class="flex justify-end">
+                <div class="flex flex-wrap justify-end gap-3">
                     @can('update', $inventory)
+                    <x-secondary-button wire:click="saveNotes">{{ __('Salvar Observações') }}</x-secondary-button>
                     <x-primary-button type="button" wire:click="openFinalizeModal">
                         {{ __('Finalizar Inventário') }}
                     </x-primary-button>

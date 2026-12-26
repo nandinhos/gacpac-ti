@@ -91,7 +91,8 @@ class CustodyShowTest extends TestCase
             ->set('signedDocument', $file)
             ->set('uploadJustification', 'Documento assinado pelo responsável')
             ->call('uploadSignedDocument')
-            ->assertHasNoErrors();
+            ->assertHasNoErrors()
+            ->assertSee('Documento assinado enviado com sucesso!');
 
         $this->custody->refresh();
         $this->assertNotNull($this->custody->signed_term_url);
@@ -124,7 +125,8 @@ class CustodyShowTest extends TestCase
             ->call('openRemoveModal')
             ->set('removeJustification', 'Documento enviado incorretamente')
             ->call('removeSignedDocument')
-            ->assertHasNoErrors();
+            ->assertHasNoErrors()
+            ->assertSee('Documento removido com sucesso.');
 
         $this->custody->refresh();
         $this->assertNull($this->custody->signed_term_url);
@@ -141,7 +143,8 @@ class CustodyShowTest extends TestCase
             ->call('openCheckinModal')
             ->set('checkinJustification', 'Devolução programada dos equipamentos')
             ->call('performCheckin')
-            ->assertHasNoErrors();
+            ->assertHasNoErrors()
+            ->assertSee('Cautela baixada com sucesso!');
 
         $this->custody->refresh();
         $asset->refresh();

@@ -291,6 +291,21 @@ class Show extends Component
         $this->selectAllFound = false;
     }
 
+    // Grava as observações sem concluir a conferência.
+    public function saveNotes(InventoryService $service)
+    {
+        $this->authorize('update', $this->inventory);
+
+        if ($this->inventory->status === 'Concluído') {
+            return;
+        }
+        $this->validate(['notes' => 'nullable|string|max:2000']);
+
+        $service->update($this->inventory, ['notes' => $this->notes]);
+
+        session()->flash('message', 'Observações salvas.');
+    }
+
     public function finalize()
     {
         $this->authorize('update', $this->inventory);

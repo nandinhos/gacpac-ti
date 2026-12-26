@@ -1,27 +1,17 @@
-<x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
+<x-auth.card :titulo="__('Confirmar Senha')">
+    <p class="mb-6 text-sm text-blue-100">
         {{ __('Esta é uma área segura do aplicativo. Por favor, confirme sua senha antes de continuar.') }}
-    </div>
+    </p>
 
-    <form method="POST" action="{{ route('password.confirm') }}">
+    <form method="POST" action="{{ route('password.confirm') }}" class="space-y-6">
         @csrf
 
-        <!-- Password -->
         <div>
-            <x-input-label for="password" :value="__('Senha')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+            <x-auth.label for="password">{{ __('Senha') }}</x-auth.label>
+            <x-auth.input id="password" type="password" name="password" required autocomplete="current-password" />
+            <x-input-error :messages="$errors->get('password')" class="mt-2 !text-red-300" />
         </div>
 
-        <div class="flex justify-end mt-4">
-            <x-primary-button>
-                {{ __('Confirmar') }}
-            </x-primary-button>
-        </div>
+        <x-auth.button>{{ __('Confirmar') }}</x-auth.button>
     </form>
-</x-guest-layout>
+</x-auth.card>

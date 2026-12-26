@@ -42,6 +42,14 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
+        // Limite por endereço, contra senhas testadas em várias contas. Conta antes de tentar,
+        // para valer também em rajada, e o acerto devolve a tentativa: quem entra não gasta.
+        $ipKey = 'login|'.$this->ip();
+
+        if (RateLimiter::hit($ipKey) > 6) {
+            $this->lockout($ipKey);
+        }
+
         if (! Auth::attempt([...$this->only('email', 'password'), 'is_active' => true], $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
@@ -51,6 +59,7 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
+        RateLimiter::decrement($ipKey);
     }
 
     /**
@@ -64,9 +73,14 @@ class LoginRequest extends FormRequest
             return;
         }
 
+        $this->lockout($this->throttleKey());
+    }
+
+    private function lockout(string $key): never
+    {
         event(new Lockout($this));
 
-        $seconds = RateLimiter::availableIn($this->throttleKey());
+        $seconds = RateLimiter::availableIn($key);
 
         throw ValidationException::withMessages([
             'email' => trans('auth.throttle', [

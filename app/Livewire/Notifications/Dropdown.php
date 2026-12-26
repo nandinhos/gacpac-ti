@@ -3,10 +3,15 @@
 namespace App\Livewire\Notifications;
 
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 class Dropdown extends Component
 {
+    // A lista muda o que está lido sem sair da tela: o sino precisa se redesenhar.
+    #[On('notifications-changed')]
+    public function refreshUnread(): void {}
+
     public function getUnreadNotificationsProperty()
     {
         return Auth::user()->unreadNotifications()->take(5)->get();

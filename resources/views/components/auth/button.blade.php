@@ -1,0 +1,1 @@
+<x-primary-button {{ $attributes->merge(['class' => 'w-full justify-center !py-4 !border-white/10 !rounded-xl shadow-[0_4px_15px_rgba(0,0,0,0.2)] !text-sm !font-black !bg-white/20 hover:!bg-white/30 focus:!ring-white/50 focus:!ring-offset-0 !duration-300 !tracking-[0.2em]']) }}>{{ $slot }}</x-primary-button>

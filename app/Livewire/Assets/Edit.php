@@ -136,8 +136,8 @@ class Edit extends Component
             'uploadPhotos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
         ], [
             'uploadPhotos.*.image' => 'O arquivo deve ser uma imagem.',
-            'uploadPhotos.*.mimes' => 'Formato invalido. Use JPG, JPEG, PNG ou WEBP.',
-            'uploadPhotos.*.max' => 'A imagem nao pode ultrapassar 10 MB.',
+            'uploadPhotos.*.mimes' => 'Formato inválido. Use JPG, JPEG, PNG ou WEBP.',
+            'uploadPhotos.*.max' => 'A imagem não pode ultrapassar 10 MB.',
         ]);
 
         $this->photosReady = count($this->uploadPhotos) > 0;
@@ -164,8 +164,8 @@ class Edit extends Component
             'uploadPhotos.required' => 'Selecione ao menos uma foto.',
             'uploadPhotos.min' => 'Selecione ao menos uma foto.',
             'uploadPhotos.*.image' => 'O arquivo deve ser uma imagem.',
-            'uploadPhotos.*.mimes' => 'Formato invalido. Use JPG, JPEG, PNG ou WEBP.',
-            'uploadPhotos.*.max' => 'A imagem nao pode ultrapassar 10 MB.',
+            'uploadPhotos.*.mimes' => 'Formato inválido. Use JPG, JPEG, PNG ou WEBP.',
+            'uploadPhotos.*.max' => 'A imagem não pode ultrapassar 10 MB.',
         ]);
 
         foreach ($this->uploadPhotos as $photo) {

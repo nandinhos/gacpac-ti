@@ -10,6 +10,10 @@
     </x-ui.page-header>
 
     <div class="space-y-6">
+        @if(session()->has('message'))
+            <x-ui.alert type="success">{{ session('message') }}</x-ui.alert>
+        @endif
+
         {{-- Informações Principais --}}
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
             {{-- Header com Status --}}

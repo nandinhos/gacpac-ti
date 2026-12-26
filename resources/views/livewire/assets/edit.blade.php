@@ -247,13 +247,13 @@
                                         for (var i = 0; i < files.length; i++) {
                                             var file = files[i];
                                             if (!this.allowedTypes.includes(file.type)) {
-                                                this.fileError = 'O arquivo \'' + file.name + '\' tem formato invalido. Use JPG, PNG ou WEBP.';
+                                                this.fileError = 'O arquivo \'' + file.name + '\' tem formato inválido. Use JPG, PNG ou WEBP.';
                                                 input.value = '';
                                                 return false;
                                             }
                                             if (file.size > this.maxSizeMB * 1024 * 1024) {
                                                 var sizeMB = (file.size / 1024 / 1024).toFixed(1);
-                                                this.fileError = 'O arquivo \'' + file.name + '\' tem ' + sizeMB + ' MB. O maximo permitido e ' + this.maxSizeMB + ' MB.';
+                                                this.fileError = 'O arquivo \'' + file.name + '\' tem ' + sizeMB + ' MB. O máximo permitido é ' + this.maxSizeMB + ' MB.';
                                                 input.value = '';
                                                 return false;
                                             }
@@ -272,7 +272,13 @@
                                 <label for="uploadPhotos"
                                        x-on:dragover.prevent="dragging = true"
                                        x-on:dragleave.prevent="dragging = false"
-                                       x-on:drop.prevent="dragging = false"
+                                       x-on:drop.prevent="
+                                           dragging = false;
+                                           if (! uploading && $event.dataTransfer.files.length) {
+                                               $refs.arquivos.files = $event.dataTransfer.files;
+                                               $refs.arquivos.dispatchEvent(new Event('change'));
+                                           }
+                                       "
                                        :class="dragging ? 'border-fab-blue bg-blue-100 ring-2 ring-fab-blue' : 'border-gray-300 bg-white hover:border-fab-blue hover:bg-gray-50'"
                                        class="relative flex flex-col items-center justify-center w-full py-8 border-2 border-dashed rounded-xl cursor-pointer transition-all duration-200">
 
@@ -287,7 +293,7 @@
                                                 <span class="font-semibold text-fab-blue">Clique para selecionar</span>
                                                 ou arraste arquivos aqui
                                             </p>
-                                            <p class="text-xs text-gray-400 mt-1">JPG, JPEG, PNG ou WEBP &mdash; max. 10 MB por arquivo</p>
+                                            <p class="text-xs text-gray-400 mt-1">JPG, JPEG, PNG ou WEBP &mdash; máx. 10 MB por arquivo</p>
                                         </div>
                                     </div>
 
@@ -306,7 +312,7 @@
                                         </div>
                                     </div>
 
-                                    <input id="uploadPhotos" type="file" multiple
+                                    <input id="uploadPhotos" x-ref="arquivos" type="file" multiple
                                            accept="image/jpeg,image/png,image/webp" class="hidden"
                                            x-on:change="
                                                if (validateFiles($el)) {
@@ -394,7 +400,7 @@
 
                         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
                             @foreach($assetPhotos as $photo)
-                            <div class="rounded-xl overflow-hidden bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200
+                            <div wire:key="foto-{{ $photo->id }}" data-foto="{{ $photo->id }}" class="rounded-xl overflow-hidden bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200
                                         {{ $photo->is_primary ? 'ring-2 ring-fab-blue ring-offset-2' : '' }}">
 
                                 {{-- Image (click abre lightbox) --}}
@@ -474,7 +480,7 @@
                                     </div>
 
                                     {{-- Botões de ação --}}
-                                    <div class="flex items-center gap-2 pt-1 border-t border-gray-100">
+                                    <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-gray-100">
                                         @if(!$photo->is_primary)
                                         <x-secondary-button wire:click="setPrimary({{ $photo->id }})" class="flex-1 justify-center gap-1">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -483,7 +489,7 @@
                                             Principal
                                         </x-secondary-button>
                                         @endif
-                                        <x-danger-button type="button" x-on:click="$dispatch('confirm-delete-photo', { id: {{ $photo->id }} })" class="justify-center gap-1 {{ $photo->is_primary ? 'flex-1' : '' }}">
+                                        <x-danger-button type="button" x-on:click="$dispatch('confirm-delete-photo', { id: {{ $photo->id }} })" class="flex-1 justify-center gap-1">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
                                             </svg>
@@ -508,7 +514,7 @@
                             </svg>
                         </div>
                         <h3 class="text-sm font-medium text-gray-900 mb-1">Nenhuma foto cadastrada</h3>
-                        <p class="text-sm text-gray-500">Use o formulario acima para enviar as primeiras fotos deste ativo.</p>
+                        <p class="text-sm text-gray-500">Use o formulário acima para enviar as primeiras fotos deste ativo.</p>
                     </div>
                     @endif
                 </div>

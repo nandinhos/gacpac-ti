@@ -78,7 +78,7 @@ class Show extends Component
         $this->closeUploadModal();
         $this->custodyLog->refresh();
 
-        $this->dispatch('notify', message: 'Documento assinado enviado com sucesso!', type: 'success');
+        session()->flash('message', 'Documento assinado enviado com sucesso!');
     }
 
     public function openRemoveModal()
@@ -119,7 +119,7 @@ class Show extends Component
         $this->closeRemoveModal();
         $this->custodyLog->refresh();
 
-        $this->dispatch('notify', message: 'Documento removido com sucesso.', type: 'info');
+        session()->flash('message', 'Documento removido com sucesso.');
     }
 
     public function downloadSignedDocument()
@@ -161,7 +161,7 @@ class Show extends Component
         $this->closeCheckinModal();
         $this->custodyLog->refresh();
 
-        $this->dispatch('notify', message: 'Cautela baixada com sucesso!', type: 'success');
+        session()->flash('message', 'Cautela baixada com sucesso!');
     }
 
     public function render()
