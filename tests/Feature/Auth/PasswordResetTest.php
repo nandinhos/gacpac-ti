@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
 use Tests\TestCase;
 
 class PasswordResetTest extends TestCase
@@ -86,6 +87,15 @@ class PasswordResetTest extends TestCase
 
         Notification::assertSentToTimes($user, ResetPassword::class, 1);
         Notification::assertCount(1);
+    }
+
+    public function test_mail_failure_does_not_reveal_who_has_an_account(): void
+    {
+        Password::partialMock()->shouldReceive('sendResetLink')->once()->andThrow(new \RuntimeException('servidor de e-mail fora do ar'));
+
+        $this->from('/forgot-password')->post('/forgot-password', ['email' => 'alguem@exemplo.invalid'])
+            ->assertRedirect('/forgot-password')
+            ->assertSessionHas('status', __('passwords.sent'));
     }
 
     public function test_reset_with_invalid_link_does_not_reveal_who_has_an_account(): void

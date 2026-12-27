@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
+use function Illuminate\Support\defer;
+
 class PasswordResetLinkController extends Controller
 {
     /**
@@ -30,9 +32,11 @@ class PasswordResetLinkController extends Controller
             'email' => ['required', 'email'],
         ]);
 
-        Password::sendResetLink($request->only('email'));
+        // A tela não revela quem está cadastrado: a resposta é a mesma e sai antes do envio,
+        // para que nem a demora nem uma falha do servidor de e-mail mostrem a diferença.
+        $credentials = $request->only('email');
+        defer(fn () => Password::sendResetLink($credentials));
 
-        // A resposta é a mesma com ou sem conta: a tela não revela quem está cadastrado.
         return back()->with('status', __(Password::RESET_LINK_SENT));
     }
 }
