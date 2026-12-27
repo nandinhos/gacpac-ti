@@ -26,8 +26,14 @@ export default {
 
     await page.context().clearCookies();
 
-    await prova('/forgot-password', 'Recuperar Acesso', 'Não encontramos um usuário com esse endereço de e-mail.',
-      () => page.fill('#email', 'ninguem@exemplo.invalid'), 'Enviar Link de Redefinição de Senha');
+    await prova('/forgot-password', 'Recuperar Acesso', 'O campo e-mail deve ser um endereço de e-mail válido.',
+      () => page.fill('#email', 'dois..pontos@exemplo.invalid'), 'Enviar Link de Redefinição de Senha');
+
+    // E-mail sem conta recebe a mesma resposta de quem tem conta.
+    await page.fill('#email', 'ninguem@exemplo.invalid');
+    await page.getByRole('button', { name: 'Enviar Link de Redefinição de Senha' }).click();
+    await page.getByText('Se este e-mail estiver cadastrado, você receberá o link').waitFor();
+    await foto('resposta-neutra');
 
     await prova('/reset-password/exemplo', 'Redefinir Senha', 'A confirmação do campo senha não confere.',
       async () => {

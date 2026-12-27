@@ -70,4 +70,53 @@ class PasswordResetTest extends TestCase
             return true;
         });
     }
+
+    public function test_forgot_password_does_not_reveal_who_has_an_account(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create();
+
+        // A segunda tentativa do mesmo usuário cai no intervalo mínimo entre pedidos.
+        foreach ([$user->email, $user->email, 'ninguem@exemplo.invalid'] as $email) {
+            $this->from('/forgot-password')->post('/forgot-password', ['email' => $email])
+                ->assertRedirect('/forgot-password')
+                ->assertSessionHasNoErrors()
+                ->assertSessionHas('status', 'Se este e-mail estiver cadastrado, você receberá o link de redefinição de senha.');
+        }
+
+        Notification::assertSentToTimes($user, ResetPassword::class, 1);
+        Notification::assertCount(1);
+    }
+
+    public function test_reset_with_invalid_link_does_not_reveal_who_has_an_account(): void
+    {
+        $user = User::factory()->create();
+
+        $errors = array_map(function (string $email) {
+            $this->post('/reset-password', [
+                'token' => 'invalido',
+                'email' => $email,
+                'password' => 'uma-senha-longa-1',
+                'password_confirmation' => 'uma-senha-longa-1',
+            ])->assertSessionHasErrors('email');
+
+            return session('errors')->first('email');
+        }, [$user->email, 'ninguem@exemplo.invalid']);
+
+        $this->assertSame($errors[0], $errors[1]);
+    }
+
+    public function test_reset_email_is_in_portuguese(): void
+    {
+        $mail = (new ResetPassword('token-de-teste'))->toMail(User::factory()->make());
+        $html = (string) $mail->render();
+
+        $this->assertSame('Redefinição de senha', $mail->subject);
+        foreach (['Olá!', 'Redefinir senha', 'Este link vale por 60 minutos.', 'Atenciosamente,', 'Todos os direitos reservados.'] as $text) {
+            $this->assertStringContainsString($text, $html);
+        }
+        foreach (['Hello', 'You are receiving', 'will expire', 'If you', 'Regards', 'web browser', 'All rights'] as $text) {
+            $this->assertStringNotContainsString($text, $html);
+        }
+    }
 }
