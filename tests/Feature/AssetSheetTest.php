@@ -95,6 +95,26 @@ class AssetSheetTest extends TestCase
         $this->assertSame([], $shown());
     }
 
+    public function test_sheet_shows_the_common_photos_of_any_asset_with_the_main_one_first(): void
+    {
+        $asset = Asset::factory()->create(['type' => 'OUTRO']);
+        $second = $this->photo($asset, ['is_primary' => false, 'caption' => 'Vista de trás']);
+        $main = $this->photo($asset, ['is_primary' => true]);
+        $evidence = $this->photo($asset, ['moment' => PhotoMoment::ENCONTRADO]);
+
+        $data = app(AssetSheetService::class)->data($asset);
+        $ids = fn (string $key) => array_map(fn ($item) => $item['photo']->id, $data[$key]);
+
+        $this->assertSame([$main->id, $second->id], $ids('itemPhotos'));
+        $this->assertSame([$evidence->id], $ids('photos'));
+
+        $html = view('reports.pdf.asset-sheet', $data + ['title' => 'Ficha do Ativo'])->render();
+        $this->assertStringContainsString('Fotos do item', $html);
+        $this->assertStringContainsString('Ficha do Ativo', $html);
+        $this->assertStringContainsString('Vista de trás', $html);
+        $this->assertSame(3, substr_count($html, 'data:image/jpeg;base64,'));
+    }
+
     public function test_missing_file_does_not_break_the_sheet(): void
     {
         $asset = Asset::factory()->create(['type' => 'COMPUTADOR']);

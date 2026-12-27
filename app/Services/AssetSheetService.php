@@ -45,11 +45,32 @@ class AssetSheetService
             'upgrades' => $upgrades,
             'upgradeLines' => $lines,
             'surveys' => $surveys,
+            'itemPhotos' => $this->itemPhotos($asset),
             'photos' => $this->photos($asset),
         ];
     }
 
     /**
+     * Fotos comuns, da aba Fotos; a principal vem primeiro.
+     *
+     * @return array<int, array{photo: AssetPhoto, image: ?string}>
+     */
+    private function itemPhotos(Asset $asset): array
+    {
+        return $asset->photos()
+            ->whereNull('moment')
+            ->with('author')
+            ->reorder('is_primary', 'desc')
+            ->orderBy('uploaded_at')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (AssetPhoto $photo) => ['photo' => $photo, 'image' => $this->thumbnail($photo->url)])
+            ->all();
+    }
+
+    /**
+     * Fotos de evidência, de upgrade ou levantamento.
+     *
      * @return array<int, array{photo: AssetPhoto, image: ?string}>
      */
     private function photos(Asset $asset): array

@@ -119,20 +119,33 @@
         </tbody>
     </table>
 
-    <h3>Fotos de evidência</h3>
-    @forelse($photos as $item)
-        <div style="display: inline-block; width: 31%; margin: 0 1% 10px 0; vertical-align: top; page-break-inside: avoid;">
-            @if($item['image'])
-                <img src="{{ $item['image'] }}" style="width: 100%;" alt="Foto {{ $item['photo']->moment->label() }}">
-            @else
-                <div style="border: 1px solid #ddd; padding: 20px;">Imagem indisponível na ficha: abra a foto no sistema.</div>
-            @endif
-            <div style="font-size: 8pt;">
-                {{ $item['photo']->moment->label() }} &middot; {{ $item['photo']->uploaded_at->format('d/m/Y H:i') }}
-                @if($item['photo']->author) &middot; {{ $item['photo']->author->name }} @endif
+    {{-- O título vai no mesmo bloco da primeira fileira: não fica sozinho no fim da página. --}}
+    @foreach(['Fotos do item' => $itemPhotos, 'Fotos de evidência' => $photos] as $heading => $items)
+        @forelse(array_chunk($items, 3) as $row)
+            <div style="page-break-inside: avoid;">
+                @if($loop->first)
+                    <h3>{{ $heading }}</h3>
+                @endif
+                @foreach($row as $item)
+                    @php($label = $item['photo']->moment?->label() ?? $item['photo']->caption)
+                    <div style="display: inline-block; width: 31%; margin: 0 1% 10px 0; vertical-align: top;">
+                        @if($item['image'])
+                            <img src="{{ $item['image'] }}" style="width: 100%;" alt="Foto {{ $label }}">
+                        @else
+                            <div style="border: 1px solid #ddd; padding: 20px;">Imagem indisponível na ficha: abra a foto no sistema.</div>
+                        @endif
+                        <div style="font-size: 8pt;">
+                            @if($label) {{ $label }} &middot; @endif {{ $item['photo']->uploaded_at->format('d/m/Y H:i') }}
+                            @if($item['photo']->author) &middot; {{ $item['photo']->author->name }} @endif
+                        </div>
+                    </div>
+                @endforeach
             </div>
-        </div>
-    @empty
-        <p>Nenhuma foto de evidência.</p>
-    @endforelse
+        @empty
+            <div style="page-break-inside: avoid;">
+                <h3>{{ $heading }}</h3>
+                <p>{{ $heading === 'Fotos do item' ? 'Nenhuma foto do item.' : 'Nenhuma foto de evidência.' }}</p>
+            </div>
+        @endforelse
+    @endforeach
 @endsection
