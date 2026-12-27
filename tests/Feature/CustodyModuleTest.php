@@ -43,7 +43,7 @@ class CustodyModuleTest extends TestCase
             ->set('selectedAssets', [$asset->id])
             ->set('notes', 'Test Note')
             ->call('save')
-            ->assertRedirect(route('custody.index'));
+            ->assertRedirect(route('custody.show', CustodyLog::sole()));
 
         $this->assertDatabaseHas('custody_logs', [
             'user_id' => $militaryUser->id,
@@ -132,7 +132,7 @@ class CustodyModuleTest extends TestCase
             ->test(Edit::class, ['custodyLog' => $custody])
             ->set('reason', 'Fim de uso')
             ->call('closeCustody')
-            ->assertRedirect(route('custody.index'));
+            ->assertRedirect(route('custody.show', $custody));
 
         $this->assertNotNull($custody->fresh()->checkin_date);
         $this->assertSame(AssetStatus::DISPONIVEL, $asset->fresh()->status);

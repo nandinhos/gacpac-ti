@@ -119,9 +119,21 @@ docker compose restart laravel.test
 
 A cópia contém dados reais: guarde fora do repositório.
 
+## Chave do selo das devoluções
+
+Sem `CUSTODY_SEAL_KEY` no `.env`, o sistema recusa registrar devolução e carregar os dados de exemplo. Crie uma vez, na instalação ou ao atualizar:
+
+```bash
+grep -q '^CUSTODY_SEAL_KEY=.' .env || { sed -i '/^CUSTODY_SEAL_KEY=$/d' .env; printf '\nCUSTODY_SEAL_KEY=%s\n' "$(openssl rand -hex 32)" >> .env; }
+```
+
+- **Não troque nem perca:** com outra chave, os selos antigos aparecem como "Selado com outra chave" e não podem mais ser conferidos.
+- **Guarde uma cópia em lugar seguro, fora do banco:** a cópia do `pg_dump` não leva a chave.
+- **Ao levar o banco para outra máquina,** leve também esta chave.
+
 ## Renovar os segredos locais
 
-Cada máquina tem a sua `APP_KEY` e a sua senha de banco. Nenhuma das duas vai para o Git.
+Cada máquina tem a sua `APP_KEY` e a sua senha de banco. Nenhuma das duas vai para o Git. A `CUSTODY_SEAL_KEY` não se renova.
 
 - **`APP_KEY`:** `docker compose exec laravel.test php artisan key:generate --force` e reinicie o `laravel.test`. As sessões abertas caem. Dados criptografados com a chave antiga deixam de abrir; hoje o sistema não grava nenhum.
 - **Senha do banco:** troque primeiro no PostgreSQL (`docker compose exec pgsql sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'` e, no prompt, `\password`), depois em `DB_PASSWORD` no `.env`, e rode `docker compose up -d`. Mudar só o `.env` derruba a conexão, porque a senha fica gravada no volume.

@@ -37,7 +37,7 @@ class DemoDataTest extends TestCase
 
     private const ALL_TABLES = [
         ...self::DEMO_TABLES,
-        'custody_assets', 'inventory_assets', 'inventory_commission_members', 'reopen_history',
+        'custody_assets', 'custody_returns', 'custody_documents', 'inventory_assets', 'inventory_commission_members', 'reopen_history',
         'notifications', 'personal_access_tokens', 'audit_logs', 'model_has_roles',
     ];
 
@@ -177,6 +177,9 @@ class DemoDataTest extends TestCase
         $demoUser->forceFill(['profile_photo_path' => 'profile-photos/exemplo.png'])->save();
         Storage::disk('local')->put('signed-documents/exemplo.pdf', 'x');
         $demoCustody->update(['signed_term_url' => 'signed-documents/exemplo.pdf']);
+        // Termo já trocado, só no histórico: o arquivo também sai.
+        Storage::disk('local')->put('signed-documents/trocado.pdf', 'x');
+        $demoCustody->documents()->create(['path' => 'signed-documents/trocado.pdf', 'uploaded_by' => $real->id]);
         $demoPhotos = AssetPhoto::where('is_demo', true)->pluck('url')->all();
         $this->assertCount(3, $demoPhotos);
         $demoAsset->delete(); // excluído logicamente também sai
@@ -198,7 +201,7 @@ class DemoDataTest extends TestCase
             $this->assertSame(0, DB::table($table)->where('is_demo', true)->count(), $table);
         }
 
-        Storage::disk('local')->assertMissing([...$demoPhotos, 'signed-documents/exemplo.pdf', ...$documents]);
+        Storage::disk('local')->assertMissing([...$demoPhotos, 'signed-documents/exemplo.pdf', 'signed-documents/trocado.pdf', ...$documents]);
         Storage::disk('public')->assertMissing('profile-photos/exemplo.png');
         Storage::disk('local')->assertExists('asset-photos/real.png');
     }
@@ -247,6 +250,7 @@ class DemoDataTest extends TestCase
         return [
             'cautela de usuário de exemplo' => ['custody_user', 'é de um usuário de exemplo'],
             'cautela real com ativo de exemplo' => ['custody_demo_asset', 'contém o ativo de exemplo'],
+            'documento de cautela real' => ['custody_document', 'Documento de cautela #'],
             'cautela de exemplo com ativo real' => ['custody_real_asset', 'contém o ativo real'],
             'ativo em setor' => ['asset_sector', 'está em um setor de exemplo'],
             'ativo em categoria' => ['asset_category', 'usa uma categoria de exemplo'],
@@ -288,6 +292,7 @@ class DemoDataTest extends TestCase
         match ($case) {
             'custody_user' => CustodyLog::factory()->create(['user_id' => $user->id]),
             'custody_demo_asset' => CustodyLog::factory()->create()->assets()->attach($asset),
+            'custody_document' => CustodyLog::factory()->create()->documents()->create(['path' => 'signed-documents/x.pdf', 'uploaded_by' => $user->id]),
             'custody_real_asset' => CustodyLog::where('is_demo', true)->firstOrFail()->assets()->attach($realAsset()),
             'asset_sector' => $realAsset(['sector_id' => $sector->id]),
             'asset_category' => $realAsset(['category_id' => $category->id]),

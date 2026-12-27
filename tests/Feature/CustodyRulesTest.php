@@ -176,7 +176,7 @@ class CustodyRulesTest extends TestCase
             ->set('user_id', $this->holder->id)
             ->set('selectedAssets', [$this->available()->id])
             ->call('save')
-            ->assertRedirect(route('custody.index'));
+            ->assertRedirect(route('custody.show', CustodyLog::sole()));
 
         $this->postJson('/api/custody', $this->payload($this->available()))->assertCreated();
 

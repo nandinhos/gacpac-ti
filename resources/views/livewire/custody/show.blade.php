@@ -113,6 +113,8 @@
             @endif
         </div>
 
+        @include('livewire.custody.partials.returns')
+
         {{-- Documento Assinado --}}
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
             <div class="p-6">
@@ -122,6 +124,18 @@
                     </svg>
                     {{ __('Documento Assinado') }}
                 </h3>
+
+                @if($termOutdated)
+                    <x-ui.alert type="warning" class="mb-4">
+                        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                            <div>
+                                <p class="font-medium">{{ __('O termo assinado está desatualizado.') }}</p>
+                                <p>{{ __('Os itens com o militar mudaram depois dele. Imprima o termo novo, colha a assinatura e envie. O anterior fica no histórico.') }}</p>
+                            </div>
+                            <x-secondary-button :href="route('custody.print', $custodyLog)" target="_blank" class="shrink-0 justify-center">{{ __('Imprimir termo novo') }}</x-secondary-button>
+                        </div>
+                    </x-ui.alert>
+                @endif
 
                 @if($custodyLog->signed_term_url)
                     {{-- Documento disponível --}}
@@ -139,6 +153,9 @@
                                     <p class="text-xs text-gray-500 mt-1 break-all">
                                         <span class="font-medium">{{ __('Arquivo:') }}</span> {{ basename($custodyLog->signed_term_url) }}
                                     </p>
+                                    @if($term)
+                                        @include('livewire.custody.partials.document-hash', ['document' => $term])
+                                    @endif
                                 </div>
                             </div>
                             <div class="flex flex-wrap gap-2 sm:justify-end">
@@ -156,6 +173,7 @@
                                     {{ __('Download') }}
                                 </x-secondary-button>
                                 @can('update', $custodyLog)
+                                <x-secondary-button wire:click="openUploadModal">{{ __('Enviar termo novo') }}</x-secondary-button>
                                 <x-danger-button type="button" wire:click="openRemoveModal">
                                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -192,6 +210,28 @@
                         </div>
                     </x-ui.alert>
                 @endif
+
+                @if($pastTerms->isNotEmpty())
+                    <h4 class="mt-6 mb-2 text-sm font-medium text-gray-900">{{ __('Termos anteriores') }}</h4>
+                    <ul class="divide-y divide-gray-100 text-sm text-gray-600">
+                        @foreach($pastTerms as $old)
+                            <li wire:key="document-{{ $old->id }}" class="flex flex-wrap items-center justify-between gap-2 py-2">
+                                <div class="min-w-0">
+                                    <p>Enviado {{ $old->uploaded_at ? 'em '.$old->uploaded_at->format('d/m/Y H:i') : 'em data não registrada' }}{{ $old->uploader ? ' por '.$old->uploader->name : '' }}{{ $old->justification ? ': '.$old->justification : '' }}</p>
+                                    @if($old->removed_at)
+                                        <p>Removido em {{ $old->removed_at->format('d/m/Y H:i') }}{{ $old->remover ? ' por '.$old->remover->name : '' }}: {{ $old->removal_reason }}</p>
+                                    @else
+                                        <p>{{ __('Substituído por um termo mais novo.') }}</p>
+                                    @endif
+                                    @include('livewire.custody.partials.document-hash', ['document' => $old])
+                                </div>
+                                @can($old->removed_at ? 'update' : 'view', $custodyLog)
+                                    <x-secondary-button wire:click="downloadDocument({{ $old->id }})">{{ __('Baixar') }}</x-secondary-button>
+                                @endcan
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
             </div>
         </div>
     </div>
@@ -199,7 +239,7 @@
 {{-- Envio do documento --}}
 <x-modal name="upload-modal" :show="$showUploadModal" maxWidth="lg">
     <form wire:submit="uploadSignedDocument" class="p-6">
-        <h3 class="text-lg font-medium text-gray-900 mb-4">{{ __('Enviar Documento Assinado') }}</h3>
+        <h3 class="text-lg font-medium text-gray-900 mb-4">{{ $uploadReturnId ? __('Enviar Comprovante de Devolução Assinado') : __('Enviar Documento Assinado') }}</h3>
 
         <div class="mb-4">
             <x-input-label for="signedDocument" :value="__('Arquivo').' (PDF, JPG, PNG - máx. 10MB)'" class="mb-2" />
@@ -220,7 +260,7 @@
     </form>
 </x-modal>
 
-<x-confirm-modal id="remove-document-modal" title="Remover Documento Assinado" message="Tem certeza que deseja remover o documento assinado? Esta ação não pode ser desfeita.">
+<x-confirm-modal id="remove-document-modal" title="Remover Documento Assinado" message="A cautela volta a ficar sem termo assinado. O arquivo não é apagado: continua em Termos anteriores, com o motivo da remoção.">
     <x-slot name="body">
         <x-input-label for="removeJustification" :value="__('Justificativa para remoção')" class="mb-2" />
         <x-textarea id="removeJustification" wire:model="removeJustification" class="w-full" placeholder="Ex: Documento enviado incorretamente, necessário reenviar" />

@@ -40,6 +40,7 @@ docker compose up -d --build
 
 # 2. Gerar chave, migrar e criar papéis e permissões (dentro do Sail)
 docker compose exec laravel.test php artisan key:generate
+# crie também a CUSTODY_SEAL_KEY no .env: veja "Chave do selo das devoluções" no INSTALL.md
 docker compose exec laravel.test php artisan migrate --seed
 docker compose exec laravel.test php artisan storage:link
 docker compose exec laravel.test php artisan app:criar-admin   # pede nome, e-mail e senha

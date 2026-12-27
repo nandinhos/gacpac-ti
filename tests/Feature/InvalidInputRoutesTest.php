@@ -6,6 +6,7 @@ use App\Models\Asset;
 use App\Models\AssetCorrection;
 use App\Models\Category;
 use App\Models\CustodyLog;
+use App\Models\CustodyReturn;
 use App\Models\InventoryRecord;
 use App\Models\MaintenanceRecord;
 use App\Models\Sector;
@@ -77,6 +78,7 @@ class InvalidInputRoutesTest extends TestCase
             'user' => $this->admin->id,
             'maintenanceRecord' => $maintenance->id,
             'custodyLog' => $custody->id,
+            'custodyReturn' => CustodyReturn::record($custody, collect([$asset]), now(), $this->admin, 'Fim de uso')->id,
             'inventoryRecord' => $inventory->id,
             'inventory' => $inventory->id,
             'assetCorrection' => AssetCorrection::factory()->create(['asset_id' => $asset->id, 'user_id' => $this->admin->id])->id,

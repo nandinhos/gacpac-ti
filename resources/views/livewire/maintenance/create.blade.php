@@ -18,7 +18,12 @@
                 </x-ui.alert>
             @endif
             @if(session()->has('custody-message'))
-                <x-ui.alert type="success" class="mb-6">{{ session('custody-message') }}</x-ui.alert>
+                <x-ui.alert type="success" class="mb-6">
+                    {{ session('custody-message') }}
+                    @if(session('custody-receipt'))
+                        <a href="{{ route('custody.return-print', session('custody-receipt')) }}" target="_blank" class="font-medium underline">{{ __('Imprimir comprovante de devolução') }}</a>
+                    @endif
+                </x-ui.alert>
             @endif
 
             <x-ui.card>

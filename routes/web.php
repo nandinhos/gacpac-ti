@@ -7,6 +7,7 @@ use App\Http\Controllers\ReportController;
 use App\Livewire\Admin\AuditLogs;
 use App\Livewire\Assets\Correction;
 use App\Livewire\Custody\PrintCautela;
+use App\Livewire\Custody\PrintReturn;
 use App\Livewire\Dashboard;
 use App\Livewire\Sectors\Create;
 use App\Livewire\Sectors\Edit;
@@ -20,7 +21,7 @@ Route::get('/', function () {
 
 // Identificador fora do formato responde 404; sem isto o PostgreSQL recusa a consulta e vira 500
 $numericIds = array_fill_keys(
-    ['asset', 'assetCorrection', 'assetPhoto', 'sector', 'category', 'custodyLog', 'inventory', 'user'],
+    ['asset', 'assetCorrection', 'assetPhoto', 'sector', 'category', 'custodyLog', 'custodyReturn', 'inventory', 'user'],
     '[0-9]{1,18}',
 );
 
@@ -45,6 +46,7 @@ Route::group(['middleware' => ['auth', 'verified'], 'where' => $numericIds], fun
     Route::livewire('/custody/{custodyLog}', App\Livewire\Custody\Show::class)->name('custody.show');
     Route::livewire('/custody/{custodyLog}/edit', App\Livewire\Custody\Edit::class)->name('custody.edit');
     Route::livewire('/custody/{custodyLog}/print', PrintCautela::class)->name('custody.print');
+    Route::livewire('/custody-returns/{custodyReturn}/print', PrintReturn::class)->name('custody.return-print');
 
     // Arquivos do disco privado
     Route::get('/custody/{custodyLog}/signed-document', [PrivateFileController::class, 'signedDocument'])->name('custody.signed-document');

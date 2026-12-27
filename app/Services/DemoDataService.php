@@ -72,7 +72,7 @@ class DemoDataService
 
         $conflicts = DB::transaction(function () use (&$files) {
             // Ninguém grava entre a conferência e a exclusão: a cascata não alcança dado novo.
-            DB::statement('lock table sectors, categories, users, assets, custody_logs, custody_assets, inventory_records, inventory_assets, inventory_commission_members, reopen_history, maintenance_records, uncatalogued_items, asset_photos, asset_corrections, asset_configuration_changes in share row exclusive mode');
+            DB::statement('lock table sectors, categories, users, assets, custody_logs, custody_assets, custody_returns, custody_documents, inventory_records, inventory_assets, inventory_commission_members, reopen_history, maintenance_records, uncatalogued_items, asset_photos, asset_corrections, asset_configuration_changes in share row exclusive mode');
 
             $conflicts = $this->conflicts();
 
@@ -421,6 +421,16 @@ class DemoDataService
                 $conflicts[] = "Cautela #{$id} teve item devolvido ou incluído por um usuário de exemplo.";
             });
 
+        DB::table('custody_documents')
+            ->whereNotIn('custody_log_id', $this->demoIds('custody_logs'))
+            ->where(fn ($query) => $query->whereIn('uploaded_by', $this->demoIds('users'))
+                ->orWhereIn('removed_by', $this->demoIds('users')))
+            ->orderBy('id')
+            ->pluck('id')
+            ->each(function (int $id) use (&$conflicts) {
+                $conflicts[] = "Documento de cautela #{$id} foi enviado ou removido por um usuário de exemplo.";
+            });
+
         DB::table('inventory_assets')
             ->join('inventory_records', 'inventory_records.id', '=', 'inventory_assets.inventory_id')
             ->where('inventory_records.is_demo', false)
@@ -461,7 +471,8 @@ class DemoDataService
      */
     private function files(): array
     {
-        $signedTerms = CustodyLog::where('is_demo', true)->get()->map->signedTermPath()->filter();
+        $signedTerms = CustodyLog::where('is_demo', true)->get()->map->signedTermPath()->filter()
+            ->merge(DB::table('custody_documents')->whereIn('custody_log_id', $this->demoIds('custody_logs'))->pluck('path'))->unique();
 
         $documents = AssetCorrection::whereIn('asset_id', $this->demoIds('assets'))->pluck('document_path');
 

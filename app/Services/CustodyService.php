@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\AssetStatus;
 use App\Models\Asset;
 use App\Models\CustodyLog;
+use App\Models\CustodyReturn;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -134,11 +135,22 @@ class CustodyService
         return $custody;
     }
 
-    /** Uma só data para o grupo: é ela que diz quais itens voltaram juntos. */
+    /**
+     * Único ponto que recebe ativo de volta, por isso é aqui que a devolução é selada. Uma só data
+     * para o grupo: é ela que diz quais itens voltaram juntos. Sem frações, que o banco descarta.
+     */
     private function giveBack(CustodyLog $custody, $assets, ?string $reason): void
     {
+        if ($assets->isEmpty()) {
+            return;
+        }
+
+        $returnedAt = now()->startOfSecond();
+        $return = CustodyReturn::record($custody, $assets, $returnedAt, auth()->user(), $reason);
+
         DB::table('custody_assets')->where('custody_log_id', $custody->id)->whereIn('asset_id', $assets->modelKeys())->update([
-            'returned_at' => now(),
+            'custody_return_id' => $return->id,
+            'returned_at' => $returnedAt,
             'returned_by' => auth()->id(),
             'return_reason' => $reason,
         ]);

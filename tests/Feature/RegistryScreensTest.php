@@ -38,8 +38,8 @@ class RegistryScreensTest extends TestCase
             array_push($views, ...File::allFiles(resource_path("views/livewire/{$folder}")));
         }
 
-        // O documento impresso da cautela fica como está
-        $views = array_values(array_filter($views, fn (SplFileInfo $view) => $view->getFilename() !== 'print-cautela.blade.php'));
+        // Os documentos impressos têm layout próprio
+        $views = array_values(array_filter($views, fn (SplFileInfo $view) => ! in_array($view->getFilename(), ['print-cautela.blade.php', 'print-return.blade.php'], true)));
 
         return $views;
     }

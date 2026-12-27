@@ -3,8 +3,10 @@
 namespace App\Livewire\Custody;
 
 use App\Models\CustodyLog;
+use App\Services\CustodyDocumentService;
 use App\Services\CustodyService;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -18,6 +20,10 @@ class Show extends Component
     public $signedDocument;
 
     public $uploadJustification = '';
+
+    /** Devolução que receberá o comprovante; nulo quando o envio é do termo. */
+    #[Locked]
+    public ?int $uploadReturnId = null;
 
     public $showUploadModal = false;
 
@@ -38,8 +44,11 @@ class Show extends Component
     }
 
     // Signed Document Methods
-    public function openUploadModal()
+    public function openUploadModal(?int $returnId = null)
     {
+        $this->uploadReturnId = $returnId ? $this->custodyLog->returns()->findOrFail($returnId)->id : null;
+        $this->reset('signedDocument', 'uploadJustification');
+        $this->resetValidation();
         $this->showUploadModal = true;
         $this->dispatch('open-modal', 'upload-modal');
     }
@@ -52,7 +61,7 @@ class Show extends Component
         $this->uploadJustification = '';
     }
 
-    public function uploadSignedDocument()
+    public function uploadSignedDocument(CustodyDocumentService $documents)
     {
         $this->authorize('update', $this->custodyLog);
 
@@ -67,18 +76,13 @@ class Show extends Component
             'uploadJustification.min' => 'A justificativa deve ter pelo menos 5 caracteres.',
         ]);
 
-        $path = $this->signedDocument->store('signed-documents', 'local');
-
-        $this->custodyLog->update([
-            'signed_term_url' => $path,
-            'signed_document_uploaded_at' => now(),
-            'signed_document_justification' => $this->uploadJustification,
-        ]);
+        $return = $this->uploadReturnId ? $this->custodyLog->returns()->findOrFail($this->uploadReturnId) : null;
+        $documents->attach($this->custodyLog, $this->signedDocument, $this->uploadJustification, $return);
 
         $this->closeUploadModal();
         $this->custodyLog->refresh();
 
-        session()->flash('message', 'Documento assinado enviado com sucesso!');
+        session()->flash('message', $return ? 'Comprovante de devolução assinado enviado com sucesso!' : 'Documento assinado enviado com sucesso!');
     }
 
     public function openRemoveModal()
@@ -94,7 +98,7 @@ class Show extends Component
         $this->removeJustification = '';
     }
 
-    public function removeSignedDocument()
+    public function removeSignedDocument(CustodyDocumentService $documents)
     {
         $this->authorize('update', $this->custodyLog);
 
@@ -105,21 +109,12 @@ class Show extends Component
             'removeJustification.min' => 'A justificativa deve ter pelo menos 5 caracteres.',
         ]);
 
-        // Delete file from storage
-        if ($path = $this->custodyLog->signedTermPath()) {
-            Storage::disk('local')->delete($path);
-        }
-
-        $this->custodyLog->update([
-            'signed_term_url' => null,
-            'signed_document_removed_at' => now(),
-            'signed_document_removal_justification' => $this->removeJustification,
-        ]);
+        $documents->removeTerm($this->custodyLog, $this->removeJustification);
 
         $this->closeRemoveModal();
         $this->custodyLog->refresh();
 
-        session()->flash('message', 'Documento removido com sucesso.');
+        session()->flash('message', 'Documento removido com sucesso. O arquivo continua no histórico de documentos.');
     }
 
     public function downloadSignedDocument()
@@ -129,6 +124,17 @@ class Show extends Component
         if ($path = $this->custodyLog->signedTermPath()) {
             return Storage::disk('local')->download($path);
         }
+    }
+
+    public function downloadDocument(int $id)
+    {
+        $document = $this->custodyLog->documents()->findOrFail($id);
+        // O removido pode ser de outra pessoa, enviado por engano.
+        $this->authorize($document->removed_at ? 'update' : 'view', $this->custodyLog);
+
+        abort_unless(Storage::disk('local')->exists($document->path), 404);
+
+        return Storage::disk('local')->download($document->path);
     }
 
     // Check-in Methods
@@ -161,11 +167,20 @@ class Show extends Component
         $this->closeCheckinModal();
         $this->custodyLog->refresh();
 
-        session()->flash('message', 'Cautela baixada com sucesso!');
+        session()->flash('message', 'Cautela baixada com sucesso! Imprima o comprovante em Devoluções e colha a assinatura.');
     }
 
     public function render()
     {
-        return view('livewire.custody.show', ['authors' => $this->custodyLog->itemAuthors()])->layout('layouts.sgaiti');
+        $term = $this->custodyLog->currentTerm();
+
+        return view('livewire.custody.show', [
+            'authors' => $this->custodyLog->itemAuthors(),
+            'term' => $term,
+            'termOutdated' => $this->custodyLog->isTermOutdated(),
+            'returns' => $this->custodyLog->returns()->with(['documents.uploader', 'custodyLog'])->get(),
+            'pastTerms' => $this->custodyLog->documents()->with(['uploader', 'remover'])->whereNull('custody_return_id')
+                ->when($term, fn ($query) => $query->whereKeyNot($term->id))->get(),
+        ])->layout('layouts.sgaiti');
     }
 }

@@ -67,7 +67,7 @@ class CustodyLog extends Model
     public function assets()
     {
         return $this->belongsToMany(Asset::class, 'custody_assets')
-            ->withPivot('configuration', 'returned_at', 'returned_by', 'return_reason', 'added_by', 'add_reason')
+            ->withPivot('configuration', 'returned_at', 'returned_by', 'return_reason', 'added_by', 'add_reason', 'custody_return_id')
             ->withTimestamps();
     }
 
@@ -87,6 +87,47 @@ class CustodyLog extends Model
     public function returnedAssets()
     {
         return $this->assets->diff($this->listedAssets())->sortBy('id')->values();
+    }
+
+    public function returns()
+    {
+        return $this->hasMany(CustodyReturn::class)->orderByDesc('id');
+    }
+
+    /** Termos e comprovantes assinados, inclusive os trocados e removidos. */
+    public function documents()
+    {
+        return $this->hasMany(CustodyDocument::class)->orderByDesc('id');
+    }
+
+    /** Nulo também quando o termo é anterior a custody_documents. */
+    public function currentTerm(): ?CustodyDocument
+    {
+        return $this->signedTermPath()
+            ? $this->documents()->whereNull('custody_return_id')->where('path', $this->signedTermPath())->first()
+            : null;
+    }
+
+    /** O papel assinado já não corresponde ao que o militar tem. */
+    public function isTermOutdated(): bool
+    {
+        if ($this->checkin_date || ! $this->signedTermPath()) {
+            return false;
+        }
+
+        if ($signed = $this->currentTerm()?->asset_ids) {
+            $held = $this->listedAssets()->modelKeys();
+
+            return array_diff($signed, $held) || array_diff($held, $signed);
+        }
+
+        // Termo antigo não diz o que cobria: vale a ordem dos acontecimentos.
+        $lastChange = $this->assets->map(fn (Asset $asset) => max(
+            (string) $asset->pivot->returned_at,
+            $asset->pivot->added_by ? (string) $asset->pivot->created_at : '',
+        ))->max();
+
+        return (bool) $lastChange && $this->signed_document_uploaded_at?->lt($lastChange);
     }
 
     /** @return Collection<int, string> nome de quem devolveu ou incluiu itens, por id */

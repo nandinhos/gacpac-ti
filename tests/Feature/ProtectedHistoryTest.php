@@ -270,7 +270,9 @@ class ProtectedHistoryTest extends TestCase
         $this->assertSame('Arquivo da cautela errada', $custody->signed_document_removal_justification);
         $this->assertNotNull($custody->signed_document_removed_at);
         $this->assertSame('Assinado pelo responsável', $custody->signed_document_justification);
-        Storage::disk('local')->assertMissing($path);
+        // O papel removido continua guardado, com o motivo.
+        Storage::disk('local')->assertExists($path);
+        $this->assertSame('Arquivo da cautela errada', $custody->documents()->sole()->removal_reason);
     }
 
     private function assertProtectedFile(string $url): void

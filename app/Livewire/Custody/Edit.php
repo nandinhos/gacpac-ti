@@ -103,12 +103,12 @@ class Edit extends Component
         $this->dispatch('close-confirm-return-item');
 
         if ($custody->checkin_date) {
-            session()->flash('message', 'Último item devolvido: a cautela foi baixada.');
+            session()->flash('message', 'Último item devolvido: a cautela foi baixada. Imprima o comprovante em Devoluções e colha a assinatura.');
 
             return redirect()->route('custody.show', $custody);
         }
 
-        session()->flash('message', 'Item devolvido. Os outros continuam com o militar.');
+        session()->flash('message', 'Item devolvido. Os outros continuam com o militar. Imprima o comprovante, no item devolvido, e um termo novo com o que ficou.');
     }
 
     public function closeCustody(CustodyService $service)
@@ -124,7 +124,9 @@ class Edit extends Component
 
         $this->dispatch('close-confirm-close-modal');
 
-        return redirect()->route('custody.index');
+        session()->flash('message', 'Cautela baixada. Imprima o comprovante em Devoluções e colha a assinatura.');
+
+        return redirect()->route('custody.show', $this->custodyLog);
     }
 
     public function render()

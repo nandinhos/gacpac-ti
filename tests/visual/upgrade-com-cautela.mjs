@@ -90,7 +90,7 @@ export default {
 
     // Retificação pela própria cautela: inclui um item que faltou e devolve o que restava.
     await anterior.getByRole('link', { name: 'Detalhes' }).click();
-    await page.getByText('Devolução para upgrade').waitFor();
+    await page.getByText('Devolução para upgrade').first().waitFor();
     await foto('cautela-com-item-devolvido');
     const detalhes = page.url();
     await page.goto(detalhes + '/print', { waitUntil: 'networkidle' });

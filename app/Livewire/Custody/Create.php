@@ -103,7 +103,7 @@ class Create extends Component
         ]);
 
         try {
-            $service->create([
+            $custody = $service->create([
                 'user_id' => $this->user_id,
                 'checkout_date' => $this->checkout_date,
                 'notes' => $this->notes,
@@ -115,7 +115,9 @@ class Create extends Component
             return;
         }
 
-        return redirect()->route('custody.index');
+        session()->flash('message', "Cautela {$custody->cautela_number} emitida. Imprima o termo, colha a assinatura do militar e envie o papel digitalizado em Documento Assinado.");
+
+        return redirect()->route('custody.show', $custody);
     }
 
     public function render()

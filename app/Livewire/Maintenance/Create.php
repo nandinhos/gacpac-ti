@@ -147,6 +147,7 @@ class Create extends Component
         $this->resetValidation();
         $this->asset->refresh();
         $this->dispatch('close-confirm-custody-checkin');
+        session()->flash('custody-receipt', $custody->returns()->value('id'));
         session()->flash('custody-message', ($custody->checkin_date
             ? "Cautela {$custody->cautela_number} baixada."
             : "Devolução registrada. A cautela {$custody->cautela_number} continua aberta com ".($held === 1 ? '1 item.' : "{$held} itens."))
