@@ -67,7 +67,9 @@ class AssetConfigurationService
                 ]);
             }
 
-            $changes = collect($values)->map(function (string $value, string $component) use ($locked, $source, $date, $author, $maintenanceRecordId, $attributes) {
+            $surveyId = null;
+
+            $changes = collect($values)->map(function (string $value, string $component) use ($locked, $source, $date, $author, $maintenanceRecordId, $attributes, &$surveyId) {
                 $change = new AssetConfigurationChange($attributes + [
                     'asset_id' => $locked->id,
                     'component' => $component,
@@ -77,7 +79,12 @@ class AssetConfigurationService
                     'user_id' => $author->id,
                     'maintenance_record_id' => $maintenanceRecordId,
                 ]);
+                $change->survey_change_id = $surveyId;
                 $change->save();
+
+                if ($source === ConfigurationSource::LEVANTAMENTO) {
+                    $surveyId ??= $change->id;
+                }
 
                 return $change;
             })->values();
@@ -231,6 +238,34 @@ class AssetConfigurationService
         ];
 
         return $changes->sort(fn ($a, $b) => $key($a) <=> $key($b))->values();
+    }
+
+    /**
+     * O que quem dá baixa num ativo modificado precisa conferir: os componentes que não são os de
+     * fábrica e o que cada upgrade válido registrou, inclusive os antigos, em texto livre.
+     *
+     * @return list<string>
+     */
+    public function partsToCheck(Asset $asset): array
+    {
+        $state = $this->state($asset);
+
+        $components = collect(ConfigurationComponent::cases())
+            ->map(fn (ConfigurationComponent $component) => ['label' => $component->label()] + $state[$component->value])
+            // Sem fábrica conhecida, o que está instalado pode ter sido trocado: entra na conferência.
+            ->filter(fn (array $line) => $line['current'] !== null && $line['current'] !== $line['factory'])
+            ->map(fn (array $line) => "{$line['label']}: {$line['current']} (de fábrica: ".($line['factory'] ?? 'não informada').')');
+
+        $upgrades = $asset->maintenanceRecords()
+            ->where('is_upgrade', true)
+            ->whereNull('annulled_at')
+            ->orderBy('date')
+            ->orderBy('id')
+            ->get()
+            ->map(fn ($record) => "Upgrade de {$record->date->format('d/m/Y')}: {$record->description}"
+                .($record->parts_replaced ? " (outras peças: {$record->parts_replaced})" : ''));
+
+        return $components->concat($upgrades)->values()->all();
     }
 
     /** Ativo modificado: tem upgrade válido, ou algum componente difere da fábrica conhecida. */

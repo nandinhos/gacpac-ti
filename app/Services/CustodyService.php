@@ -15,6 +15,8 @@ use Illuminate\Validation\ValidationException;
  */
 class CustodyService
 {
+    public function __construct(private readonly AssetConfigurationService $configurations) {}
+
     public function list(array $filters = []): LengthAwarePaginator
     {
         return CustodyLog::query()
@@ -158,9 +160,19 @@ class CustodyService
         return $assets;
     }
 
+    /**
+     * Único ponto que entrega ativo. A configuração vai junto, como está agora: é o que o militar
+     * assina, e um upgrade posterior não a muda.
+     */
     private function handOver(CustodyLog $custody, $assets): void
     {
-        $custody->assets()->attach($assets->modelKeys());
+        $custody->assets()->attach($assets->mapWithKeys(function (Asset $asset) {
+            $current = $asset->isComputer()
+                ? array_filter(array_map(fn (array $component) => $component['current'], $this->configurations->state($asset)), filled(...))
+                : [];
+
+            return [$asset->id => ['configuration' => $current ? json_encode($current) : null]];
+        })->all());
 
         $assets->each->update(['status' => AssetStatus::EM_USO, 'custodian_user_id' => $custody->user_id]);
     }

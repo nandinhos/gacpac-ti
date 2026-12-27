@@ -19,6 +19,10 @@
     <x-ui.card>
         <div class="mb-6 flex flex-wrap items-center gap-4">
             <x-text-input wire:model.live.debounce.300ms="search" type="text" placeholder="Buscar ativos..." class="w-full md:flex-1" />
+            <x-select wire:model.live="modified" id="modified" aria-label="Filtrar por modificação" class="w-full md:w-auto">
+                <option value="">{{ __('Todos os ativos') }}</option>
+                <option value="1">{{ __('Somente modificados') }}</option>
+            </x-select>
         </div>
 
         <x-ui.table>
@@ -41,6 +45,9 @@
                             @endif
                         </div>
                         <div class="text-xs">{{ $asset->brand }} {{ $asset->model }}</div>
+                        @if($asset->is_modified)
+                            <div class="text-xs">Custo de upgrades: R$ {{ number_format((float) $asset->upgrade_cost, 2, ',', '.') }}</div>
+                        @endif
                     </x-ui.td>
                     <x-ui.td label="Ident.">
                         <div class="text-xs">SN: {{ $asset->serial_number ?? 'N/A' }}</div>
@@ -55,6 +62,13 @@
                         <x-ui.badge :status="$asset->status" />
                     </x-ui.td>
                     <x-ui.td actions>
+                        @can('view', $asset)
+                            <x-ui.icon-button label="Ficha em PDF" :href="route('assets.sheet', $asset)" target="_blank" rel="noopener">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3M17 21H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                            </x-ui.icon-button>
+                        @endcan
                         @can('update', $asset)
                             <x-ui.icon-button label="Editar" :href="route('assets.edit', $asset)" wire:navigate>
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -36,6 +36,8 @@ Route::group(['middleware' => ['auth', 'verified'], 'where' => $numericIds], fun
     Route::livewire('/assets/create', App\Livewire\Assets\Create::class)->name('assets.create');
     Route::livewire('/assets/{asset}/edit', App\Livewire\Assets\Edit::class)->name('assets.edit');
 
+    Route::get('/assets/{asset}/sheet', [ReportController::class, 'sheet'])->name('assets.sheet');
+
     Route::livewire('/assets/{asset}/correction', Correction::class)->middleware('can:assets.correct')->name('assets.correction');
 
     Route::livewire('/custody', App\Livewire\Custody\Index::class)->name('custody.index');

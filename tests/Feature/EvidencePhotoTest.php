@@ -346,7 +346,7 @@ class EvidencePhotoTest extends TestCase
         app(DemoDataService::class)->load();
         $desktop = Asset::where('qr_code', 'EXEMPLO-0001')->sole();
         $this->survey($desktop, [$this->image()])->assertHasNoErrors();
-        $path = AssetPhoto::whereNotNull('moment')->sole()->url;
+        $path = $desktop->photos()->whereNotNull('moment')->sole()->url;
 
         $this->assertSame([], app(DemoDataService::class)->clear());
 

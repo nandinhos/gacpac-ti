@@ -8,6 +8,7 @@ use App\Models\AssetCorrection;
 use App\Models\AssetPhoto;
 use App\Models\Category;
 use App\Models\Sector;
+use App\Services\AssetConfigurationService;
 use App\Services\AssetPhotoService;
 use App\Services\AssetService;
 use App\Support\InputRules;
@@ -70,6 +71,9 @@ class Edit extends Component
 
     public ?string $notes = null;
 
+    /** Caixa da confirmação de baixa de um ativo modificado. */
+    public bool $upgrade_parts_checked = false;
+
     // Photos
     public $uploadPhotos = [];
 
@@ -127,6 +131,49 @@ class Edit extends Component
     {
         $this->authorize('update', $this->asset);
 
+        $validated = $this->validatedData();
+
+        // A baixa de um ativo modificado pede a conferência das peças antes de gravar.
+        if ($this->isModifiedWriteOff()) {
+            $this->reset('upgrade_parts_checked');
+            $this->dispatch('open-confirm-write-off');
+
+            return;
+        }
+
+        return $this->persist($service, $validated);
+    }
+
+    public function confirmWriteOff(AssetService $service)
+    {
+        $this->authorize('update', $this->asset);
+
+        return $this->persist($service, $this->validatedData() + ['upgrade_parts_checked' => $this->upgrade_parts_checked]);
+    }
+
+    private function isModifiedWriteOff(): bool
+    {
+        $current = $this->asset->fresh();
+
+        return $this->status === AssetStatus::BAIXADO->value
+            && $current->status !== AssetStatus::BAIXADO
+            && $current->is_modified
+            // Em cautela aberta a baixa é recusada: não adianta pedir a conferência.
+            && ! $current->custodyLogs()->open()->exists();
+    }
+
+    private function persist(AssetService $service, array $data)
+    {
+        $service->update($this->asset, $data);
+
+        session()->flash('message', 'Ativo atualizado com sucesso.');
+
+        return redirect()->route('assets.edit', ['asset' => $this->asset, 'tab' => $this->activeTab]);
+    }
+
+    private function validatedData(): array
+    {
+
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
             'brand' => ['nullable', 'string', 'max:255'],
@@ -156,11 +203,7 @@ class Edit extends Component
 
         $validated['type'] = $validated['type'] ?: null;
 
-        $service->update($this->asset, $validated);
-
-        session()->flash('message', 'Ativo atualizado com sucesso.');
-
-        return redirect()->route('assets.edit', ['asset' => $this->asset, 'tab' => $this->activeTab]);
+        return $validated;
     }
 
     public function updatedUploadPhotos()
@@ -305,6 +348,9 @@ class Edit extends Component
             'corrections' => $this->asset->corrections()->with('author')->latest('id')->paginate(15, pageName: 'correcoes'),
             'correctionLabels' => AssetCorrection::LABELS,
             'maintenanceCount' => $this->asset->maintenanceRecords()->count(),
+            'partsToCheck' => $this->asset->is_modified
+                ? app(AssetConfigurationService::class)->partsToCheck($this->asset)
+                : [],
         ])->layout('layouts.sgaiti');
     }
 }

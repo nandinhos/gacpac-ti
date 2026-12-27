@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Enums\AssetStatus;
 use App\Models\Asset;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -34,20 +36,41 @@ class AssetService
         return Asset::create($data);
     }
 
+    public const PARTS_NOT_CHECKED = 'Este ativo foi modificado. Confira as peças e confirme a conferência antes de dar baixa.';
+
+    /**
+     * `upgrade_parts_checked` não é coluna: é a confirmação exigida para baixar um ativo modificado.
+     */
     public function update(Asset $asset, array $data): Asset
     {
-        return DB::transaction(function () use ($asset, $data) {
+        $partsChecked = filter_var(Arr::pull($data, 'upgrade_parts_checked'), FILTER_VALIDATE_BOOL);
+
+        return DB::transaction(function () use ($asset, $data, $partsChecked) {
             $locked = $this->lock($asset);
             $locked->fill($data);
 
             if ($locked->isDirty('status')) {
                 $this->ensureNotInOpenCustody($locked, 'status', 'mudar o status');
+
+                // Conferido com o ativo travado: um upgrade pode ter entrado depois que a tela abriu.
+                if ($locked->status === AssetStatus::BAIXADO && $locked->is_modified) {
+                    $this->recordPartsCheck($locked, $partsChecked);
+                }
             }
 
             $locked->save();
 
             return $locked->fresh();
         });
+    }
+
+    private function recordPartsCheck(Asset $asset, bool $checked): void
+    {
+        if (! $checked) {
+            throw ValidationException::withMessages(['upgrade_parts_checked' => self::PARTS_NOT_CHECKED]);
+        }
+
+        $asset->forceFill(['upgrade_parts_checked_at' => now(), 'upgrade_parts_checked_by' => auth()->id()]);
     }
 
     public function delete(Asset $asset): void

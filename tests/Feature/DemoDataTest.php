@@ -110,7 +110,16 @@ class DemoDataTest extends TestCase
         $overdue = MaintenanceRecord::overdue()->sole();
         $this->assertSame(AssetStatus::MANUTENCAO, $overdue->asset->status);
         $this->assertSame(1, Category::whereNotNull('parent_id')->count());
-        Storage::disk('local')->assertExists(AssetPhoto::sole()->url);
+        Storage::disk('local')->assertExists(AssetPhoto::whereNull('moment')->sole()->url);
+
+        // O ciclo inteiro num computador: fábrica, upgrade, fotos e cautela com a configuração nova.
+        $upgraded = Asset::where('qr_code', 'EXEMPLO-0009')->sole();
+        $this->assertTrue($upgraded->is_modified);
+        $this->assertSame(AssetStatus::EM_USO, $upgraded->status);
+        $this->assertTrue($upgraded->maintenanceRecords()->sole()->is_upgrade);
+        $this->assertSame(['ANTES', 'DEPOIS'], $upgraded->photos()->orderBy('id')->get()->map(fn ($photo) => $photo->moment->value)->all());
+        $upgraded->photos->each(fn ($photo) => Storage::disk('local')->assertExists($photo->url));
+        $this->assertSame('16 GB DDR4', json_decode($open->assets->find($upgraded->id)->pivot->configuration, true)['MEMORIA']);
 
         $desktop = Asset::where('qr_code', 'EXEMPLO-0001')->sole();
         $this->assertTrue($desktop->is_modified);
@@ -168,7 +177,8 @@ class DemoDataTest extends TestCase
         $demoUser->forceFill(['profile_photo_path' => 'profile-photos/exemplo.png'])->save();
         Storage::disk('local')->put('signed-documents/exemplo.pdf', 'x');
         $demoCustody->update(['signed_term_url' => 'signed-documents/exemplo.pdf']);
-        $demoPhoto = AssetPhoto::where('is_demo', true)->sole()->url;
+        $demoPhotos = AssetPhoto::where('is_demo', true)->pluck('url')->all();
+        $this->assertCount(3, $demoPhotos);
         $demoAsset->delete(); // excluído logicamente também sai
         // Correção feita na tela sobre um ativo de exemplo não trava a limpeza.
         $extra = AssetCorrection::factory()->create(['asset_id' => $demoAsset->id, 'user_id' => $real->id]);
@@ -188,7 +198,7 @@ class DemoDataTest extends TestCase
             $this->assertSame(0, DB::table($table)->where('is_demo', true)->count(), $table);
         }
 
-        Storage::disk('local')->assertMissing([$demoPhoto, 'signed-documents/exemplo.pdf', ...$documents]);
+        Storage::disk('local')->assertMissing([...$demoPhotos, 'signed-documents/exemplo.pdf', ...$documents]);
         Storage::disk('public')->assertMissing('profile-photos/exemplo.png');
         Storage::disk('local')->assertExists('asset-photos/real.png');
     }
@@ -210,7 +220,7 @@ class DemoDataTest extends TestCase
             route('custody.edit', $custody),
             route('inventory.index'),
             route('inventory.show', InventoryRecord::where('status', 'Em Andamento')->sole()),
-            route('maintenance.index', MaintenanceRecord::sole()->asset_id),
+            route('maintenance.index', MaintenanceRecord::overdue()->sole()->asset_id),
             route('sectors.index'),
             route('sectors.show', $sector),
             route('categories.index'),
@@ -241,6 +251,7 @@ class DemoDataTest extends TestCase
             'ativo em setor' => ['asset_sector', 'está em um setor de exemplo'],
             'ativo em categoria' => ['asset_category', 'usa uma categoria de exemplo'],
             'ativo excluído com usuário' => ['asset_custodian', 'está com um usuário de exemplo'],
+            'ativo com peças conferidas' => ['asset_parts_checker', 'teve as peças conferidas'],
             'inventário de setor' => ['inventory_sector', 'é de um setor de exemplo'],
             'inventário com responsável' => ['inventory_responsible', 'tem um responsável de exemplo'],
             'inventário com ativo' => ['inventory_asset', 'contém o ativo de exemplo'],
@@ -281,6 +292,7 @@ class DemoDataTest extends TestCase
             'asset_sector' => $realAsset(['sector_id' => $sector->id]),
             'asset_category' => $realAsset(['category_id' => $category->id]),
             'asset_custodian' => $realAsset(['custodian_user_id' => $user->id])->delete(),
+            'asset_parts_checker' => $realAsset()->forceFill(['upgrade_parts_checked_by' => $user->id])->save(),
             'inventory_sector' => $realInventory(['sector_id' => $sector->id]),
             'inventory_responsible' => $realInventory(['responsible_user_id' => $user->id]),
             'inventory_asset' => $realInventory()->assets()->attach($asset),
@@ -309,7 +321,7 @@ class DemoDataTest extends TestCase
             ->assertFailed();
 
         $this->assertEquals($before, $this->snapshot());
-        Storage::disk('local')->assertExists(AssetPhoto::where('is_demo', true)->sole()->url);
+        AssetPhoto::where('is_demo', true)->pluck('url')->each(fn ($url) => Storage::disk('local')->assertExists($url));
     }
 
     public function test_clear_lists_every_conflict(): void

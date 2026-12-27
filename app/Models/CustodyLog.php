@@ -66,6 +66,7 @@ class CustodyLog extends Model
     public function assets()
     {
         return $this->belongsToMany(Asset::class, 'custody_assets')
+            ->withPivot('configuration')
             ->withTimestamps();
     }
 

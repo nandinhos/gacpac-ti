@@ -4,12 +4,15 @@ namespace App\Services;
 
 use App\Enums\AssetStatus;
 use App\Enums\ConfigurationSource;
+use App\Enums\PhotoMoment;
 use App\Models\Asset;
 use App\Models\AssetCorrection;
 use App\Models\AssetPhoto;
+use App\Models\Category;
 use App\Models\CustodyLog;
 use App\Models\InventoryRecord;
 use App\Models\MaintenanceRecord;
+use App\Models\Sector;
 use App\Models\UncataloguedItem;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -160,12 +163,14 @@ class DemoDataService
             'acquisition_date' => now()->subYears(2),
         ]));
 
-        // Cautela aberta.
+        $upgraded = $this->upgradedComputer($demo, $categories['Computação'], $sectors['ATI'], $users['fernando']);
+
+        // Cautela aberta, emitida depois do upgrade: o termo sai com a configuração nova.
         $this->custodies->create($demo + [
             'user_id' => $users['fernando']->id,
             'checkout_date' => now()->subDays(10)->toDateString(),
             'notes' => 'Equipamentos para trabalho remoto',
-        ], [$assets[1]->id, $assets[3]->id]);
+        ], [$assets[1]->id, $assets[3]->id, $upgraded->id]);
 
         // Cautela baixada.
         $returned = $this->custodies->create($demo + [
@@ -255,6 +260,65 @@ class DemoDataService
     }
 
     /**
+     * O computador que mostra o ciclo inteiro: fábrica, upgrade com fotos e, depois, cautela.
+     */
+    private function upgradedComputer(array $demo, Category $category, Sector $sector, User $author): Asset
+    {
+        $asset = $this->assets->create($demo + [
+            'qr_code' => 'EXEMPLO-0009',
+            'patrimony_number' => 'EX-PAT-0009',
+            'serial_number' => 'EX-SN-0009',
+            'name' => 'Desktop HP ProDesk 400',
+            'category_id' => $category->id,
+            'category' => $category->name,
+            'sector_id' => $sector->id,
+            'type' => 'COMPUTADOR',
+            'brand' => 'HP',
+            'condition' => 'BOM',
+            'status' => AssetStatus::DISPONIVEL,
+            'acquisition_date' => now()->subYears(2),
+        ]);
+
+        $this->configurations->record($asset, ConfigurationSource::FABRICA, [
+            'PROCESSADOR' => 'Core i5-9500', 'MEMORIA' => '8 GB DDR4', 'ARMAZENAMENTO' => 'HD 500 GB',
+        ], now()->subYears(2)->toDateString(), $author, attributes: $demo);
+
+        $files = [];
+        $photo = function (string $name, array $color) use (&$files): UploadedFile {
+            $files[] = $path = tempnam(sys_get_temp_dir(), 'demo');
+            $image = imagecreatetruecolor(480, 360);
+            imagefill($image, 0, 0, imagecolorallocate($image, ...$color));
+            imagestring($image, 5, 40, 170, $name, imagecolorallocate($image, 255, 255, 255));
+            imagepng($image, $path);
+
+            return new UploadedFile($path, "{$name}.png", 'image/png', test: true);
+        };
+
+        try {
+            $this->maintenances->create($demo + [
+                'asset_id' => $asset->id,
+                'type' => 'corretiva',
+                'date' => now()->subDays(15)->toDateString(),
+                'description' => 'Ampliação de memória e troca de disco',
+                'performed_by' => 'Seção Técnica',
+                'cost' => 620,
+                'is_upgrade' => true,
+                'components' => ['MEMORIA' => '16 GB DDR4', 'ARMAZENAMENTO' => 'SSD 480 GB'],
+                'photos' => [
+                    PhotoMoment::ANTES->value => [$photo('antes', [120, 60, 30])],
+                    PhotoMoment::DEPOIS->value => [$photo('depois', [30, 100, 60])],
+                ],
+            ], $author, $demo);
+        } finally {
+            array_map(unlink(...), $files);
+        }
+
+        $this->maintenances->conclude($asset);
+
+        return $asset->refresh();
+    }
+
+    /**
      * Todo caminho pelo qual um registro real depende de um de exemplo. Consulta direto a
      * tabela para alcançar também os excluídos logicamente.
      *
@@ -269,6 +333,7 @@ class DemoDataService
             ['assets', 'sector_id', 'sectors', 'Ativo #%d está em um setor de exemplo (#%d).'],
             ['assets', 'category_id', 'categories', 'Ativo #%d usa uma categoria de exemplo (#%d).'],
             ['assets', 'custodian_user_id', 'users', 'Ativo #%d está com um usuário de exemplo (#%d).'],
+            ['assets', 'upgrade_parts_checked_by', 'users', 'Ativo #%d teve as peças conferidas por um usuário de exemplo (#%d).'],
             ['users', 'sector_id', 'sectors', 'Usuário #%d está em um setor de exemplo (#%d).'],
             ['categories', 'parent_id', 'categories', 'Subcategoria #%d pertence a uma categoria de exemplo (#%d).'],
             ['custody_logs', 'user_id', 'users', 'Cautela #%d é de um usuário de exemplo (#%d).'],

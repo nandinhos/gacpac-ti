@@ -8,6 +8,7 @@ use App\Models\Asset;
 use App\Models\Category;
 use App\Models\MaintenanceRecord;
 use App\Models\User;
+use App\Services\AssetSheetService;
 use App\Support\InputRules;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -50,6 +51,19 @@ class ReportController extends Controller
         ]);
 
         return $pdf->stream('relatorio-ativos-'.now()->format('YmdHis').'.pdf');
+    }
+
+    /** Ficha de um ativo: vale para quem vê o ativo, não exige a permissão de relatórios. */
+    public function sheet(Asset $asset, AssetSheetService $sheets)
+    {
+        $this->authorize('view', $asset);
+
+        // Decodificar várias fotos grandes passa dos 128 MB padrão.
+        ini_set('memory_limit', '512M');
+
+        $pdf = Pdf::loadView('reports.pdf.asset-sheet', $sheets->data($asset) + ['title' => 'Ficha do Ativo']);
+
+        return $pdf->stream('ficha-ativo-'.$asset->id.'.pdf');
     }
 
     public function maintenance(Request $request)

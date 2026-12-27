@@ -81,10 +81,16 @@ class MaintenanceService
      * Registra a manutenção e aplica o efeito sobre o ativo. `sector_id` é o setor de destino, opcional.
      * No upgrade, `components` (componente => valor novo) vira linhas da configuração, na mesma transação,
      * e `photos` (momento => arquivos) vira evidência: sem ao menos uma `DEPOIS`, nada é gravado.
+     * `$author` é o usuário logado, salvo na carga de exemplo, que também marca com `$attributes`
+     * as linhas de configuração e as fotos.
+     *
+     * @param  array<string, mixed>  $attributes
      */
-    public function create(array $data): MaintenanceRecord
+    public function create(array $data, ?User $author = null, array $attributes = []): MaintenanceRecord
     {
-        return $this->photos->transaction(function () use ($data) {
+        return $this->photos->transaction(function () use ($data, $author, $attributes) {
+            $author ??= auth()->user();
+
             // A mesma trava da cautela: uma não passa enquanto a outra decide sobre o ativo.
             $asset = Asset::lockForUpdate()->findOrFail($data['asset_id']);
 
@@ -133,10 +139,11 @@ class MaintenanceService
             $asset->save();
 
             if ($upgrade) {
-                $this->configurations->record($asset, ConfigurationSource::UPGRADE, $components, $data['date'], auth()->user(), $record->id);
+                $this->configurations->record($asset, ConfigurationSource::UPGRADE, $components, $data['date'], $author, $record->id, $attributes);
 
                 foreach ([[PhotoMoment::ANTES, 'photosBefore'], [PhotoMoment::DEPOIS, 'photosAfter']] as [$moment, $field]) {
-                    $this->photos->store($asset, $data['photos'][$moment->value] ?? [], [
+                    $this->photos->store($asset, $data['photos'][$moment->value] ?? [], $attributes + [
+                        'user_id' => $author->id,
                         'moment' => $moment,
                         'maintenance_record_id' => $record->id,
                     ], $field);

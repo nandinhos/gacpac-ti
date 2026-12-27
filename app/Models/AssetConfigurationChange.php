@@ -86,7 +86,7 @@ class AssetConfigurationChange extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    /** As fotos do que foi encontrado ficam na primeira linha do levantamento. */
+    /** As fotos do que foi encontrado ficam na primeira linha do levantamento (`survey_change_id` das demais). */
     public function photos()
     {
         return $this->hasMany(AssetPhoto::class);

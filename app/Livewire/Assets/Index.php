@@ -32,6 +32,10 @@ class Index extends Component
     #[Url(history: true)]
     public $type = '';
 
+    /** '1' mostra só os modificados: com upgrade válido ou diferentes da fábrica, mesmo por levantamento. */
+    #[Url(history: true)]
+    public $modified = '';
+
     protected function sortableFields(): array
     {
         return ['name', 'patrimony_number', 'type', 'sector_id', 'status', 'created_at'];
@@ -58,6 +62,11 @@ class Index extends Component
     }
 
     public function updatedType()
+    {
+        $this->resetPage();
+    }
+
+    public function updatedModified()
     {
         $this->resetPage();
     }
@@ -101,6 +110,7 @@ class Index extends Component
             'sector_id' => ['nullable', 'integer'],
             'status' => ['nullable', Rule::enum(AssetStatus::class)],
             'type' => InputRules::filterText(),
+            'modified' => ['nullable', Rule::in(['1'])],
         ];
     }
 
@@ -110,6 +120,13 @@ class Index extends Component
 
         return view('livewire.assets.index', [
             'assets' => $this->applySort(Asset::with(['sector', 'assetCategory'])
+                // Vem na própria consulta da lista. Upgrade anulado fica fora do total.
+                ->withSum(['maintenanceRecords as upgrade_cost' => function ($query) {
+                    $query->where('is_upgrade', true)->whereNull('annulled_at');
+                }], 'cost')
+                ->when($this->modified, function ($query) {
+                    $query->where('is_modified', true);
+                })
                 ->where(function ($query) {
                     $query->whereLike('name', '%'.$this->search.'%')
                         ->orWhereLike('serial_number', '%'.$this->search.'%')

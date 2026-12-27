@@ -92,6 +92,7 @@ class Asset extends Model
         'deprec_acumulada' => 'decimal:2',
         'valor_liquido' => 'decimal:2',
         'is_modified' => 'boolean',
+        'upgrade_parts_checked_at' => 'datetime',
     ];
 
     /**

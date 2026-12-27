@@ -65,6 +65,7 @@ class AssetController extends Controller
             'category_id' => ['bail', 'sometimes', 'integer', Rule::exists('categories', 'id')->withoutTrashed()],
             'sector_id' => ['bail', 'sometimes', 'integer', 'exists:sectors,id'],
             'status' => ['sometimes', Rule::enum(AssetStatus::class)],
+            'upgrade_parts_checked' => ['sometimes', 'boolean'],
         ]);
 
         return new AssetResource($this->service->update($asset, $validated));

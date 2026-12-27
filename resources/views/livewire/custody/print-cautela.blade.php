@@ -94,7 +94,7 @@
             <thead>
                 <tr class="bg-gray">
                     <th style="width: 8%;">Item</th>
-                    <th style="width: 15%;">QR Code</th>
+                    <th style="width: 15%;">BMP / QR Code</th>
                     <th style="width: 35%;">Descrição do Material</th>
                     <th style="width: 15%;">Nº Série</th>
                     <th style="width: 12%;">Valor (R$)</th>
@@ -105,8 +105,26 @@
                 @foreach($custodyLog->assets as $index => $asset)
                 <tr>
                     <td class="text-center font-bold">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</td>
-                    <td class="font-mono text-sm">{{ $asset->qr_code }}</td>
-                    <td>{{ $asset->name }}</td>
+                    <td class="font-mono text-sm">
+                        @if($asset->patrimony_number)
+                            <strong>BMP {{ $asset->patrimony_number }}</strong><br>
+                        @endif
+                        {{ $asset->qr_code }}
+                    </td>
+                    <td>
+                        {{ $asset->name }}
+                        @if($asset->pivot->configuration)
+                            @php($configuration = json_decode($asset->pivot->configuration, true))
+                            <div class="text-sm" style="margin-top: 4px;">
+                                <strong>Configuração na entrega:</strong>
+                                @foreach(\App\Enums\ConfigurationComponent::cases() as $component)
+                                    @isset($configuration[$component->value])
+                                        <div>{{ $component->label() }}: {{ $configuration[$component->value] }}</div>
+                                    @endisset
+                                @endforeach
+                            </div>
+                        @endif
+                    </td>
                     <td class="font-mono text-sm">{{ $asset->serial_number ?? '-' }}</td>
                     <td class="text-right">{{ $asset->purchase_value ? 'R$ ' . number_format($asset->purchase_value, 2, ',', '.') : '-' }}</td>
                     <td class="text-sm">{{ $asset->notes ?? '-' }}</td>
