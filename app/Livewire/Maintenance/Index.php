@@ -4,6 +4,7 @@ namespace App\Livewire\Maintenance;
 
 use App\Enums\AssetStatus;
 use App\Models\Asset;
+use App\Models\CustodyLog;
 use App\Models\MaintenanceRecord;
 use App\Services\AssetConfigurationService;
 use App\Services\MaintenanceService;
@@ -58,6 +59,10 @@ class Index extends Component
 
     public string $reason = '';
 
+    /** Cautela baixada para esta manutenção: ao concluir, a nova parte dela. */
+    #[Locked]
+    public ?int $previousCustodyId = null;
+
     public function confirmDelete($id)
     {
         $record = MaintenanceRecord::where('asset_id', $this->asset->id)->findOrFail($id);
@@ -111,10 +116,22 @@ class Index extends Component
 
         $service->conclude($this->asset);
         $this->asset->refresh();
+        $this->previousCustodyId = $this->custodyClosedForMaintenance()?->id;
 
         // A tela de edição do ativo, quando esta lista está dentro dela, precisa do novo status.
         $this->dispatch('maintenance-concluded');
         session()->flash('concluded', 'Manutenção concluída. O ativo está disponível.');
+    }
+
+    /**
+     * A última cautela só conta se foi baixada pouco antes do registro: devolução antiga não pede outra.
+     */
+    private function custodyClosedForMaintenance(): ?CustodyLog
+    {
+        $record = MaintenanceRecord::where('asset_id', $this->asset->id)->latest('id')->first();
+        $custody = $this->asset->custodyLogs()->latest('custody_logs.id')->first();
+
+        return $record && $custody?->checkin_date?->between($record->created_at->subDay(), $record->created_at) ? $custody : null;
     }
 
     protected function filterRules(): array

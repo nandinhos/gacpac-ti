@@ -1,6 +1,18 @@
 <div>
     <x-ui.page-header :title="__('Nova Cautela')" />
 
+    @if($previousNumber)
+        <x-ui.alert type="info" class="mb-6">
+            <p>Dados trazidos da cautela {{ $previousNumber }}. Confira o militar e os itens antes de criar.</p>
+            @if($previousAssets->isNotEmpty())
+                <p class="mt-1">Selecionados: {{ $previousAssets->implode(', ') }}.</p>
+            @endif
+            @if($unavailableNames)
+                <p class="mt-1">Ficou de fora, por não estar disponível: {{ implode(', ', $unavailableNames) }}.</p>
+            @endif
+        </x-ui.alert>
+    @endif
+
     <x-ui.card>
         <form wire:submit="save">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">

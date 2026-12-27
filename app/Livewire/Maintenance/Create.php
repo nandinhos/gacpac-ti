@@ -5,13 +5,16 @@ namespace App\Livewire\Maintenance;
 use App\Enums\ConfigurationComponent;
 use App\Enums\PhotoMoment;
 use App\Models\Asset;
+use App\Models\CustodyLog;
 use App\Models\MaintenanceRecord;
 use App\Models\Sector;
 use App\Services\AssetConfigurationService;
 use App\Services\AssetPhotoService;
+use App\Services\CustodyService;
 use App\Services\MaintenanceService;
 use App\Support\InputRules;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -52,6 +55,12 @@ class Create extends Component
     // Sem tipo: texto no campo precisa chegar à validação
     public $cost = '';
 
+    /** Cautela mostrada na confirmação da baixa: é ela que se baixa, e não outra aberta depois. */
+    #[Locked]
+    public ?int $custodyId = null;
+
+    public string $checkinReason = '';
+
     public function mount(Asset $asset)
     {
         $this->authorize('create', MaintenanceRecord::class);
@@ -80,14 +89,65 @@ class Create extends Component
         $validated['asset_id'] = $this->asset->id;
         $validated['cost'] ??= 0;
 
-        $service->create($validated + [
-            'components' => $this->values,
-            'photos' => [PhotoMoment::ANTES->value => $this->photosBefore, PhotoMoment::DEPOIS->value => $this->photosAfter],
-        ]);
+        try {
+            $service->create($validated + [
+                'components' => $this->values,
+                'photos' => [PhotoMoment::ANTES->value => $this->photosBefore, PhotoMoment::DEPOIS->value => $this->photosAfter],
+            ]);
+        } catch (ValidationException $e) {
+            $custody = $this->openCustody();
+
+            if ($custody && auth()->user()->can('update', $custody)) {
+                $this->openCustodyCheckin();
+            }
+
+            throw $e;
+        }
 
         session()->flash('message', 'Manutenção registrada com sucesso. O status do ativo foi alterado para MANUTENÇÃO.');
 
         return redirect()->route('assets.edit', ['asset' => $this->asset, 'tab' => 'manutencao']);
+    }
+
+    public function openCustodyCheckin(): void
+    {
+        $custody = $this->openCustody();
+
+        if (! $custody) {
+            return;
+        }
+
+        $this->authorize('update', $custody);
+
+        $this->custodyId = $custody->id;
+        $this->checkinReason = $this->is_upgrade ? 'Devolução para upgrade' : 'Devolução para manutenção';
+        $this->resetValidation(['checkinReason', 'custody']);
+        $this->dispatch('open-confirm-custody-checkin');
+    }
+
+    /** Baixa a cautela sem sair do formulário: o que foi digitado e as fotos continuam nele. */
+    public function checkinCustody(CustodyService $service): void
+    {
+        $custody = CustodyLog::findOrFail((int) $this->custodyId);
+        $this->authorize('update', $custody);
+
+        $this->validate(['checkinReason' => ['required', 'string', 'min:5']], [
+            'checkinReason.required' => 'Informe o motivo da baixa.',
+            'checkinReason.min' => 'O motivo deve ter pelo menos 5 caracteres.',
+        ]);
+
+        $service->checkin($custody, $this->checkinReason);
+
+        $this->reset('custodyId', 'checkinReason');
+        $this->resetValidation();
+        $this->asset->refresh();
+        $this->dispatch('close-confirm-custody-checkin');
+        session()->flash('custody-message', "Cautela {$custody->cautela_number} baixada. Seus dados continuam aqui: confira e registre a manutenção.");
+    }
+
+    private function openCustody(): ?CustodyLog
+    {
+        return $this->asset->custodyLogs()->open()->with(['user', 'assets'])->first();
     }
 
     public function render(AssetConfigurationService $configurations)
@@ -96,6 +156,8 @@ class Create extends Component
         $dated = Validator::make(['date' => $this->date], ['date' => ['required', ...InputRules::DATE]])->passes();
 
         return view('livewire.maintenance.create', [
+            'openCustody' => $this->openCustody(),
+            'checkinCustody' => $this->custodyId ? CustodyLog::with(['user', 'assets'])->find($this->custodyId) : null,
             'components' => ConfigurationComponent::cases(),
             'before' => $this->is_upgrade && $dated && $this->asset->isComputer()
                 ? $configurations->inForce($this->asset, $this->date)

@@ -29,6 +29,16 @@
     @if(session()->has('concluded'))
         <x-ui.alert type="success" class="mb-4">{{ session('concluded') }}</x-ui.alert>
     @endif
+    @if($previousCustodyId && $asset->status === \App\Enums\AssetStatus::DISPONIVEL)
+        @can('create', \App\Models\CustodyLog::class)
+            <x-ui.alert type="info" class="mb-4">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <p>A cautela anterior foi baixada para esta manutenção. Se o ativo volta para o militar, emita uma cautela nova: ela já vem preenchida.</p>
+                    <x-primary-button :href="route('custody.create', ['anterior' => $previousCustodyId])" class="shrink-0 justify-center">{{ __('Emitir cautela nova') }}</x-primary-button>
+                </div>
+            </x-ui.alert>
+        @endcan
+    @endif
     <x-input-error :messages="$errors->get('asset')" class="mb-4" />
     <x-input-error :messages="$errors->get('record')" class="mb-4" />
 

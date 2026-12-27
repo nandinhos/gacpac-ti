@@ -1,9 +1,31 @@
 <div>
     <x-ui.page-header :title="__('Registrar Manutenção')" :subtitle="'Ativo: '.$asset->name.' ('.$asset->qr_code.')'" />
 
+            @if($openCustody)
+                <x-ui.alert type="warning" class="mb-6">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <p class="font-medium">Este ativo está em uma cautela aberta.</p>
+                            <p>{{ $openCustody->cautela_number }}, com {{ trim($openCustody->user?->rank.' '.$openCustody->user?->name) ?: 'usuário não encontrado' }}. Para registrar a manutenção, dê baixa na cautela. Depois de concluir, emita uma cautela nova.</p>
+                            @cannot('update', $openCustody)
+                                <p class="mt-1">Você não tem permissão para dar baixa: peça a quem cuida das cautelas.</p>
+                            @endcannot
+                        </div>
+                        @can('update', $openCustody)
+                            <x-secondary-button type="button" wire:click="openCustodyCheckin" class="shrink-0 justify-center">{{ __('Dar baixa na cautela') }}</x-secondary-button>
+                        @endcan
+                    </div>
+                </x-ui.alert>
+            @endif
+            @if(session()->has('custody-message'))
+                <x-ui.alert type="success" class="mb-6">{{ session('custody-message') }}</x-ui.alert>
+            @endif
+
             <x-ui.card>
                 <form wire:submit="save" class="space-y-6">
-                        <x-input-error :messages="$errors->get('asset')" />
+                        @unless($openCustody)
+                            <x-input-error :messages="$errors->get('asset')" />
+                        @endunless
                         <!-- Tipo e Data -->
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
@@ -125,4 +147,30 @@
                         </div>
                     </form>
             </x-ui.card>
+
+            @can('custody.edit')
+            <x-confirm-modal
+                id="custody-checkin"
+                title="Dar baixa na cautela"
+                message="Todos os itens da cautela voltam ao status Disponível. O que você já preencheu na manutenção continua na tela."
+                confirmColor="green"
+            >
+                <x-slot name="body">
+                    @if($checkinCustody)
+                        <p class="text-sm text-gray-700"><span class="font-medium">{{ $checkinCustody->cautela_number }}</span>, com {{ trim($checkinCustody->user?->rank.' '.$checkinCustody->user?->name) ?: 'usuário não encontrado' }}</p>
+                        <p class="mt-3 text-sm font-medium text-gray-700">{{ __('Itens que serão devolvidos') }}</p>
+                        <ul class="mt-1 list-disc pl-5 text-sm text-gray-700">
+                            @foreach($checkinCustody->assets as $item)
+                                <li wire:key="devolve-{{ $item->id }}">{{ $item->name }} ({{ $item->qr_code }}){{ $item->is($asset) ? ': este ativo' : '' }}</li>
+                            @endforeach
+                        </ul>
+                    @endif
+                    <x-input-label for="checkinReason" :value="__('Motivo da baixa')" class="mt-4" />
+                    <x-textarea wire:model="checkinReason" id="checkinReason" rows="2" class="block mt-1 w-full" />
+                    <x-input-error :messages="$errors->get('checkinReason')" class="mt-2" />
+                    <x-input-error :messages="$errors->get('custody')" class="mt-2" />
+                </x-slot>
+                <x-primary-button type="button" wire:click="checkinCustody" wire:loading.attr="disabled" class="w-full justify-center sm:ml-3 sm:w-auto">{{ __('Dar baixa e continuar') }}</x-primary-button>
+            </x-confirm-modal>
+            @endcan
 </div>

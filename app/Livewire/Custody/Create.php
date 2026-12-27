@@ -8,6 +8,7 @@ use App\Models\CustodyLog;
 use App\Models\User;
 use App\Services\CustodyService;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class Create extends Component
@@ -23,11 +24,41 @@ class Create extends Component
 
     public $selectedAssets = [];
 
+    /** O que veio da cautela anterior, quando esta a substitui. */
+    #[Locked]
+    public ?string $previousNumber = null;
+
+    #[Locked]
+    public array $unavailableNames = [];
+
     public function mount()
     {
         $this->authorize('create', CustodyLog::class);
 
         $this->checkout_date = date('Y-m-d');
+        $this->fillFromPrevious(request()->query('anterior'));
+    }
+
+    /**
+     * Cautela nova depois de uma devolução: mesmo militar e os itens dela que estão disponíveis.
+     */
+    private function fillFromPrevious(mixed $id): void
+    {
+        $previous = is_string($id) || is_int($id)
+            ? CustodyLog::closed()->with('assets')->find(filter_var($id, FILTER_VALIDATE_INT) ?: 0)
+            : null;
+
+        if (! $previous || auth()->user()->cannot('view', $previous)) {
+            return;
+        }
+
+        [$available, $unavailable] = $previous->assets->sortBy('id')->partition(fn (Asset $asset) => $asset->status === AssetStatus::DISPONIVEL);
+
+        $this->user_id = $previous->user_id;
+        $this->selectedAssets = $available->pluck('id')->values()->all();
+        $this->unavailableNames = $unavailable->pluck('name')->values()->all();
+        $this->previousNumber = $previous->cautela_number;
+        $this->notes = "Substitui a cautela {$previous->cautela_number}.";
     }
 
     public function getAvailableAssetsProperty()
@@ -83,6 +114,7 @@ class Create extends Component
         return view('livewire.custody.create', [
             'users' => User::orderBy('name')->get(),
             'assetsList' => $this->availableAssets, // Use computed property
+            'previousAssets' => $this->previousNumber ? Asset::whereIn('id', $this->selectedAssets)->orderBy('id')->pluck('name') : collect(),
         ])->layout('layouts.sgaiti');
     }
 }
