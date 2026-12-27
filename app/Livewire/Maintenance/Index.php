@@ -2,8 +2,10 @@
 
 namespace App\Livewire\Maintenance;
 
+use App\Enums\AssetStatus;
 use App\Models\Asset;
 use App\Models\MaintenanceRecord;
+use App\Services\MaintenanceService;
 use App\Support\InputRules;
 use App\Traits\IgnoresInvalidFilters;
 use Livewire\Attributes\Layout;
@@ -67,6 +69,19 @@ class Index extends Component
         session()->flash('message', 'Registro de manutenção excluído com sucesso.');
     }
 
+    public function conclude(MaintenanceService $service)
+    {
+        $this->authorize('maintenance.edit');
+        $this->dispatch('close-confirm-conclude-maintenance');
+
+        $service->conclude($this->asset);
+        $this->asset->refresh();
+
+        // A tela de edição do ativo, quando esta lista está dentro dela, precisa do novo status.
+        $this->dispatch('maintenance-concluded');
+        session()->flash('concluded', 'Manutenção concluída. O ativo está disponível.');
+    }
+
     protected function filterRules(): array
     {
         return [
@@ -100,6 +115,7 @@ class Index extends Component
         return view('livewire.maintenance.index', [
             'records' => $records,
             'totalCost' => $totalCost,
+            'canConclude' => $this->asset->status === AssetStatus::MANUTENCAO && auth()->user()->can('maintenance.edit'),
         ]);
     }
 }

@@ -179,7 +179,6 @@ class DemoDataService
             'cost' => 850,
             'next_maintenance_date' => now()->subDays(10),
         ]);
-        $this->assets->update($assets[6], ['status' => AssetStatus::MANUTENCAO]);
 
         // Inventário aberto.
         $open = $this->inventories->create($demo + [

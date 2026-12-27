@@ -30,17 +30,7 @@ class MaintenanceController extends Controller
     {
         $this->authorize('maintenance.create');
 
-        $validated = $request->validate([
-            'type' => ['required', 'string', 'max:255'],
-            'date' => ['required', ...InputRules::DATE],
-            'description' => ['required', 'string'],
-            'performed_by' => ['nullable', 'string', 'max:255'],
-            'cost' => ['nullable', ...InputRules::MONEY],
-            'next_maintenance_date' => ['nullable', ...InputRules::DATE],
-            'notes' => ['nullable', 'string'],
-            'is_upgrade' => ['boolean'],
-            'parts_replaced' => ['nullable', 'string'],
-        ]);
+        $validated = $request->validate(MaintenanceService::rules());
 
         $validated['asset_id'] = $asset->id;
 
@@ -58,17 +48,12 @@ class MaintenanceController extends Controller
     {
         $this->authorize('maintenance.edit');
 
-        $validated = $request->validate([
-            'type' => ['sometimes', 'string', 'max:255'],
-            'date' => ['sometimes', ...InputRules::DATE],
-            'description' => ['sometimes', 'string'],
-            'performed_by' => ['nullable', 'string', 'max:255'],
-            'cost' => ['nullable', ...InputRules::MONEY],
-            'next_maintenance_date' => ['nullable', ...InputRules::DATE],
-            'notes' => ['nullable', 'string'],
-            'is_upgrade' => ['boolean'],
-            'parts_replaced' => ['nullable', 'string'],
-        ]);
+        // Na alteração cada campo é opcional e o par de datas é conferido pelo service.
+        $rules = array_map(fn (array $rule) => ['sometimes', ...$rule], MaintenanceService::rules());
+        $rules['next_maintenance_date'] = ['sometimes', 'nullable', ...InputRules::DATE];
+        unset($rules['sector_id']);
+
+        $validated = $request->validate($rules);
 
         return new MaintenanceRecordResource($this->service->update($maintenanceRecord, $validated));
     }

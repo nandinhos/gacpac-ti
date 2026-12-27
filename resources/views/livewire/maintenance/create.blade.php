@@ -9,8 +9,9 @@
                             <div>
                                 <x-input-label for="type" :value="__('Tipo de Manutenção')" />
                                 <x-select wire:model="type" id="type" class="block mt-1 w-full" required>
-                                    <option value="corretiva">Corretiva</option>
-                                    <option value="preventiva">Preventiva</option>
+                                    @foreach(\App\Enums\MaintenanceType::cases() as $option)
+                                        <option value="{{ $option->value }}">{{ $option->label() }}</option>
+                                    @endforeach
                                 </x-select>
                                 <x-input-error :messages="$errors->get('type')" class="mt-2" />
                             </div>
@@ -81,6 +82,13 @@
                                     <x-text-input wire:model="next_maintenance_date" id="next_maintenance_date" class="block mt-1 w-full" type="date" />
                                     <p class="text-xs text-gray-500 mt-1">Opcional. Data prevista para a próxima manutenção.</p>
                                     <x-input-error :messages="$errors->get('next_maintenance_date')" class="mt-2" />
+                                </div>
+
+                                <div>
+                                    <x-input-label for="cost" :value="__('Custo (R$)')" />
+                                    <x-text-input wire:model="cost" id="cost" class="block mt-1 w-full" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00" />
+                                    <p class="text-xs text-gray-500 mt-1">Opcional. Valor gasto nesta manutenção.</p>
+                                    <x-input-error :messages="$errors->get('cost')" class="mt-2" />
                                 </div>
                             </div>
                         </div>

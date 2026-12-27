@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\AssetStatus;
+use App\Enums\MaintenanceType;
 use App\Models\Asset;
 use App\Models\Category;
 use App\Models\MaintenanceRecord;
@@ -57,7 +58,7 @@ class ReportController extends Controller
 
         $filters = $this->filters($request, [
             'asset_id' => ['bail', 'nullable', 'integer'],
-            'type' => ['bail', 'nullable', Rule::in(['preventiva', 'corretiva'])],
+            'type' => ['bail', 'nullable', Rule::enum(MaintenanceType::class)],
             'start_date' => ['bail', 'nullable', 'date_format:Y-m-d', ...InputRules::DATE],
             'end_date' => ['bail', 'nullable', 'date_format:Y-m-d', ...InputRules::DATE],
         ]);

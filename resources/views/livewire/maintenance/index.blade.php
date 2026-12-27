@@ -3,6 +3,9 @@
         <x-ui.page-header :title="__('Manutenções')" :subtitle="'Ativo: '.$asset->name.' ('.$asset->qr_code.')'">
             <x-slot name="actions">
                 <x-secondary-button href="javascript:history.back()">{{ __('Voltar') }}</x-secondary-button>
+                @if($canConclude)
+                    <x-secondary-button type="button" x-on:click="$dispatch('open-confirm-conclude-maintenance')">{{ __('Concluir manutenção') }}</x-secondary-button>
+                @endif
                 @can('create', \App\Models\MaintenanceRecord::class)
                     <x-primary-button :href="route('maintenance.create', $asset)">{{ __('Nova Manutenção') }}</x-primary-button>
                 @endcan
@@ -13,12 +16,20 @@
             <x-ui.alert type="success" class="mb-4">{{ session('message') }}</x-ui.alert>
         @endif
     @else
-        @can('create', \App\Models\MaintenanceRecord::class)
-            <div class="mb-6 flex justify-end">
+        <div class="mb-6 flex flex-wrap justify-end gap-2">
+            @if($canConclude)
+                <x-secondary-button type="button" x-on:click="$dispatch('open-confirm-conclude-maintenance')">{{ __('Concluir manutenção') }}</x-secondary-button>
+            @endif
+            @can('create', \App\Models\MaintenanceRecord::class)
                 <x-primary-button :href="route('maintenance.create', $asset)">{{ __('Nova Manutenção') }}</x-primary-button>
-            </div>
-        @endcan
+            @endcan
+        </div>
     @endif
+
+    @if(session()->has('concluded'))
+        <x-ui.alert type="success" class="mb-4">{{ session('concluded') }}</x-ui.alert>
+    @endif
+    <x-input-error :messages="$errors->get('asset')" class="mb-4" />
 
     <!-- Resumo -->
     <div class="mb-6 grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -56,8 +67,9 @@
         <x-text-input wire:model.live.debounce.300ms="search" type="text" class="w-full md:w-auto md:flex-1" placeholder="Buscar por descrição, responsável..." />
         <x-select wire:model.live="typeFilter" class="w-full md:w-48">
             <option value="">Todos os tipos</option>
-            <option value="preventiva">Preventiva</option>
-            <option value="corretiva">Corretiva</option>
+            @foreach(\App\Enums\MaintenanceType::cases() as $option)
+                <option value="{{ $option->value }}">{{ $option->label() }}</option>
+            @endforeach
         </x-select>
     </div>
 
@@ -70,6 +82,7 @@
                 <x-ui.th>Serviço / Upgrade</x-ui.th>
                 <x-ui.th>Técnico / Notas</x-ui.th>
                 <x-ui.th>Próxima</x-ui.th>
+                <x-ui.th align="right">Custo</x-ui.th>
                 <x-ui.th align="right">Ações</x-ui.th>
             </x-slot>
 
@@ -107,6 +120,7 @@
                             <span class="text-gray-400">-</span>
                         @endif
                     </x-ui.td>
+                    <x-ui.td label="Custo" class="whitespace-nowrap md:text-right">R$ {{ number_format($record->cost ?? 0, 2, ',', '.') }}</x-ui.td>
                     <x-ui.td actions>
                         @can('delete', $record)
                             <x-ui.icon-button label="Excluir" danger wire:click="confirmDelete({{ $record->id }})">
@@ -118,7 +132,7 @@
                     </x-ui.td>
                 </tr>
             @empty
-                <x-ui.empty-row :colspan="6" message="Nenhum registro de manutenção encontrado." />
+                <x-ui.empty-row :colspan="7" message="Nenhum registro de manutenção encontrado." />
             @endforelse
         </x-ui.table>
 
@@ -126,6 +140,19 @@
             {{ $records->links() }}
         </div>
     </x-ui.card>
+
+    @if($canConclude)
+        <x-confirm-modal
+            id="conclude-maintenance"
+            title="Concluir manutenção"
+            message="O ativo voltará ao status Disponível. Confirma a conclusão?"
+            confirmColor="green"
+        >
+            <x-primary-button type="button" wire:click="conclude" class="w-full justify-center sm:ml-3 sm:w-auto">
+                Sim, concluir
+            </x-primary-button>
+        </x-confirm-modal>
+    @endif
 
     <x-confirm-modal
         id="delete-maintenance"

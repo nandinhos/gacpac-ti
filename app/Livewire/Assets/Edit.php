@@ -12,6 +12,7 @@ use App\Support\InputRules;
 use App\Traits\IgnoresInvalidFilters;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -94,6 +95,13 @@ class Edit extends Component
         $this->warranty_expiry = $asset->warranty_expiry ? $asset->warranty_expiry->format('Y-m-d') : null;
         $this->purchase_value = $asset->purchase_value;
         $this->notes = $asset->notes;
+    }
+
+    // Sem isto, salvar o formulário já aberto devolveria o ativo para "Manutenção".
+    #[On('maintenance-concluded')]
+    public function refreshStatus(): void
+    {
+        $this->status = $this->asset->fresh()->status->value;
     }
 
     public function save(AssetService $service)

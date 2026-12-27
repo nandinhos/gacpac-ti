@@ -86,7 +86,7 @@ class InvalidInputTest extends TestCase
 
     public function test_cost_is_limited_to_what_the_column_holds(): void
     {
-        $asset = Asset::factory()->create(['sector_id' => Sector::factory(), 'category_id' => Category::factory()]);
+        $asset = Asset::factory()->create(['sector_id' => Sector::factory(), 'category_id' => Category::factory(), 'status' => 'DISPONIVEL']);
         $body = ['type' => 'corretiva', 'date' => '2026-01-10', 'description' => 'Troca de fonte'];
         $url = "/api/assets/{$asset->id}/maintenance";
 

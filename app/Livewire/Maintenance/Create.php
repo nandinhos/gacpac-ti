@@ -2,13 +2,10 @@
 
 namespace App\Livewire\Maintenance;
 
-use App\Enums\AssetStatus;
 use App\Models\Asset;
 use App\Models\MaintenanceRecord;
 use App\Models\Sector;
 use App\Services\MaintenanceService;
-use App\Support\InputRules;
-use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
 class Create extends Component
@@ -34,7 +31,7 @@ class Create extends Component
     public ?int $sector_id = null;
 
     // Sem tipo: texto no campo precisa chegar à validação
-    public $cost = 0;
+    public $cost = '';
 
     public function mount(Asset $asset)
     {
@@ -48,41 +45,14 @@ class Create extends Component
     {
         $this->authorize('create', MaintenanceRecord::class);
 
-        $validated = $this->validate([
-            'type' => ['required', 'string', 'in:preventiva,corretiva'],
-            'date' => ['required', 'date'],
-            'description' => ['required', 'string', 'max:1000'],
-            'performed_by' => ['required', 'string', 'max:255'],
-            'next_maintenance_date' => ['nullable', 'date', 'after:date'],
-            'notes' => ['nullable', 'string', 'max:2000'],
-            'is_upgrade' => ['boolean'],
-            'parts_replaced' => ['nullable', 'string', 'max:2000'],
-            'cost' => ['nullable', ...InputRules::MONEY],
-            'sector_id' => ['bail', 'nullable', 'integer', 'exists:sectors,id'],
-        ]);
+        // Na tela o responsável é obrigatório; campo apagado chega como texto vazio e vira nulo.
+        $rules = ['performed_by' => ['required', 'string', 'max:255']] + MaintenanceService::rules();
 
+        $validated = array_map(fn ($value) => $value === '' ? null : $value, $this->validate($rules));
         $validated['asset_id'] = $this->asset->id;
-        $validated['cost'] = $this->cost;
+        $validated['cost'] ??= 0;
 
-        // Lógica de Status, Setor e Modificação
-        $updateData = [
-            'status' => AssetStatus::MANUTENCAO,
-        ];
-
-        // Sem setor escolhido, o ativo permanece onde está.
-        if ($this->sector_id) {
-            $updateData['sector_id'] = $this->sector_id;
-        }
-
-        if ($this->is_upgrade) {
-            $updateData['is_modified'] = true;
-        }
-
-        // O registro e o novo status entram juntos, ainda sob a trava do ativo.
-        DB::transaction(function () use ($service, $validated, $updateData) {
-            $service->create($validated);
-            $this->asset->update($updateData);
-        });
+        $service->create($validated);
 
         session()->flash('message', 'Manutenção registrada com sucesso. O status do ativo foi alterado para MANUTENÇÃO.');
 
