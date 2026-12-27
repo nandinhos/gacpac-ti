@@ -65,7 +65,7 @@
 
                             <div>
                                 <x-input-label for="type" :value="__('Tipo')" />
-                                <x-select wire:model="type" id="type" class="block mt-1 w-full">
+                                <x-select wire:model.live="type" id="type" class="block mt-1 w-full">
                                     @foreach($types as $typeOption)
                                         <option value="{{ $typeOption }}">{{ $typeOption }}</option>
                                     @endforeach
@@ -93,6 +93,22 @@
                                 <x-input-error :messages="$errors->get('condition')" class="mt-2" />
                             </div>
                         </div>
+
+                        @if($isComputer)
+                            <fieldset class="rounded-md border border-gray-200 p-4">
+                                <legend class="px-2 text-sm font-semibold text-fab-blue">{{ __('Configuração de fábrica (opcional)') }}</legend>
+                                <p class="mb-4 text-sm text-gray-500">{{ __('Como o computador veio. O que não for conhecido fica em branco.') }}</p>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    @foreach($components as $item)
+                                        <div wire:key="factory-{{ $item->value }}">
+                                            <x-input-label for="factory_{{ $item->value }}" :value="$item->label()" />
+                                            <x-text-input wire:model="factory.{{ $item->value }}" id="factory_{{ $item->value }}" class="block mt-1 w-full" type="text" />
+                                            <x-input-error :messages="$errors->get('factory.'.$item->value)" class="mt-2" />
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </fieldset>
+                        @endif
 
                         <!-- Location -->
                         <div class="border-t pt-4 grid grid-cols-1 md:grid-cols-2 gap-6">

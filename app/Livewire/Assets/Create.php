@@ -3,11 +3,16 @@
 namespace App\Livewire\Assets;
 
 use App\Enums\AssetStatus;
+use App\Enums\ConfigurationComponent;
+use App\Enums\ConfigurationSource;
 use App\Models\Asset;
 use App\Models\Category;
 use App\Models\Sector;
+use App\Services\AssetConfigurationService;
 use App\Services\AssetService;
 use App\Support\InputRules;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
 
@@ -50,6 +55,9 @@ class Create extends Component
 
     public ?string $notes = null;
 
+    /** Configuração de fábrica por componente; tudo opcional. */
+    public array $factory = [];
+
     public function generateQrCode()
     {
         $this->qr_code = 'ASSET-'.str_pad(mt_rand(1, 999999), 6, '0', STR_PAD_LEFT);
@@ -62,7 +70,7 @@ class Create extends Component
         $this->generateQrCode();
     }
 
-    public function save(AssetService $service)
+    public function save(AssetService $service, AssetConfigurationService $configuration)
     {
         $this->authorize('create', Asset::class);
 
@@ -87,12 +95,21 @@ class Create extends Component
             'warranty_expiry' => ['nullable', 'date', 'after_or_equal:acquisition_date'],
             'purchase_value' => ['nullable', ...InputRules::MONEY],
             'notes' => ['nullable', 'string'],
+            'factory' => ['array'],
+            'factory.*' => ['nullable', 'string', 'max:255'],
         ], [
             'category_id.required' => 'A categoria é obrigatória.',
             'category_id.exists' => 'A categoria selecionada não existe.',
         ]);
 
-        $service->create($validated);
+        DB::transaction(function () use ($service, $configuration, $validated) {
+            $asset = $service->create(Arr::except($validated, 'factory'));
+
+            // Trocado o tipo, o que sobrou nos campos escondidos não vale.
+            if ($asset->isComputer() && array_filter($validated['factory'] ?? [], fn ($value) => trim((string) $value) !== '')) {
+                $configuration->record($asset, ConfigurationSource::FABRICA, $validated['factory'], today()->toDateString(), auth()->user());
+            }
+        });
 
         return redirect()->route('assets.index');
     }
@@ -102,7 +119,9 @@ class Create extends Component
         return view('livewire.assets.create', [
             'categories' => Category::orderBy('name')->get(),
             'sectors' => Sector::where('is_active', true)->orderBy('name')->get(),
-            'types' => ['COMPUTADOR', 'MONITOR', 'IMPRESSORA', 'PERIFERICO', 'REDE', 'NOBREAK', 'OUTRO'],
+            'types' => Asset::TYPES,
+            'components' => ConfigurationComponent::cases(),
+            'isComputer' => in_array($this->type, Asset::COMPUTER_TYPES, true),
             'statuses' => AssetStatus::cases(),
             'conditions' => ['NOVO', 'BOM', 'REGULAR', 'RUIM', 'SUCATA'],
         ])->layout('layouts.sgaiti');

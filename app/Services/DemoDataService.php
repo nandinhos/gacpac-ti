@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\AssetStatus;
+use App\Enums\ConfigurationSource;
 use App\Models\Asset;
 use App\Models\AssetCorrection;
 use App\Models\AssetPhoto;
@@ -33,6 +34,7 @@ class DemoDataService
         private InventoryService $inventories,
         private MaintenanceService $maintenances,
         private AssetCorrectionService $corrections,
+        private AssetConfigurationService $configurations,
     ) {}
 
     /**
@@ -67,7 +69,7 @@ class DemoDataService
 
         $conflicts = DB::transaction(function () use (&$files) {
             // Ninguém grava entre a conferência e a exclusão: a cascata não alcança dado novo.
-            DB::statement('lock table sectors, categories, users, assets, custody_logs, custody_assets, inventory_records, inventory_assets, inventory_commission_members, reopen_history, maintenance_records, uncatalogued_items, asset_photos, asset_corrections in share row exclusive mode');
+            DB::statement('lock table sectors, categories, users, assets, custody_logs, custody_assets, inventory_records, inventory_assets, inventory_commission_members, reopen_history, maintenance_records, uncatalogued_items, asset_photos, asset_corrections, asset_configuration_changes in share row exclusive mode');
 
             $conflicts = $this->conflicts();
 
@@ -226,6 +228,14 @@ class DemoDataService
             'uploaded_at' => now(),
         ]);
 
+        // Desktop que veio com uma configuração e hoje tem outra.
+        foreach ([
+            [ConfigurationSource::FABRICA, ['PROCESSADOR' => 'Core i5-10400', 'MEMORIA' => '8 GB DDR4', 'ARMAZENAMENTO' => 'HD 1 TB'], now()->subYears(2)],
+            [ConfigurationSource::LEVANTAMENTO, ['MEMORIA' => '16 GB DDR4', 'ARMAZENAMENTO' => 'SSD 480 GB'], now()->subDays(20)],
+        ] as [$source, $values, $date]) {
+            $this->configurations->record($assets[0], $source, $values, $date->toDateString(), $users['fernando'], attributes: $demo);
+        }
+
         // Correção de erro de digitação, com o documento que a comprova.
         $document = tempnam(sys_get_temp_dir(), 'demo');
         file_put_contents($document, Pdf::loadHTML('<h1>Documento comprobatório de exemplo</h1>')->output());
@@ -286,6 +296,17 @@ class DemoDataService
             ->get(['id', 'user_id'])
             ->each(function (object $row) use (&$conflicts) {
                 $conflicts[] = "Correção #{$row->id} foi feita por um usuário de exemplo (#{$row->user_id}).";
+            });
+
+        // Configuração segue a regra da correção: a do ativo de exemplo sai junto com ele.
+        DB::table('asset_configuration_changes')
+            ->whereNotIn('asset_id', $this->demoIds('assets'))
+            ->where(fn ($query) => $query->whereIn('user_id', $this->demoIds('users'))
+                ->orWhereIn('annulled_by', $this->demoIds('users')))
+            ->orderBy('id')
+            ->pluck('id')
+            ->each(function (int $id) use (&$conflicts) {
+                $conflicts[] = "Configuração #{$id} foi registrada ou anulada por um usuário de exemplo.";
             });
 
         // Cautela e ativo de origens diferentes, nos dois sentidos: apagar mexeria no histórico real.
@@ -359,6 +380,7 @@ class DemoDataService
         $this->purgeTraces();
 
         DB::table('asset_corrections')->whereIn('asset_id', $this->demoIds('assets'))->delete();
+        DB::table('asset_configuration_changes')->whereIn('asset_id', $this->demoIds('assets'))->delete();
 
         // A ordem respeita as chaves: quem aponta sai antes. As tabelas de ligação saem em cascata.
         foreach ([

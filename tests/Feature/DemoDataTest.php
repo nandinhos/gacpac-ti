@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\AssetStatus;
 use App\Models\Asset;
+use App\Models\AssetConfigurationChange;
 use App\Models\AssetCorrection;
 use App\Models\AssetPhoto;
 use App\Models\Category;
@@ -31,6 +32,7 @@ class DemoDataTest extends TestCase
     private const DEMO_TABLES = [
         'sectors', 'categories', 'users', 'assets', 'custody_logs', 'inventory_records',
         'maintenance_records', 'uncatalogued_items', 'asset_photos', 'asset_corrections',
+        'asset_configuration_changes',
     ];
 
     private const ALL_TABLES = [
@@ -65,6 +67,7 @@ class DemoDataTest extends TestCase
         $models = [
             Sector::class, Category::class, User::class, Asset::class, CustodyLog::class,
             InventoryRecord::class, MaintenanceRecord::class, UncataloguedItem::class, AssetPhoto::class, AssetCorrection::class,
+            AssetConfigurationChange::class,
         ];
 
         foreach ($models as $model) {
@@ -108,6 +111,10 @@ class DemoDataTest extends TestCase
         $this->assertSame(AssetStatus::MANUTENCAO, $overdue->asset->status);
         $this->assertSame(1, Category::whereNotNull('parent_id')->count());
         Storage::disk('local')->assertExists(AssetPhoto::sole()->url);
+
+        $desktop = Asset::where('qr_code', 'EXEMPLO-0001')->sole();
+        $this->assertTrue($desktop->is_modified);
+        $this->assertSame(5, $desktop->configurationChanges()->count());
 
         $correction = AssetCorrection::sole();
         $this->assertSame($correction->corrected_fields['name']['new'], $correction->asset->name);
@@ -168,6 +175,8 @@ class DemoDataTest extends TestCase
         Storage::disk('local')->put($extra->document_path, 'x');
         $documents = AssetCorrection::whereIn('asset_id', Asset::withTrashed()->where('is_demo', true)->select('id'))->pluck('document_path')->all();
         $this->assertCount(2, $documents);
+        // Configuração registrada na tela sobre um ativo de exemplo também sai com ele.
+        AssetConfigurationChange::factory()->create(['asset_id' => $demoAsset->id, 'user_id' => $real->id]);
 
         $this->artisan('demo:clear')
             ->expectsConfirmation('Apagar todos os dados de exemplo?', 'yes')
@@ -242,6 +251,8 @@ class DemoDataTest extends TestCase
             'manutenção' => ['maintenance', 'é de um ativo de exemplo'],
             'foto' => ['photo', 'Foto #'],
             'correção' => ['correction', 'foi feita por um usuário de exemplo'],
+            'configuração com autor' => ['configuration_author', 'foi registrada ou anulada'],
+            'configuração anulada' => ['configuration_annuller', 'foi registrada ou anulada'],
             'subcategoria' => ['subcategory', 'Subcategoria #'],
             'usuário em setor' => ['user_sector', 'está em um setor de exemplo'],
         ];
@@ -284,6 +295,8 @@ class DemoDataTest extends TestCase
             'maintenance' => MaintenanceRecord::factory()->create(['asset_id' => $asset->id]),
             'photo' => AssetPhoto::factory()->create(['asset_id' => $asset->id]),
             'correction' => AssetCorrection::factory()->create(['asset_id' => $realAsset()->id, 'user_id' => $user->id]),
+            'configuration_author' => AssetConfigurationChange::factory()->create(['asset_id' => $realAsset()->id, 'user_id' => $user->id]),
+            'configuration_annuller' => AssetConfigurationChange::factory()->create(['asset_id' => $realAsset()->id, 'user_id' => User::factory()])->annul($user, 'engano'),
             'subcategory' => Category::factory()->create(['parent_id' => $category->id]),
             'user_sector' => User::factory()->create(['sector_id' => $sector->id]),
         };
@@ -363,6 +376,7 @@ class DemoDataTest extends TestCase
         Storage::disk('local')->put('asset-photos/real.png', 'x');
         AssetPhoto::factory()->create(['asset_id' => $asset->id, 'url' => 'asset-photos/real.png']);
         AssetCorrection::factory()->create(['asset_id' => $asset->id, 'user_id' => $admin->id]);
+        AssetConfigurationChange::factory()->create(['asset_id' => $asset->id, 'user_id' => $admin->id]);
         $admin->createToken('real');
         $admin->notify(new InventoryAssignedNotification($inventory));
 

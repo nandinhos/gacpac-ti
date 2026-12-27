@@ -62,7 +62,7 @@ class RegistryScreensTest extends TestCase
             $this->assertDoesNotMatchRegularExpression('/<(select|textarea|table)\b|wire:confirm/', $html, $path);
 
             // Restam só as abas e o texto clicável da legenda, que não têm componente
-            $expected = str_ends_with($path, 'assets/edit.blade.php') ? 4 : 0;
+            $expected = str_ends_with($path, 'assets/edit.blade.php') ? 5 : 0;
             $this->assertSame($expected, substr_count($html, '<button'), $path);
         }
     }

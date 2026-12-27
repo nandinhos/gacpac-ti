@@ -34,6 +34,7 @@
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="border-b border-gray-200">
                     <nav class="flex flex-wrap -mb-px">
+                        @can('update', $asset)
                         <button wire:click="$set('activeTab', 'dados')"
                                 class="px-6 py-3 border-b-2 font-medium text-sm transition-colors duration-200 {{ $activeTab === 'dados' ? 'border-fab-blue text-fab-blue' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
                             <svg class="w-4 h-4 inline-block mr-1 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -62,6 +63,14 @@
                             <x-ui.badge :color="$maintenanceCount > 0 ? 'blue' : 'gray'" class="ml-1">{{ $maintenanceCount }}</x-ui.badge>
                         </button>
                         @endcan
+                        @endcan
+
+                        @if($asset->isComputer())
+                        <button wire:click="$set('activeTab', 'configuracao')"
+                                class="px-6 py-3 border-b-2 font-medium text-sm transition-colors duration-200 {{ $activeTab === 'configuracao' ? 'border-fab-blue text-fab-blue' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                            {{ __('Configuração') }}
+                        </button>
+                        @endif
                     </nav>
                 </div>
 
@@ -110,6 +119,9 @@
                             <div>
                                 <x-input-label for="type" :value="__('Tipo')" />
                                 <x-select wire:model="type" id="type" class="block mt-1 w-full">
+                                    @if(blank($asset->type))
+                                        <option value="">{{ __('Não informado') }}</option>
+                                    @endif
                                     @foreach($types as $typeOption)
                                         <option value="{{ $typeOption }}">{{ $typeOption }}</option>
                                     @endforeach
@@ -230,6 +242,14 @@
                         </section>
                     @endif
                 </div>
+                @endif
+
+                @if($activeTab === 'configuracao' && $asset->isComputer())
+                    @can('view', $asset)
+                    <div class="p-6">
+                        <livewire:assets.configuration :asset="$asset" />
+                    </div>
+                    @endcan
                 @endif
 
                 @if($activeTab === 'manutencao')

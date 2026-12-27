@@ -19,6 +19,12 @@ class Asset extends Model
     /** Vêm do sistema oficial (o código interno está na etiqueta colada): preenchidos, não mudam. */
     public const OFFICIAL_FIELDS = ['name', 'patrimony_number', 'serial_number', 'brand', 'model', 'qr_code'];
 
+    /** Os tipos que as telas oferecem. Registro antigo pode ter outro texto, que é mantido. */
+    public const TYPES = ['COMPUTADOR', 'NOTEBOOK', 'SERVIDOR', 'MONITOR', 'IMPRESSORA', 'PERIFERICO', 'REDE', 'NOBREAK', 'OUTRO'];
+
+    /** Só estes têm configuração real e upgrade. */
+    public const COMPUTER_TYPES = ['COMPUTADOR', 'NOTEBOOK', 'SERVIDOR'];
+
     private const LOCKED_FIELD = 'Este dado vem do sistema oficial e não pode ser alterado. Erro de digitação só o administrador corrige, na tela "Corrigir dado oficial" do ativo, com documento comprobatório.';
 
     private const DUPLICATE_PATRIMONY = 'Este BMP (patrimônio) já está cadastrado em outro ativo.';
@@ -182,6 +188,11 @@ class Asset extends Model
         return Attribute::set(fn (?string $value) => Str::trim((string) $value) ?: null);
     }
 
+    public function isComputer(): bool
+    {
+        return in_array($this->type, self::COMPUTER_TYPES, true);
+    }
+
     public function sector()
     {
         return $this->belongsTo(Sector::class);
@@ -205,6 +216,11 @@ class Asset extends Model
     public function custodyLogs()
     {
         return $this->belongsToMany(CustodyLog::class, 'custody_assets');
+    }
+
+    public function configurationChanges()
+    {
+        return $this->hasMany(AssetConfigurationChange::class);
     }
 
     public function corrections()

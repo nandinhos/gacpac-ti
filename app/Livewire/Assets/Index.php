@@ -127,7 +127,7 @@ class Index extends Component
                 }))
                 ->paginate(15),
             'sectors' => Sector::orderBy('name')->get(),
-            'types' => ['COMPUTADOR', 'NOTEBOOK', 'MONITOR', 'IMPRESSORA', 'PERIFERICO', 'REDE', 'NOBREAK', 'OUTRO'],
+            'types' => Asset::TYPES,
             'statuses' => AssetStatus::cases(),
         ])->layout('layouts.sgaiti');
     }

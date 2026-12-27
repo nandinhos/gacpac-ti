@@ -79,7 +79,8 @@ class Edit extends Component
 
     public function mount(Asset $asset)
     {
-        $this->authorize('update', $asset);
+        // Quem só vê abre apenas a ficha de computador, e nela só a configuração.
+        $this->authorize($asset->isComputer() ? 'view' : 'update', $asset);
 
         $this->asset = $asset;
         $this->name = $asset->name;
@@ -88,7 +89,7 @@ class Edit extends Component
         $this->qr_code = $asset->qr_code;
         $this->serial_number = $asset->serial_number ?? '';
         $this->patrimony_number = $asset->patrimony_number ?? '';
-        $this->type = $asset->type ?? 'COMPUTADOR';
+        $this->type = $asset->type ?? '';
         $this->category_id = $asset->category_id;
         $this->status = $asset->status->value;
         $this->condition = $asset->condition ?? 'NOVO';
@@ -107,6 +108,13 @@ class Edit extends Component
         $this->status = $this->asset->fresh()->status->value;
     }
 
+    // O selo "Modificado" do cabeçalho muda junto com a configuração.
+    #[On('configuration-changed')]
+    public function refreshAsset(): void
+    {
+        $this->asset->refresh();
+    }
+
     public function save(AssetService $service)
     {
         $this->authorize('update', $this->asset);
@@ -120,7 +128,8 @@ class Edit extends Component
             'serial_number' => ['nullable', 'string', 'max:255'],
             'patrimony_number' => ['nullable', 'string', 'max:255'],
 
-            'type' => ['required', 'string', 'max:255'],
+            // Ativo que nunca teve tipo pode continuar sem ele.
+            'type' => [blank($this->asset->type) ? 'nullable' : 'required', 'string', 'max:255'],
             'category_id' => ['bail', 'required', 'integer', Rule::exists('categories', 'id')->withoutTrashed()],
 
             'status' => ['required', Rule::enum(AssetStatus::class)],
@@ -136,6 +145,8 @@ class Edit extends Component
             'category_id.required' => 'A categoria é obrigatória.',
             'category_id.exists' => 'A categoria selecionada não existe.',
         ]);
+
+        $validated['type'] = $validated['type'] ?: null;
 
         $service->update($this->asset, $validated);
 
@@ -254,13 +265,19 @@ class Edit extends Component
     protected function filterRules(): array
     {
         return [
-            'activeTab' => ['nullable', Rule::in(['dados', 'fotos', 'manutencao'])],
+            'activeTab' => ['nullable', Rule::in(['dados', 'fotos', 'manutencao', 'configuracao'])],
         ];
     }
 
     public function render()
     {
         $this->ignoreInvalidFilters();
+
+        if (auth()->user()->cannot('update', $this->asset)) {
+            $this->activeTab = 'configuracao';
+        } elseif ($this->activeTab === 'configuracao' && ! $this->asset->isComputer()) {
+            $this->activeTab = 'dados';
+        }
 
         $assetPhotos = AssetPhoto::where('asset_id', $this->asset->id)
             ->orderByDesc('is_primary')
@@ -270,7 +287,8 @@ class Edit extends Component
         return view('livewire.assets.edit', [
             'categories' => Category::orderBy('name')->get(),
             'sectors' => Sector::where('is_active', true)->orderBy('name')->get(),
-            'types' => ['COMPUTADOR', 'MONITOR', 'IMPRESSORA', 'PERIFERICO', 'REDE', 'NOBREAK', 'OUTRO'],
+            // O tipo gravado aparece mesmo fora da lista: sem isto a tela mostraria o primeiro dela.
+            'types' => collect(Asset::TYPES)->push($this->asset->type)->filter()->unique()->values(),
             'statuses' => AssetStatus::cases(),
             'conditions' => ['NOVO', 'BOM', 'REGULAR', 'RUIM', 'SUCATA'],
             'assetPhotos' => $assetPhotos,

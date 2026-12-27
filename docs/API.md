@@ -77,6 +77,17 @@ No corpo: chaves (`*_id`, `userId`, `assetIds`) são inteiros de registros exist
 - Criação exige `qr_code`, `name`, `category_id`, `sector_id` e `status` (`DISPONIVEL`, `EM_USO`, `MANUTENCAO`, `BAIXADO`, `EXTRAVIADO`). A coluna de texto `category` é preenchida a partir de `category_id`.
 - A resposta traz `category` como objeto (a categoria do ativo).
 
+### Configuração (só leitura)
+
+`GET /api/assets/{asset}` (e `GET /api/assets/qr/{qrCode}`) de um ativo do tipo `COMPUTADOR`, `NOTEBOOK` ou `SERVIDOR` traz também `configuration`, com a configuração de fábrica e a atual por componente (`PROCESSADOR`, `MEMORIA`, `ARMAZENAMENTO`, `VIDEO`, `SISTEMA_OPERACIONAL`). `null` significa não informada. Nos demais tipos e na listagem o campo não vem. A API não registra nem anula configuração: enviar `configuration` na criação ou na alteração não tem efeito.
+
+```json
+"configuration": {
+  "factory": { "PROCESSADOR": null, "MEMORIA": "8 GB", "ARMAZENAMENTO": null, "VIDEO": null, "SISTEMA_OPERACIONAL": null },
+  "current": { "PROCESSADOR": null, "MEMORIA": "16 GB", "ARMAZENAMENTO": null, "VIDEO": null, "SISTEMA_OPERACIONAL": null }
+}
+```
+
 ### Campos imutáveis
 
 `name` (descrição), `patrimony_number` (BMP), `serial_number`, `brand`, `model` e `qr_code` vêm do sistema oficial. Depois de preenchidos não mudam: a tentativa responde 422 no próprio campo. Reenviar o mesmo valor é aceito, e um campo que ficou vazio pode ser preenchido uma vez (`assets.edit`). A API não faz correção de dado oficial: erro de digitação só o administrador (`assets.correct`) corrige, pela tela "Corrigir dado oficial" do ativo, com documento comprobatório. A mensagem do 422 aponta para essa tela.
