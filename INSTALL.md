@@ -45,6 +45,7 @@ Serviços: `laravel.test` (PHP 8.4 + Nginx) e `pgsql` (PostgreSQL).
 
 ```bash
 docker compose exec laravel.test php artisan key:generate
+# crie também a CUSTODY_SEAL_KEY: veja "Chave do selo das devoluções"
 docker compose exec laravel.test php artisan migrate --seed
 docker compose exec laravel.test php artisan storage:link
 docker compose exec laravel.test php artisan app:criar-admin
@@ -114,10 +115,11 @@ docker compose exec laravel.test composer install
 docker compose exec laravel.test npm install
 docker compose exec laravel.test npm run build
 docker compose exec laravel.test php artisan migrate --seed   # devolve as permissões dos papéis ao padrão
+# crie a CUSTODY_SEAL_KEY, se ainda não existir: veja "Chave do selo das devoluções"
 docker compose restart laravel.test
 ```
 
-A cópia contém dados reais: guarde fora do repositório.
+A cópia contém dados reais: guarde fora do repositório. O `pg_dump` leva só o banco. A cópia completa tem três partes: o banco, os arquivos de `storage/app/private` (fotos, termos e comprovantes assinados) e a `CUSTODY_SEAL_KEY`.
 
 ## Chave do selo das devoluções
 
