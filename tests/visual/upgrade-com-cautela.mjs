@@ -32,10 +32,12 @@ export default {
     await page.locator('[data-previa="photosAfter"] img').waitFor();
     await page.getByRole('button', { name: 'Registrar Manutenção' }).click();
 
-    const confirma = page.getByRole('button', { name: 'Dar baixa e continuar' });
+    const confirma = page.getByRole('button', { name: 'Devolver os 2 itens e continuar' });
     await confirma.waitFor();
-    const janela = page.getByRole('dialog').filter({ has: confirma });
+    const janela = page.locator('[aria-labelledby="custody-checkin-title"]');
     confere((await janela.innerText()).includes(outro.nome), 'a janela não avisa que o outro item também será devolvido');
+    confere((await janela.innerText()).includes('Atenção: esta cautela tem mais 1 item'), 'falta o alerta de que há mais itens');
+    confere(await janela.getByRole('button', { name: 'Manter a cautela' }).isVisible(), 'falta a opção de manter a cautela');
     confere(await page.inputValue('#checkinReason') === 'Devolução para upgrade', 'o motivo não veio sugerido');
     await page.waitForTimeout(500); // fim da animação de abertura
     await foto('janela-da-baixa');
@@ -47,7 +49,7 @@ export default {
 
     await confirma.click();
     await page.getByText('Seus dados continuam aqui').waitFor();
-    await confirma.waitFor({ state: 'hidden' });
+    await janela.waitFor({ state: 'hidden' });
     confere(await page.inputValue('#description') === 'Troca de memória', 'a descrição se perdeu na baixa');
     confere(await page.inputValue('#upgrade_MEMORIA') === '32 GB', 'o valor novo se perdeu na baixa');
     confere(await page.locator('[data-previa="photosAfter"] img').isVisible(), 'a foto se perdeu na baixa');

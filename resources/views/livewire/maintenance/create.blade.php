@@ -152,7 +152,8 @@
             <x-confirm-modal
                 id="custody-checkin"
                 title="Dar baixa na cautela"
-                message="Todos os itens da cautela voltam ao status Disponível. O que você já preencheu na manutenção continua na tela."
+                message="A cautela será encerrada. O que você já preencheu na manutenção continua na tela."
+                cancelText="Manter a cautela"
                 confirmColor="green"
             >
                 <x-slot name="body">
@@ -164,13 +165,19 @@
                                 <li wire:key="devolve-{{ $item->id }}">{{ $item->name }} ({{ $item->qr_code }}){{ $item->is($asset) ? ': este ativo' : '' }}</li>
                             @endforeach
                         </ul>
+                        @if(($others = $checkinCustody->assets->count() - 1) > 0)
+                            <x-ui.alert type="warning" class="mt-3">
+                                <p class="font-medium">Atenção: esta cautela tem mais {{ $others }} {{ $others === 1 ? 'item' : 'itens' }}.</p>
+                                <p class="mt-1">{{ $others === 1 ? 'Ele também será devolvido e ficará disponível' : 'Eles também serão devolvidos e ficarão disponíveis' }} para outra pessoa. Ao concluir a manutenção, emita a cautela nova: ela já vem com o militar e todos os itens, para ele assinar de novo.</p>
+                            </x-ui.alert>
+                        @endif
                     @endif
                     <x-input-label for="checkinReason" :value="__('Motivo da baixa')" class="mt-4" />
                     <x-textarea wire:model="checkinReason" id="checkinReason" rows="2" class="block mt-1 w-full" />
                     <x-input-error :messages="$errors->get('checkinReason')" class="mt-2" />
                     <x-input-error :messages="$errors->get('custody')" class="mt-2" />
                 </x-slot>
-                <x-primary-button type="button" wire:click="checkinCustody" wire:loading.attr="disabled" class="w-full justify-center sm:ml-3 sm:w-auto">{{ __('Dar baixa e continuar') }}</x-primary-button>
+                <x-primary-button type="button" wire:click="checkinCustody" wire:loading.attr="disabled" class="w-full justify-center sm:ml-3 sm:w-auto">{{ ($total = $checkinCustody?->assets->count()) > 1 ? "Devolver os {$total} itens e continuar" : __('Dar baixa e continuar') }}</x-primary-button>
             </x-confirm-modal>
             @endcan
 </div>

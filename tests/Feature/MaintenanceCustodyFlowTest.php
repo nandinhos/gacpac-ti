@@ -73,7 +73,24 @@ class MaintenanceCustodyFlowTest extends TestCase
             ->call('openCustodyCheckin')
             ->assertDispatched('open-confirm-custody-checkin')
             ->assertSee('Militar da cautela')
-            ->assertSee('Monitor da mesma cautela');
+            ->assertSee('Monitor da mesma cautela')
+            ->assertSee('Atenção: esta cautela tem mais 1 item')
+            ->assertSee('Devolver os 2 itens e continuar')
+            ->assertSee('Manter a cautela');
+    }
+
+    public function test_custody_with_a_single_item_has_no_warning_about_others(): void
+    {
+        app(CustodyService::class)->checkin($this->custody);
+        app(CustodyService::class)->create(
+            ['user_id' => $this->holder->id, 'checkout_date' => now()->toDateString()],
+            [$this->computer->id],
+        );
+
+        Livewire::test(Create::class, ['asset' => $this->computer->fresh()])
+            ->call('openCustodyCheckin')
+            ->assertDontSee('Atenção: esta cautela tem mais')
+            ->assertSee('Dar baixa e continuar');
     }
 
     public function test_refused_save_opens_the_checkin_and_the_form_continues_where_it_stopped(): void
