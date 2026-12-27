@@ -73,8 +73,13 @@ No corpo: chaves (`*_id`, `userId`, `assetIds`) são inteiros de registros exist
 | DELETE | `/api/assets/{asset}` | `api.assets.destroy` |
 
 - Listagem: filtros `search` (nome), `sector_id`, `category_id`, `per_page` (15).
+- `patrimony_number` é o BMP (patrimônio): opcional, aceito na criação e na alteração e devolvido na resposta. É gravado sem espaços nas pontas (vazio vira nulo) e não se repete entre ativos não excluídos (422 em `errors.patrimony_number`).
 - Criação exige `qr_code`, `name`, `category_id`, `sector_id` e `status` (`DISPONIVEL`, `EM_USO`, `MANUTENCAO`, `BAIXADO`, `EXTRAVIADO`). A coluna de texto `category` é preenchida a partir de `category_id`.
 - A resposta traz `category` como objeto (a categoria do ativo).
+
+### Campos imutáveis
+
+`name` (descrição), `patrimony_number` (BMP), `serial_number`, `brand`, `model` e `qr_code` vêm do sistema oficial. Depois de preenchidos não mudam: a tentativa responde 422 no próprio campo. Reenviar o mesmo valor é aceito, e um campo que ficou vazio pode ser preenchido uma vez (`assets.edit`). A API não faz correção de dado oficial.
 
 ## Categorias · Setores · Usuários
 

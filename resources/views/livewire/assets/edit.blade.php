@@ -66,47 +66,30 @@
                 @if($activeTab === 'dados')
                 <div class="p-6 text-gray-900">
                     <form wire:submit="save" class="space-y-6">
-                        <!-- Basic Info -->
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div>
-                                <x-input-label for="name" :value="__('Nome do Ativo / Descrição')" />
-                                <x-text-input wire:model="name" id="name" class="block mt-1 w-full" type="text" required autofocus />
-                                <x-input-error :messages="$errors->get('name')" class="mt-2" />
-                            </div>
+                        <!-- Dados oficiais: preenchidos, são só leitura (a trava é do modelo) -->
+                        <fieldset class="rounded-md border border-gray-200 p-4">
+                            <legend class="px-2 text-sm font-semibold text-fab-blue">{{ __('Dados do sistema oficial') }}</legend>
+                            <p class="mb-4 text-sm text-gray-500">{{ __('Depois de preenchidos, não mudam. O que ficou em branco pode ser preenchido uma vez.') }}</p>
 
-                            <div>
-                                <x-input-label for="qr_code" :value="__('Código QR')" />
-                                <x-text-input wire:model="qr_code" id="qr_code" class="block mt-1 w-full bg-gray-50" type="text" readonly />
-                                <x-input-error :messages="$errors->get('qr_code')" class="mt-2" />
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                @foreach([
+                                    'name' => 'Nome do Ativo / Descrição',
+                                    'qr_code' => 'Código QR',
+                                    'brand' => 'Marca',
+                                    'model' => 'Modelo',
+                                    'serial_number' => 'Número de Série',
+                                    'patrimony_number' => 'BMP (patrimônio)',
+                                ] as $field => $label)
+                                    <div wire:key="official-{{ $field }}">
+                                        <x-input-label :for="$field" :value="__($label)" />
+                                        <x-text-input wire:model="{{ $field }}" :id="$field" type="text"
+                                            :readonly="filled($asset->{$field})"
+                                            @class(['block mt-1 w-full', 'bg-gray-50' => filled($asset->{$field})]) />
+                                        <x-input-error :messages="$errors->get($field)" class="mt-2" />
+                                    </div>
+                                @endforeach
                             </div>
-
-                            <div>
-                                <x-input-label for="brand" :value="__('Marca')" />
-                                <x-text-input wire:model="brand" id="brand" class="block mt-1 w-full" type="text" />
-                                <x-input-error :messages="$errors->get('brand')" class="mt-2" />
-                            </div>
-
-                            <div>
-                                <x-input-label for="model" :value="__('Modelo')" />
-                                <x-text-input wire:model="model" id="model" class="block mt-1 w-full" type="text" />
-                                <x-input-error :messages="$errors->get('model')" class="mt-2" />
-                            </div>
-                        </div>
-
-                        <!-- Identification -->
-                        <div class="border-t pt-4 grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div>
-                                <x-input-label for="serial_number" :value="__('Número de Série')" />
-                                <x-text-input wire:model="serial_number" id="serial_number" class="block mt-1 w-full" type="text" />
-                                <x-input-error :messages="$errors->get('serial_number')" class="mt-2" />
-                            </div>
-
-                            <div>
-                                <x-input-label for="patrimony_number" :value="__('Número de Patrimônio')" />
-                                <x-text-input wire:model="patrimony_number" id="patrimony_number" class="block mt-1 w-full" type="text" />
-                                <x-input-error :messages="$errors->get('patrimony_number')" class="mt-2" />
-                            </div>
-                        </div>
+                        </fieldset>
 
                         <!-- Classification & Status -->
                         <div class="border-t pt-4 grid grid-cols-1 md:grid-cols-2 gap-6">

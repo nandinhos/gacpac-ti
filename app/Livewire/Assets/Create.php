@@ -6,6 +6,7 @@ use App\Enums\AssetStatus;
 use App\Models\Asset;
 use App\Models\Category;
 use App\Models\Sector;
+use App\Services\AssetService;
 use App\Support\InputRules;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
@@ -61,7 +62,7 @@ class Create extends Component
         $this->generateQrCode();
     }
 
-    public function save()
+    public function save(AssetService $service)
     {
         $this->authorize('create', Asset::class);
 
@@ -91,7 +92,7 @@ class Create extends Component
             'category_id.exists' => 'A categoria selecionada não existe.',
         ]);
 
-        Asset::create($validated);
+        $service->create($validated);
 
         return redirect()->route('assets.index');
     }

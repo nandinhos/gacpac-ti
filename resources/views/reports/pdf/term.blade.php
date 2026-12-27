@@ -25,7 +25,7 @@
     <table>
         <thead>
             <tr>
-                <th style="width: 15%">Patrimônio</th>
+                <th style="width: 15%">BMP (patrimônio)</th>
                 <th style="width: 35%">Descrição do Ativo</th>
                 <th style="width: 20%">Nº Série</th>
                 <th style="width: 15%">Estado</th>

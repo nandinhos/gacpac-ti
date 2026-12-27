@@ -4,13 +4,22 @@ namespace App\Models;
 
 use App\Enums\AssetStatus;
 use App\Traits\Auditable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class Asset extends Model
 {
     use Auditable, HasFactory, SoftDeletes;
+
+    /** Vêm do sistema oficial (o código interno está na etiqueta colada): preenchidos, não mudam. */
+    public const OFFICIAL_FIELDS = ['name', 'patrimony_number', 'serial_number', 'brand', 'model', 'qr_code'];
+
+    private const DUPLICATE_PATRIMONY = 'Este BMP (patrimônio) já está cadastrado em outro ativo.';
 
     protected $fillable = [
         // Identificação Principal
@@ -84,6 +93,71 @@ class Asset extends Model
                 $asset->category = Category::findOrFail($asset->category_id)->name;
             }
         });
+    }
+
+    /**
+     * A trava fica aqui, e não num evento, para valer também em `saveQuietly` e `withoutEvents`.
+     */
+    public function save(array $options = [])
+    {
+        if ($this->exists) {
+            $this->guardOfficialFields();
+        }
+
+        $this->guardUniquePatrimony();
+
+        try {
+            return parent::save($options);
+        } catch (UniqueConstraintViolationException $e) {
+            // Dois cadastros ao mesmo tempo passam pela consulta; quem decide é o índice.
+            if (! str_contains($e->getMessage(), 'assets_patrimony_number_unique')) {
+                throw $e;
+            }
+
+            throw ValidationException::withMessages(['patrimony_number' => self::DUPLICATE_PATRIMONY]);
+        }
+    }
+
+    private function guardOfficialFields(): void
+    {
+        $errors = [];
+
+        foreach (self::OFFICIAL_FIELDS as $field) {
+            if (! $this->isDirty($field)) {
+                continue;
+            }
+
+            $original = Str::trim((string) $this->getRawOriginal($field));
+
+            // Reenviar o mesmo valor (ou vazio sobre vazio) não é mudança: fica o que está gravado.
+            if (Str::trim((string) ($this->attributes[$field] ?? '')) === $original) {
+                $this->attributes[$field] = $this->getRawOriginal($field);
+            } elseif ($original !== '') {
+                $errors[$field] = 'Este dado vem do sistema oficial e não pode ser alterado.';
+            }
+        }
+
+        if ($errors) {
+            throw ValidationException::withMessages($errors);
+        }
+    }
+
+    private function guardUniquePatrimony(): void
+    {
+        // `deleted_at` entra porque restaurar um ativo também pode repetir o número.
+        if (! $this->patrimony_number || $this->trashed() || ($this->exists && ! $this->isDirty(['patrimony_number', 'deleted_at']))) {
+            return;
+        }
+
+        if (static::where('patrimony_number', $this->patrimony_number)->whereKeyNot($this->getKey())->exists()) {
+            throw ValidationException::withMessages(['patrimony_number' => self::DUPLICATE_PATRIMONY]);
+        }
+    }
+
+    /** O BMP é gravado sem espaços nas pontas; vazio vira nulo. */
+    protected function patrimonyNumber(): Attribute
+    {
+        return Attribute::set(fn (?string $value) => Str::trim((string) $value) ?: null);
     }
 
     public function sector()

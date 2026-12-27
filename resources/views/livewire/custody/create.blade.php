@@ -35,7 +35,7 @@
 
                 <!-- Search & Filter -->
                 <div class="mb-4">
-                    <x-text-input wire:model.live.debounce.300ms="searchAsset" placeholder="Buscar ativo por nome, patrimônio ou QR code..." class="w-full" />
+                    <x-text-input wire:model.live.debounce.300ms="searchAsset" placeholder="Buscar ativo por nome, BMP (patrimônio) ou QR code..." class="w-full" />
                 </div>
 
                 <!-- Assets Table -->
@@ -44,7 +44,7 @@
                         <x-slot name="head">
                             <x-ui.th class="w-10"><span class="sr-only">{{ __('Selecionar') }}</span></x-ui.th>
                             <x-ui.th>{{ __('Ativo') }}</x-ui.th>
-                            <x-ui.th>{{ __('Patrimônio') }}</x-ui.th>
+                            <x-ui.th>{{ __('BMP (patrimônio)') }}</x-ui.th>
                             <x-ui.th>{{ __('Localização') }}</x-ui.th>
                         </x-slot>
 
@@ -57,7 +57,7 @@
                                     <div class="font-medium text-gray-900">{{ $asset->name }}</div> <x-ui.demo-badge :record="$asset" />
                                     <div class="text-xs">{{ $asset->qr_code }}</div>
                                 </x-ui.td>
-                                <x-ui.td label="Patrimônio">{{ $asset->patrimony_number }}</x-ui.td>
+                                <x-ui.td label="BMP (patrimônio)">{{ $asset->patrimony_number }}</x-ui.td>
                                 <x-ui.td label="Localização">{{ $asset->location ?: $asset->sector?->name }}</x-ui.td>
                             </tr>
                         @empty

@@ -10,6 +10,7 @@ use App\Models\Asset;
 use App\Models\Category;
 use App\Models\CustodyLog;
 use App\Models\MaintenanceRecord;
+use App\Models\Sector;
 use App\Models\User;
 use App\Services\CustodyService;
 use Illuminate\Database\QueryException;
@@ -303,10 +304,11 @@ class CustodyRulesTest extends TestCase
 
         // Os demais dados continuam editáveis durante a cautela
         Livewire::test(Assets\Edit::class, ['asset' => $asset->fresh()])
-            ->set('name', 'Nome pela tela')->call('save')->assertHasNoErrors();
-        $this->assertSame('Nome pela tela', $asset->fresh()->name);
-        $this->putJson("/api/assets/{$asset->id}", ['name' => 'Nome pela API', 'status' => 'EM_USO'])->assertOk();
-        $this->assertSame('Nome pela API', $asset->fresh()->name);
+            ->set('location', 'Sala pela tela')->call('save')->assertHasNoErrors();
+        $this->assertSame('Sala pela tela', $asset->fresh()->location);
+        $sector = Sector::factory()->create();
+        $this->putJson("/api/assets/{$asset->id}", ['sector_id' => $sector->id, 'status' => 'EM_USO'])->assertOk();
+        $this->assertSame($sector->id, $asset->fresh()->sector_id);
         $this->assertHeld($asset);
 
         app(CustodyService::class)->checkin($custody);
@@ -320,7 +322,7 @@ class CustodyRulesTest extends TestCase
         $form = Livewire::test(Assets\Edit::class, ['asset' => $asset]);
         $this->open($asset);
 
-        $form->set('name', 'Outro nome')->call('save')->assertHasErrors('status');
+        $form->set('location', 'Outra sala')->call('save')->assertHasErrors('status');
 
         $this->assertHeld($asset);
     }

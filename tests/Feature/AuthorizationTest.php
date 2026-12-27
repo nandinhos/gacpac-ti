@@ -125,18 +125,19 @@ class AuthorizationTest extends TestCase
         $asset = Asset::factory()->create(['name' => 'Original', 'status' => AssetStatus::DISPONIVEL, 'condition' => 'BOM', 'category_id' => Category::factory()]);
 
         $test = $this->callAs($role, Assets\Edit::class, ['asset' => $asset], fn ($test) => $test
-            ->set('name', 'Alterado')
+            ->set('notes', 'Alterado')
             ->call('save'));
 
         if ($role === 'operator') {
             $test->assertHasNoErrors();
-            $this->assertSame('Alterado', $asset->fresh()->name);
+            $this->assertSame('Alterado', $asset->fresh()->notes);
 
             return;
         }
 
         $test->assertForbidden();
         $this->assertSame('Original', $asset->fresh()->name);
+        $this->assertNotSame('Alterado', $asset->fresh()->notes);
     }
 
     #[DataProvider('roles')]

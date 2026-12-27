@@ -15,6 +15,7 @@ class AssetResource extends JsonResource
             'model' => $this->model,
             'brand' => $this->brand,
             'serial_number' => $this->serial_number,
+            'patrimony_number' => $this->patrimony_number,
             'qr_code' => $this->qr_code,
             'status' => $this->status,
             'category_id' => $this->category_id,

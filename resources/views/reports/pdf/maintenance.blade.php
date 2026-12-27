@@ -33,7 +33,7 @@
                     <td>
                         {{ $record->asset->name ?? 'N/A' }}
                         <br>
-                        <span style="font-size: 8pt; color: #666;">{{ $record->asset->patrimony_number ?? '' }}</span>
+                        <span style="font-size: 8pt; color: #666;">{{ $record->asset?->patrimony_number ? 'BMP (patrimônio): '.$record->asset->patrimony_number : '' }}</span>
                     </td>
                     <td>
                         @php

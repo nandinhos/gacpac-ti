@@ -70,7 +70,7 @@
                             <x-ui.th>{{ __('QR Code') }}</x-ui.th>
                             <x-ui.th>{{ __('Nome') }}</x-ui.th>
                             <x-ui.th>{{ __('Nº Série') }}</x-ui.th>
-                            <x-ui.th>{{ __('Patrimônio') }}</x-ui.th>
+                            <x-ui.th>{{ __('BMP (patrimônio)') }}</x-ui.th>
                         </x-slot>
 
                         @forelse($custodyLog->assets as $index => $asset)
@@ -79,7 +79,7 @@
                                 <x-ui.td label="QR Code"><span class="font-mono text-gray-900">{{ $asset->qr_code }}</span></x-ui.td>
                                 <x-ui.td label="Nome"><span class="text-gray-900">{{ $asset->name }}</span> <x-ui.demo-badge :record="$asset" /></x-ui.td>
                                 <x-ui.td label="Nº Série"><span class="font-mono">{{ $asset->serial_number ?? '-' }}</span></x-ui.td>
-                                <x-ui.td label="Patrimônio">{{ $asset->patrimony_number ?? '-' }}</x-ui.td>
+                                <x-ui.td label="BMP (patrimônio)">{{ $asset->patrimony_number ?? '-' }}</x-ui.td>
                             </tr>
                         @empty
                             <x-ui.empty-row :colspan="5" message="Nenhum ativo nesta cautela." />

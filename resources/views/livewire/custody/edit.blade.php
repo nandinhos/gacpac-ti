@@ -51,7 +51,7 @@
                                     <x-secondary-button wire:key="avail-{{ $avail->id }}" wire:click="addAsset({{ $avail->id }})" class="w-full justify-between gap-4 text-left !normal-case !tracking-normal !border-0 !shadow-none">
                                         <span>
                                             <span class="block text-sm font-medium text-gray-900">{{ $avail->name }}</span>
-                                            <span class="block text-xs font-normal text-gray-500">{{ $avail->patrimony_number }}</span>
+                                            @if($avail->patrimony_number)<span class="block text-xs font-normal text-gray-500">BMP (patrimônio): {{ $avail->patrimony_number }}</span>@endif
                                         </span>
                                         <span class="text-fab-blue">{{ __('Adicionar') }}</span>
                                     </x-secondary-button>
@@ -69,7 +69,7 @@
                 <x-slot name="head">
                     <x-ui.th>{{ __('Nome') }}</x-ui.th>
                     <x-ui.th>{{ __('QR Code') }}</x-ui.th>
-                    <x-ui.th>{{ __('Patrimônio') }}</x-ui.th>
+                    <x-ui.th>{{ __('BMP (patrimônio)') }}</x-ui.th>
                     @if(!$checkin_date)
                         <x-ui.th align="right">{{ __('Ação') }}</x-ui.th>
                     @endif
@@ -79,7 +79,7 @@
                     <tr wire:key="asset-{{ $asset->id }}">
                         <x-ui.td label="Nome"><span class="font-medium text-gray-900">{{ $asset->name }}</span> <x-ui.demo-badge :record="$asset" /></x-ui.td>
                         <x-ui.td label="QR Code">{{ $asset->qr_code }}</x-ui.td>
-                        <x-ui.td label="Patrimônio">{{ $asset->patrimony_number }}</x-ui.td>
+                        <x-ui.td label="BMP (patrimônio)">{{ $asset->patrimony_number }}</x-ui.td>
                         @if(!$checkin_date)
                             <x-ui.td actions>
                                 <x-danger-button type="button" wire:click="removeAsset({{ $asset->id }})">{{ __('Remover') }}</x-danger-button>

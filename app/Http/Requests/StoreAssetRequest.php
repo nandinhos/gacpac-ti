@@ -72,7 +72,7 @@ class StoreAssetRequest extends FormRequest
             'sector_id.required' => 'O setor é obrigatório.',
             'sector_id.exists' => 'O setor selecionado não existe.',
             'serial_number.unique' => 'Este número de série já está cadastrado.',
-            'patrimony_number.unique' => 'Este número de patrimônio já está cadastrado.',
+            'patrimony_number.unique' => 'Este BMP (patrimônio) já está cadastrado.',
             'acquisition_date.before_or_equal' => 'A data de aquisição não pode ser futura.',
             'warranty_expiry.after' => 'A data de vencimento da garantia deve ser posterior à data de aquisição.',
             'purchase_value.min' => 'O valor de compra deve ser positivo.',

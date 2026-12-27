@@ -60,7 +60,7 @@
     <table class="items-table">
         <thead>
             <tr>
-                <th>Patrimônio</th>
+                <th>BMP (patrimônio)</th>
                 <th>Nome</th>
                 <th>Serial/QR</th>
                 <th>Setor Origem</th>
@@ -83,7 +83,7 @@
     <table class="items-table">
         <thead>
             <tr>
-                <th>Patrimônio</th>
+                <th>BMP (patrimônio)</th>
                 <th>Nome</th>
                 <th>Serial/QR</th>
                 <th>Setor Origem</th>

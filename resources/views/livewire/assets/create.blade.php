@@ -44,7 +44,7 @@
                             </div>
 
                             <div>
-                                <x-input-label for="patrimony_number" :value="__('Número de Patrimônio')" />
+                                <x-input-label for="patrimony_number" :value="__('BMP (patrimônio)')" />
                                 <x-text-input wire:model="patrimony_number" id="patrimony_number" class="block mt-1 w-full" type="text" />
                                 <x-input-error :messages="$errors->get('patrimony_number')" class="mt-2" />
                             </div>

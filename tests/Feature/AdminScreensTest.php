@@ -246,7 +246,7 @@ class AdminScreensTest extends TestCase
     public function audit_events_and_roles_have_portuguese_labels_and_keep_the_stored_value(): void
     {
         $asset = Asset::factory()->create();
-        $asset->update(['name' => 'Outro']);
+        $asset->update(['location' => 'Outro']);
         $asset->delete();
 
         Livewire::test(AuditLogs::class)

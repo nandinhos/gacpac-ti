@@ -259,7 +259,7 @@ class InvalidInputRoutesTest extends TestCase
     private function knownFields(): array
     {
         return [
-            'military_id', 'password', 'qr_code', 'name', 'model', 'brand', 'serial_number', 'category_id', 'sector_id',
+            'military_id', 'password', 'qr_code', 'name', 'model', 'brand', 'serial_number', 'patrimony_number', 'category_id', 'sector_id',
             'status', 'description', 'email', 'type', 'date', 'performed_by', 'cost', 'next_maintenance_date', 'notes',
             'is_upgrade', 'parts_replaced', 'userId', 'checkoutDate', 'assetIds', 'termUrl', 'signedTermUrl',
             'commission_number', 'start_date', 'responsible_user_id', 'is_commission', 'selected_members', 'justification',

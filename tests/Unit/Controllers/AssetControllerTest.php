@@ -112,19 +112,20 @@ class AssetControllerTest extends TestCase
         $sector = Sector::factory()->create();
         $asset = Asset::factory()->create(['sector_id' => $sector->id, 'category_id' => $category->id]);
 
+        $newSector = Sector::factory()->create();
         $updateData = [
-            'name' => 'Notebook Dell Atualizado',
+            'sector_id' => $newSector->id,
             'status' => 'MANUTENCAO',
         ];
 
         $response = $this->putJson("/api/assets/{$asset->id}", $updateData);
 
         $response->assertStatus(200)
-            ->assertJsonPath('data.name', 'Notebook Dell Atualizado');
+            ->assertJsonPath('data.sector_id', $newSector->id);
 
         $this->assertDatabaseHas('assets', [
             'id' => $asset->id,
-            'name' => 'Notebook Dell Atualizado',
+            'sector_id' => $newSector->id,
             'status' => 'MANUTENCAO',
         ]);
     }

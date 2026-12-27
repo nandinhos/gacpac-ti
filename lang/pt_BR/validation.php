@@ -139,7 +139,7 @@ return [
         'selectedAssets' => 'ativos selecionados',
         'checkout_date' => 'data de saída',
         'notes' => 'observações',
-        'patrimony_number' => 'número de patrimônio',
+        'patrimony_number' => 'BMP (patrimônio)',
         'serial_number' => 'número de série',
         'brand' => 'marca',
         'model' => 'modelo',

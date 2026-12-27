@@ -73,13 +73,13 @@ class AssetModuleTest extends TestCase
 
         Livewire::actingAs($user)
             ->test(Edit::class, ['asset' => $asset])
-            ->set('name', 'Updated Name')
+            ->set('location', 'Sala 12')
             ->call('save')
             ->assertRedirect(route('assets.edit', ['asset' => $asset, 'tab' => 'dados']));
 
         $this->assertDatabaseHas('assets', [
             'id' => $asset->id,
-            'name' => 'Updated Name',
+            'location' => 'Sala 12',
         ]);
     }
 

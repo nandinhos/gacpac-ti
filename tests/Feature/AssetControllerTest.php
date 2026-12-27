@@ -109,8 +109,9 @@ class AssetControllerTest extends TestCase
         $sector = Sector::factory()->create();
         $asset = Asset::factory()->create(['sector_id' => $sector->id, 'category_id' => $category->id]);
 
+        $newSector = Sector::factory()->create();
         $updateData = [
-            'name' => 'Updated Name',
+            'sector_id' => $newSector->id,
             'status' => 'MANUTENCAO',
         ];
 
@@ -125,7 +126,7 @@ class AssetControllerTest extends TestCase
 
         $this->assertDatabaseHas('assets', [
             'id' => $asset->id,
-            'name' => 'Updated Name',
+            'sector_id' => $newSector->id,
             'status' => 'MANUTENCAO',
         ]);
     }

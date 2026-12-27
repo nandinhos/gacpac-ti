@@ -18,7 +18,7 @@
     <table>
         <thead>
             <tr>
-                <th style="width: 10%">Patrimônio</th>
+                <th style="width: 10%">BMP (patrimônio)</th>
                 <th style="width: 30%">Ativo / Descrição</th>
                 <th style="width: 15%">Categoria</th>
                 <th style="width: 15%">Localização</th>

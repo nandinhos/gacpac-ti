@@ -44,7 +44,7 @@
                     </x-ui.td>
                     <x-ui.td label="Ident.">
                         <div class="text-xs">SN: {{ $asset->serial_number ?? 'N/A' }}</div>
-                        <div class="text-xs">Pat: {{ $asset->patrimony_number ?? 'N/A' }}</div>
+                        <div class="text-xs">BMP (patrimônio): {{ $asset->patrimony_number ?? 'N/A' }}</div>
                     </x-ui.td>
                     <x-ui.td label="Tipo">
                         <x-ui.badge color="blue">{{ $asset->type ?? '-' }}</x-ui.badge>
