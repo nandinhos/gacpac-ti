@@ -208,6 +208,16 @@ class CustodyItemReturnTest extends TestCase
             ->assertJsonPath('data.returned_asset_ids', [$this->notebook->id]);
     }
 
+    public function test_items_keep_their_number_on_the_term_after_a_return(): void
+    {
+        $this->giveBack($this->notebook);
+
+        foreach ([Show::class, PrintCautela::class] as $screen) {
+            Livewire::test($screen, ['custodyLog' => $this->custody->fresh()])
+                ->assertSeeInOrder(['01', 'Notebook devolvido', '02', 'Monitor que fica']);
+        }
+    }
+
     public function test_new_custody_brings_only_what_came_back_together(): void
     {
         $keyboard = $this->available('Teclado de outro dia');

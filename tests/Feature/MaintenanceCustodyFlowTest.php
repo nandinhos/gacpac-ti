@@ -206,6 +206,28 @@ class MaintenanceCustodyFlowTest extends TestCase
             ->assertSee('Ficou de fora, por não estar disponível: Monitor da mesma cautela');
     }
 
+    public function test_new_custody_comes_from_the_last_return_and_not_from_the_newest_custody(): void
+    {
+        $otherHolder = User::factory()->create();
+        $keyboard = $this->asset(['name' => 'Teclado']);
+        $service = app(CustodyService::class);
+        $service->returnAssets($this->custody, [$this->computer->id], 'Passa para outro militar');
+        $newer = $service->create(['user_id' => $otherHolder->id, 'checkout_date' => now()->toDateString()], [$this->computer->id, $keyboard->id]);
+
+        // Volta para uma cautela mais antiga que a última: vale quem devolveu por último.
+        $older = CustodyLog::factory()->create(['id' => $this->custody->id - 1, 'user_id' => $this->holder->id, 'checkin_date' => null]);
+        $this->travel(1)->minutes();
+        $service->returnAssets($newer, [$this->computer->id], 'Emprestado por engano');
+        $service->addAsset($older, $this->computer->id, 'Faltou na emissão');
+        $this->travel(1)->minutes();
+
+        $this->form()->call('openCustodyCheckin')->call('checkinCustody')->call('save')->assertHasNoErrors();
+
+        Livewire::test(Index::class, ['asset' => $this->computer->fresh()])
+            ->call('conclude')
+            ->assertSet('previousCustodyId', $older->id);
+    }
+
     public function test_old_return_does_not_offer_a_new_custody(): void
     {
         app(CustodyService::class)->checkin($this->custody);

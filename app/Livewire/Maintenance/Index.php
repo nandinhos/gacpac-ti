@@ -125,12 +125,15 @@ class Index extends Component
     }
 
     /**
-     * A última cautela só conta se o ativo foi devolvido pouco antes do registro: devolução antiga não pede outra.
+     * A última devolução só conta se o ativo foi devolvido pouco antes do registro: devolução antiga não pede outra.
      */
     private function custodyReturnedForMaintenance(): ?CustodyLog
     {
         $record = MaintenanceRecord::where('asset_id', $this->asset->id)->latest('id')->first();
-        $custody = $this->asset->custodyLogs()->latest('custody_logs.id')->first();
+        $custody = $this->asset->custodyLogs()
+            ->orderByRaw('coalesce(custody_assets.returned_at, custody_logs.checkin_date) desc nulls last')
+            ->latest('custody_logs.id')
+            ->first();
 
         // Cautela anterior à devolução por item só tem a data da baixa.
         $returnedAt = $custody?->pivot->returned_at ? Carbon::parse($custody->pivot->returned_at) : $custody?->checkin_date;

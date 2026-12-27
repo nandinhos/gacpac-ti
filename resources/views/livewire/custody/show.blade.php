@@ -73,7 +73,7 @@
                             <x-ui.th>{{ __('BMP (patrimônio)') }}</x-ui.th>
                         </x-slot>
 
-                        @forelse($custodyLog->assets as $index => $asset)
+                        @forelse($custodyLog->assets->sortBy('id')->values() as $index => $asset)
                             <tr wire:key="asset-{{ $asset->id }}">
                                 <x-ui.td label="#">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</x-ui.td>
                                 <x-ui.td label="QR Code"><span class="font-mono text-gray-900">{{ $asset->qr_code }}</span></x-ui.td>

@@ -102,7 +102,7 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach($custodyLog->assets as $index => $asset)
+                @foreach($custodyLog->assets->sortBy('id')->values() as $index => $asset)
                 <tr>
                     <td class="text-center font-bold">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</td>
                     <td class="font-mono text-sm">
