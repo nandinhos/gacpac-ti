@@ -116,7 +116,8 @@ CRUD padrão (`index/store/show/update/destroy`):
 | PUT | `/api/custody/{custodyLog}/checkin` | `api.custody.checkin` (devolução) |
 
 - Alteração: `notes` e `termUrl`. `signedTermUrl` é recusado (422): o termo assinado só muda pela tela, com justificativa. Cautela já baixada não é alterada (422).
-- Ativo em cautela aberta não muda de status nem é excluído por `/api/assets/{asset}` (422).
+- `assets` lista todos os itens da cautela; `returned_asset_ids` diz quais já foram devolvidos. A devolução de um item só é feita pela tela, com justificativa; `checkin` devolve os que restam.
+- Ativo em cautela aberta, ainda não devolvido, não muda de status nem é excluído por `/api/assets/{asset}` (422).
 
 ## Inventários (`InventoryRecordController`)
 

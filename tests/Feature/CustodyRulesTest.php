@@ -204,7 +204,9 @@ class CustodyRulesTest extends TestCase
         $busy = Asset::factory()->create(['status' => AssetStatus::BAIXADO]);
 
         Livewire::test(Custody\Edit::class, ['custodyLog' => $custody])
-            ->call('addAsset', $busy->id)
+            ->call('confirmAdd', $busy->id)
+            ->set('reason', 'Faltou na emissão')
+            ->call('addAsset')
             ->assertHasErrors('assetIds')
             ->assertSee('não estão mais disponíveis');
 
@@ -221,9 +223,10 @@ class CustodyRulesTest extends TestCase
         app(CustodyService::class)->checkin($custody);
         $second = $this->open($asset);
 
-        $edit->call('closeCustody')->assertHasErrors('custody');
-        $edit->call('removeAsset', $asset->id)->assertHasErrors('custody');
-        $edit->call('addAsset', $this->available()->id)->assertHasErrors('custody');
+        $reason = 'Tentativa repetida';
+        $edit->call('confirmClose')->set('reason', $reason)->call('closeCustody')->assertHasErrors('custody');
+        $edit->call('confirmReturn', $asset->id)->set('reason', $reason)->call('returnAsset')->assertHasErrors('custody');
+        $edit->call('confirmAdd', $this->available()->id)->set('reason', $reason)->call('addAsset')->assertHasErrors('custody');
         $show->set('checkinJustification', 'Devolução repetida')->call('performCheckin')
             ->assertHasErrors('custody')
             ->assertSee('Esta cautela já foi baixada.');

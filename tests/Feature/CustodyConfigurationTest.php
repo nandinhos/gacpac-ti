@@ -71,7 +71,7 @@ class CustodyConfigurationTest extends TestCase
         $second = $this->computer(['ARMAZENAMENTO' => 'SSD 480 GB']);
 
         $custody = $this->open($first);
-        app(CustodyService::class)->addAsset($custody, $second->id);
+        app(CustodyService::class)->addAsset($custody, $second->id, 'Faltou na emissão');
 
         $this->assertEquals(['PROCESSADOR' => 'Core i5', 'MEMORIA' => '16 GB DDR4'], $this->stored($custody, $first));
         $this->assertEquals(['ARMAZENAMENTO' => 'SSD 480 GB'], $this->stored($custody, $second));

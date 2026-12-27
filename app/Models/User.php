@@ -129,7 +129,8 @@ class User extends Authenticatable
     {
         return Asset::whereHas('custodyLogs', function ($query) {
             $query->where('user_id', $this->id)
-                ->whereNull('checkin_date');
+                ->whereNull('checkin_date')
+                ->whereNull('custody_assets.returned_at');
         });
     }
 

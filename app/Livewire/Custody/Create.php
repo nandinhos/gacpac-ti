@@ -36,29 +36,38 @@ class Create extends Component
         $this->authorize('create', CustodyLog::class);
 
         $this->checkout_date = date('Y-m-d');
-        $this->fillFromPrevious(request()->query('anterior'));
+        $this->fillFromPrevious(request()->query('anterior'), request()->query('ativo'));
     }
 
     /**
-     * Cautela nova depois de uma devolução: mesmo militar e os itens dela que estão disponíveis.
+     * Cautela nova depois de uma devolução: mesmo militar e o que voltou junto com o ativo. Sem o
+     * ativo, só de cautela já baixada, com todos os itens dela.
      */
-    private function fillFromPrevious(mixed $id): void
+    private function fillFromPrevious(mixed $id, mixed $assetId): void
     {
-        $previous = is_string($id) || is_int($id)
-            ? CustodyLog::closed()->with('assets')->find(filter_var($id, FILTER_VALIDATE_INT) ?: 0)
-            : null;
+        $toId = fn (mixed $value) => is_scalar($value) ? (filter_var($value, FILTER_VALIDATE_INT) ?: 0) : 0;
+        $previous = CustodyLog::with('assets')->find($toId($id));
 
         if (! $previous || auth()->user()->cannot('view', $previous)) {
             return;
         }
 
-        [$available, $unavailable] = $previous->assets->sortBy('id')->partition(fn (Asset $asset) => $asset->status === AssetStatus::DISPONIVEL);
+        $returnedAt = $previous->assets->find($toId($assetId))?->pivot->returned_at;
+
+        if (! $returnedAt && ! $previous->checkin_date) {
+            return;
+        }
+
+        $items = $returnedAt ? $previous->assets->where('pivot.returned_at', $returnedAt) : $previous->assets;
+        [$available, $unavailable] = $items->sortBy('id')->partition(fn (Asset $asset) => $asset->status === AssetStatus::DISPONIVEL);
 
         $this->user_id = $previous->user_id;
         $this->selectedAssets = $available->pluck('id')->values()->all();
         $this->unavailableNames = $unavailable->pluck('name')->values()->all();
         $this->previousNumber = $previous->cautela_number;
-        $this->notes = "Substitui a cautela {$previous->cautela_number}.";
+        $this->notes = $previous->checkin_date
+            ? "Substitui a cautela {$previous->cautela_number}."
+            : "Itens devolvidos da cautela {$previous->cautela_number}, que continua aberta com os demais.";
     }
 
     public function getAvailableAssetsProperty()

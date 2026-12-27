@@ -6,13 +6,13 @@
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                             <p class="font-medium">Este ativo está em uma cautela aberta.</p>
-                            <p>{{ $openCustody->cautela_number }}, com {{ trim($openCustody->user?->rank.' '.$openCustody->user?->name) ?: 'usuário não encontrado' }}. Para registrar a manutenção, dê baixa na cautela. Depois de concluir, emita uma cautela nova.</p>
+                            <p>{{ $openCustody->cautela_number }}, com {{ trim($openCustody->user?->rank.' '.$openCustody->user?->name) ?: 'usuário não encontrado' }}. Para registrar a manutenção, registre a devolução deste ativo. Os outros itens podem continuar com o militar.</p>
                             @cannot('update', $openCustody)
-                                <p class="mt-1">Você não tem permissão para dar baixa: peça a quem cuida das cautelas.</p>
+                                <p class="mt-1">Você não tem permissão para registrar a devolução: peça a quem cuida das cautelas.</p>
                             @endcannot
                         </div>
                         @can('update', $openCustody)
-                            <x-secondary-button type="button" wire:click="openCustodyCheckin" class="shrink-0 justify-center">{{ __('Dar baixa na cautela') }}</x-secondary-button>
+                            <x-secondary-button type="button" wire:click="openCustodyCheckin" class="shrink-0 justify-center">{{ __('Registrar devolução') }}</x-secondary-button>
                         @endcan
                     </div>
                 </x-ui.alert>
@@ -151,33 +151,46 @@
             @can('custody.edit')
             <x-confirm-modal
                 id="custody-checkin"
-                title="Dar baixa na cautela"
-                message="A cautela será encerrada. O que você já preencheu na manutenção continua na tela."
+                title="Registrar devolução"
+                message="O que você já preencheu na manutenção continua na tela."
                 cancelText="Manter a cautela"
                 confirmColor="green"
             >
                 <x-slot name="body">
                     @if($checkinCustody)
                         <p class="text-sm text-gray-700"><span class="font-medium">{{ $checkinCustody->cautela_number }}</span>, com {{ trim($checkinCustody->user?->rank.' '.$checkinCustody->user?->name) ?: 'usuário não encontrado' }}</p>
+                        @php($others = $checkinCustody->heldAssets->where('id', '!=', $asset->id)->sortBy('id'))
+                        @php($returning = $others->whereIn('id', $returnIds)->count())
                         <p class="mt-3 text-sm font-medium text-gray-700">{{ __('Itens que serão devolvidos') }}</p>
-                        <ul class="mt-1 list-disc pl-5 text-sm text-gray-700">
-                            @foreach($checkinCustody->assets as $item)
-                                <li wire:key="devolve-{{ $item->id }}">{{ $item->name }} ({{ $item->qr_code }}){{ $item->is($asset) ? ': este ativo' : '' }}</li>
+                        <div class="mt-2 space-y-2 text-sm text-gray-700">
+                            <label class="flex items-start gap-2">
+                                <input type="checkbox" checked disabled class="mt-0.5 rounded border-gray-300 text-fab-blue opacity-60">
+                                <span>{{ $asset->name }} ({{ $asset->qr_code }}): este ativo</span>
+                            </label>
+                            @foreach($others as $item)
+                                <label wire:key="devolve-{{ $item->id }}" class="flex items-start gap-2">
+                                    <input type="checkbox" wire:model.live="returnIds" value="{{ $item->id }}" class="mt-0.5 rounded border-gray-300 text-fab-blue shadow-sm focus:ring-fab-blue">
+                                    <span>{{ $item->name }} ({{ $item->qr_code }})</span>
+                                </label>
                             @endforeach
-                        </ul>
-                        @if(($others = $checkinCustody->assets->count() - 1) > 0)
+                        </div>
+                        @if($others->isNotEmpty())
                             <x-ui.alert type="warning" class="mt-3">
-                                <p class="font-medium">Atenção: esta cautela tem mais {{ $others }} {{ $others === 1 ? 'item' : 'itens' }}.</p>
-                                <p class="mt-1">{{ $others === 1 ? 'Ele também será devolvido e ficará disponível' : 'Eles também serão devolvidos e ficarão disponíveis' }} para outra pessoa. Ao concluir a manutenção, emita a cautela nova: ela já vem com o militar e todos os itens, para ele assinar de novo.</p>
+                                <p class="font-medium">Atenção: esta cautela tem mais {{ $others->count() }} {{ $others->count() === 1 ? 'item' : 'itens' }}.</p>
+                                <p class="mt-1">{{ $returning === $others->count()
+                                    ? 'Tudo será devolvido e a cautela será baixada.'
+                                    : 'O que não estiver marcado continua com o militar, nesta mesma cautela.' }} Ao concluir a manutenção, emita uma cautela nova para o que foi devolvido, para ele assinar.</p>
                             </x-ui.alert>
+                        @else
+                            <p class="mt-3 text-sm text-gray-600">É o único item com o militar: a cautela será baixada. Ao concluir a manutenção, emita uma cautela nova.</p>
                         @endif
                     @endif
-                    <x-input-label for="checkinReason" :value="__('Motivo da baixa')" class="mt-4" />
+                    <x-input-label for="checkinReason" :value="__('Motivo da devolução')" class="mt-4" />
                     <x-textarea wire:model="checkinReason" id="checkinReason" rows="2" class="block mt-1 w-full" />
                     <x-input-error :messages="$errors->get('checkinReason')" class="mt-2" />
-                    <x-input-error :messages="$errors->get('custody')" class="mt-2" />
+                    <x-input-error :messages="[...$errors->get('custody'), ...$errors->get('assetIds'), ...$errors->get('reason')]" class="mt-2" />
                 </x-slot>
-                <x-primary-button type="button" wire:click="checkinCustody" wire:loading.attr="disabled" class="w-full justify-center sm:ml-3 sm:w-auto">{{ ($total = $checkinCustody?->assets->count()) > 1 ? "Devolver os {$total} itens e continuar" : __('Dar baixa e continuar') }}</x-primary-button>
+                <x-primary-button type="button" wire:click="checkinCustody" wire:loading.attr="disabled" class="w-full justify-center sm:ml-3 sm:w-auto">{{ ($returning ?? 0) > 0 ? 'Devolver os '.($returning + 1).' itens e continuar' : __('Devolver este item e continuar') }}</x-primary-button>
             </x-confirm-modal>
             @endcan
 </div>

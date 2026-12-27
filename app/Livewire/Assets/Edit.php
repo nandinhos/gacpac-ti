@@ -159,7 +159,7 @@ class Edit extends Component
             && $current->status !== AssetStatus::BAIXADO
             && $current->is_modified
             // Em cautela aberta a baixa é recusada: não adianta pedir a conferência.
-            && ! $current->custodyLogs()->open()->exists();
+            && ! $current->openCustodies()->exists();
     }
 
     private function persist(AssetService $service, array $data)

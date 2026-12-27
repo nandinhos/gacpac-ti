@@ -90,7 +90,9 @@ class CustodyModuleTest extends TestCase
 
         Livewire::actingAs($user)
             ->test(Edit::class, ['custodyLog' => $custody])
-            ->call('addAsset', $asset)
+            ->call('confirmAdd', $asset->id)
+            ->set('reason', 'Faltou na emissão')
+            ->call('addAsset')
             ->assertHasNoErrors();
 
         $this->assertTrue($custody->assets->contains($asset));
@@ -98,7 +100,7 @@ class CustodyModuleTest extends TestCase
     }
 
     #[Test]
-    public function can_remove_asset_from_open_custody()
+    public function can_return_asset_from_open_custody()
     {
         $user = $this->adminUser();
         $custody = CustodyLog::factory()->create();
@@ -107,10 +109,13 @@ class CustodyModuleTest extends TestCase
 
         Livewire::actingAs($user)
             ->test(Edit::class, ['custodyLog' => $custody])
-            ->call('removeAsset', $asset)
+            ->call('confirmReturn', $asset->id)
+            ->set('reason', 'Fim de uso')
+            ->call('returnAsset')
             ->assertHasNoErrors();
 
-        $this->assertFalse($custody->assets->contains($asset));
+        $this->assertTrue($custody->assets->contains($asset));
+        $this->assertSame(0, $custody->heldAssets()->count());
         $this->assertSame(AssetStatus::DISPONIVEL, $asset->fresh()->status);
         $this->assertNull($asset->fresh()->custodian_user_id);
     }
@@ -125,6 +130,7 @@ class CustodyModuleTest extends TestCase
 
         Livewire::actingAs($user)
             ->test(Edit::class, ['custodyLog' => $custody])
+            ->set('reason', 'Fim de uso')
             ->call('closeCustody')
             ->assertRedirect(route('custody.index'));
 

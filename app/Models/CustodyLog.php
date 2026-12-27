@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Traits\Auditable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 
 class CustodyLog extends Model
 {
@@ -66,8 +67,22 @@ class CustodyLog extends Model
     public function assets()
     {
         return $this->belongsToMany(Asset::class, 'custody_assets')
-            ->withPivot('configuration')
+            ->withPivot('configuration', 'returned_at', 'returned_by', 'return_reason', 'added_by', 'add_reason')
             ->withTimestamps();
+    }
+
+    /** Itens ainda em poder do militar, enquanto a cautela está aberta. */
+    public function heldAssets()
+    {
+        return $this->assets()->wherePivotNull('returned_at');
+    }
+
+    /** @return Collection<int, string> nome de quem devolveu ou incluiu itens, por id */
+    public function itemAuthors()
+    {
+        $ids = $this->assets()->get()->flatMap(fn (Asset $asset) => [$asset->pivot->returned_by, $asset->pivot->added_by])->filter()->unique();
+
+        return User::whereIn('id', $ids)->pluck('name', 'id');
     }
 
     // Scopes

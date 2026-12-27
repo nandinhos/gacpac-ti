@@ -108,11 +108,11 @@ class MaintenanceService
                 ]);
             }
 
-            if ($asset->custodyLogs()->open()->exists()) {
+            if ($asset->openCustodies()->exists()) {
                 throw ValidationException::withMessages([
                     'asset' => $upgrade
-                        ? 'Este ativo está em uma cautela aberta. Para o upgrade, registre a devolução (baixa da cautela), registre o upgrade e emita uma cautela nova, para o militar assinar pelo que recebe.'
-                        : 'Este ativo está em uma cautela aberta. Baixe a cautela ou remova o ativo dela antes de registrar a manutenção.',
+                        ? 'Este ativo está em uma cautela aberta. Para o upgrade, registre a devolução dele na cautela, registre o upgrade e emita uma cautela nova, para o militar assinar pelo que recebe.'
+                        : 'Este ativo está em uma cautela aberta. Registre a devolução dele na cautela antes de registrar a manutenção.',
                 ]);
             }
 
@@ -168,9 +168,9 @@ class MaintenanceService
                 ]);
             }
 
-            if ($locked->custodyLogs()->open()->exists()) {
+            if ($locked->openCustodies()->exists()) {
                 throw ValidationException::withMessages([
-                    'asset' => 'Este ativo está em uma cautela aberta. Baixe a cautela ou remova o ativo dela antes de concluir a manutenção.',
+                    'asset' => 'Este ativo está em uma cautela aberta. Registre a devolução dele na cautela antes de concluir a manutenção.',
                 ]);
             }
 

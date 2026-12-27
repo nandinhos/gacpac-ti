@@ -113,6 +113,12 @@
                     </td>
                     <td>
                         {{ $asset->name }}
+                        @if($asset->pivot->added_by)
+                            <div class="text-sm">Incluído em {{ $asset->pivot->created_at->format('d/m/Y') }}</div>
+                        @endif
+                        @if($asset->pivot->returned_at)
+                            <div class="text-sm"><strong>Devolvido em {{ \Illuminate\Support\Carbon::parse($asset->pivot->returned_at)->format('d/m/Y') }}</strong></div>
+                        @endif
                         @if($asset->pivot->configuration)
                             @php($configuration = json_decode($asset->pivot->configuration, true))
                             <div class="text-sm" style="margin-top: 4px;">
@@ -141,6 +147,18 @@
                     </td>
                     <td></td>
                 </tr>
+                @php($held = $custodyLog->assets->whereNull('pivot.returned_at'))
+                @if(! $custodyLog->checkin_date && $held->count() < $custodyLog->assets->count())
+                <tr class="bg-gray font-bold">
+                    <td colspan="4" class="text-right" style="padding: 12px;">
+                        AINDA COM O MILITAR: {{ $held->count() }}
+                    </td>
+                    <td class="text-right" style="padding: 12px;">
+                        R$ {{ number_format($held->sum('purchase_value') ?? 0, 2, ',', '.') }}
+                    </td>
+                    <td></td>
+                </tr>
+                @endif
             </tfoot>
         </table>
 

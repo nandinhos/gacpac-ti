@@ -122,7 +122,9 @@ class CustodyInventoryScreensTest extends TestCase
         $item = UncataloguedItem::factory()->create(['inventory_id' => $inventory->id]);
 
         Livewire::test(CustodyEdit::class, ['custodyLog' => $custody])
-            ->assertSeeHtml('open-confirm-close-modal')
+            ->call('confirmClose')
+            ->assertDispatched('open-confirm-close-modal')
+            ->set('reason', 'Fim de uso')
             ->call('closeCustody')
             ->assertDispatched('close-confirm-close-modal');
 

@@ -6,6 +6,7 @@ use App\Enums\AssetStatus;
 use App\Models\Asset;
 use App\Models\CustodyLog;
 use App\Services\CustodyService;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class Edit extends Component
@@ -21,6 +22,12 @@ class Edit extends Component
     public $checkout_date;
 
     public $checkin_date;
+
+    /** Item da janela aberta, seja para devolver, seja para incluir. */
+    #[Locked]
+    public ?int $itemId = null;
+
+    public string $reason = '';
 
     public function mount(CustodyLog $custodyLog)
     {
@@ -38,7 +45,9 @@ class Edit extends Component
 
     public function getAvailableAssetsProperty()
     {
+        // O que já passou por esta cautela só volta ao militar em uma cautela nova.
         return Asset::where('status', AssetStatus::DISPONIVEL)
+            ->whereNotIn('id', $this->custodyLog->assets()->select('assets.id'))
             ->where(function ($query) {
                 $query->whereLike('name', '%'.$this->searchAsset.'%')
                     ->orWhereLike('qr_code', '%'.$this->searchAsset.'%')
@@ -48,29 +57,72 @@ class Edit extends Component
             ->get();
     }
 
-    public function addAsset(Asset $asset, CustodyService $service)
+    public function confirmAdd(int $id): void
     {
-        $this->authorize('update', $this->custodyLog);
-
-        $service->addAsset($this->custodyLog, $asset->id);
-
-        $this->searchAsset = '';
+        $this->openReason('add-item', $id);
     }
 
-    public function removeAsset(Asset $asset, CustodyService $service)
+    public function confirmReturn(int $id): void
+    {
+        $this->openReason('return-item', $id);
+    }
+
+    public function confirmClose(): void
+    {
+        $this->openReason('close-modal');
+    }
+
+    private function openReason(string $modal, ?int $id = null): void
     {
         $this->authorize('update', $this->custodyLog);
 
-        $service->removeAsset($this->custodyLog, $asset->id);
+        $this->itemId = $id;
+        $this->reset('reason');
+        $this->resetValidation();
+        $this->dispatch("open-confirm-{$modal}");
+    }
+
+    public function addAsset(CustodyService $service): void
+    {
+        $this->authorize('update', $this->custodyLog);
+
+        $service->addAsset($this->custodyLog, (int) $this->itemId, $this->reason);
+
+        $this->reset('itemId', 'reason', 'searchAsset');
+        $this->dispatch('close-confirm-add-item');
+        session()->flash('message', 'Item incluído na cautela. Imprima o termo de novo para o militar assinar.');
+    }
+
+    public function returnAsset(CustodyService $service)
+    {
+        $this->authorize('update', $this->custodyLog);
+
+        $custody = $service->returnAssets($this->custodyLog, [$this->itemId], $this->reason);
+
+        $this->reset('itemId', 'reason');
+        $this->dispatch('close-confirm-return-item');
+
+        if ($custody->checkin_date) {
+            session()->flash('message', 'Último item devolvido: a cautela foi baixada.');
+
+            return redirect()->route('custody.show', $custody);
+        }
+
+        session()->flash('message', 'Item devolvido. Os outros continuam com o militar.');
     }
 
     public function closeCustody(CustodyService $service)
     {
         $this->authorize('update', $this->custodyLog);
 
-        $this->dispatch('close-confirm-close-modal');
+        $this->validate(['reason' => ['required', 'string', 'min:5', 'max:1000']], [
+            'reason.required' => 'Informe a justificativa.',
+            'reason.min' => 'A justificativa deve ter pelo menos 5 caracteres.',
+            'reason.max' => 'A justificativa deve ter no máximo 1000 caracteres.',
+        ]);
+        $service->checkin($this->custodyLog, $this->reason);
 
-        $service->checkin($this->custodyLog);
+        $this->dispatch('close-confirm-close-modal');
 
         return redirect()->route('custody.index');
     }
@@ -78,7 +130,10 @@ class Edit extends Component
     public function render()
     {
         return view('livewire.custody.edit', [
-            'assets' => $this->custodyLog->assets()->get(), // Ensure fresh list
+            'assets' => $assets = $this->custodyLog->assets()->orderBy('assets.id')->get(), // Ensure fresh list
+            'heldCount' => $assets->whereNull('pivot.returned_at')->count(),
+            'authors' => $this->custodyLog->itemAuthors(),
+            'item' => $this->itemId ? Asset::find($this->itemId) : null,
             'availableAssets' => $this->availableAssets,
         ])->layout('layouts.sgaiti');
     }

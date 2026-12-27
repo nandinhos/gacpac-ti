@@ -216,7 +216,13 @@ class Asset extends Model
 
     public function custodyLogs()
     {
-        return $this->belongsToMany(CustodyLog::class, 'custody_assets');
+        return $this->belongsToMany(CustodyLog::class, 'custody_assets')->withPivot('returned_at');
+    }
+
+    /** Cautela aberta em que o ativo ainda está com o militar: devolvido, ele não consta mais como preso a ela. */
+    public function openCustodies()
+    {
+        return $this->custodyLogs()->open()->wherePivotNull('returned_at');
     }
 
     public function configurationChanges()

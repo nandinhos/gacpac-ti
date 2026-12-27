@@ -409,6 +409,18 @@ class DemoDataService
                     : "Cautela de exemplo #{$row->custody} contém o ativo real #{$row->asset}.";
             });
 
+        DB::table('custody_assets')
+            ->join('custody_logs', 'custody_logs.id', '=', 'custody_assets.custody_log_id')
+            ->where('custody_logs.is_demo', false)
+            ->where(fn ($query) => $query->whereIn('returned_by', $this->demoIds('users'))
+                ->orWhereIn('added_by', $this->demoIds('users')))
+            ->orderBy('custody_logs.id')
+            ->distinct()
+            ->pluck('custody_logs.id')
+            ->each(function (int $id) use (&$conflicts) {
+                $conflicts[] = "Cautela #{$id} teve item devolvido ou incluído por um usuário de exemplo.";
+            });
+
         DB::table('inventory_assets')
             ->join('inventory_records', 'inventory_records.id', '=', 'inventory_assets.inventory_id')
             ->where('inventory_records.is_demo', false)

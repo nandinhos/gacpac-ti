@@ -2,7 +2,7 @@ import { novoAtivo } from './apoio/ativo.mjs';
 import { imagem } from './apoio/imagem.mjs';
 
 export default {
-  nome: 'upgrade de ativo em cautela: baixa na mesma tela e cautela nova preenchida',
+  nome: 'upgrade de ativo em cautela: devolve só ele na mesma tela e cautela nova preenchida',
   papel: 'operador',
   async executar({ page, foto, confere }) {
     const computador = await novoAtivo(page, `Notebook cautelado ${Date.now()}`);
@@ -32,11 +32,17 @@ export default {
     await page.locator('[data-previa="photosAfter"] img').waitFor();
     await page.getByRole('button', { name: 'Registrar Manutenção' }).click();
 
-    const confirma = page.getByRole('button', { name: 'Devolver os 2 itens e continuar' });
+    const confirma = page.getByRole('button', { name: 'Devolver este item e continuar' });
     await confirma.waitFor();
     const janela = page.locator('[aria-labelledby="custody-checkin-title"]');
-    confere((await janela.innerText()).includes(outro.nome), 'a janela não avisa que o outro item também será devolvido');
+    confere((await janela.innerText()).includes(outro.nome), 'a janela não mostra o outro item da cautela');
     confere((await janela.innerText()).includes('Atenção: esta cautela tem mais 1 item'), 'falta o alerta de que há mais itens');
+    const junto = janela.getByLabel(new RegExp(outro.nome));
+    confere(!(await junto.isChecked()), 'o outro item veio marcado para devolver');
+    await junto.check();
+    await janela.getByRole('button', { name: 'Devolver os 2 itens e continuar' }).waitFor();
+    await junto.uncheck();
+    await confirma.waitFor();
     confere(await janela.getByRole('button', { name: 'Manter a cautela' }).isVisible(), 'falta a opção de manter a cautela');
     confere(await page.inputValue('#checkinReason') === 'Devolução para upgrade', 'o motivo não veio sugerido');
     await page.waitForTimeout(500); // fim da animação de abertura
@@ -70,12 +76,36 @@ export default {
     await page.waitForURL(u => u.pathname === '/custody/create');
     await page.waitForLoadState('networkidle');
     confere(await page.inputValue('#user_id') === militar, 'a cautela nova não trouxe o militar');
-    await page.getByText(/2 itens\s+selecionado/).waitFor();
+    await page.getByText(/1 item\s+selecionado/).waitFor();
     await foto('cautela-nova-preenchida');
     await page.getByRole('button', { name: 'Criar Cautela' }).click();
     await page.waitForURL(u => u.pathname !== '/custody/create');
 
     await page.goto('/custody', { waitUntil: 'networkidle' });
-    confere(await page.locator('tr[wire\\:key^="custody-"]').filter({ hasText: computador.nome }).count() === 2, 'faltou a cautela nova ao lado da baixada');
+    const linhas = page.locator('tr[wire\\:key^="custody-"]').filter({ hasText: computador.nome });
+    confere(await linhas.count() === 2, 'faltou a cautela nova ao lado da anterior');
+    const anterior = linhas.filter({ hasText: outro.nome });
+    confere((await anterior.innerText()).includes('1 com o militar'), 'a lista não mostra que um item continua com o militar');
+
+    // Retificação pela própria cautela: inclui um item que faltou e devolve o que restava.
+    await anterior.getByRole('link', { name: 'Detalhes' }).click();
+    await page.getByText('Devolução para upgrade').waitFor();
+    await foto('cautela-com-item-devolvido');
+    await page.getByRole('link', { name: 'Devolver ou incluir item' }).click();
+    await page.waitForURL(u => u.pathname.endsWith('/edit'));
+    await page.waitForLoadState('networkidle');
+    await page.locator('tr').filter({ hasText: outro.nome }).getByRole('button', { name: 'Devolver' }).click();
+    const devolve = page.locator('[aria-labelledby="return-item-title"]');
+    await devolve.getByText('Este é o último item com o militar').waitFor();
+    await devolve.getByRole('button', { name: 'Confirmar devolução' }).click();
+    await devolve.getByText('Informe a justificativa.').waitFor();
+    await page.waitForTimeout(500);
+    await foto('devolver-exige-justificativa');
+    await page.fill('#return_reason', 'Fim de uso');
+    await devolve.getByRole('button', { name: 'Confirmar devolução' }).click();
+    await page.getByText('Último item devolvido: a cautela foi baixada.').waitFor();
+    await foto('cautela-baixada-pelo-ultimo-item');
+    await page.goto(page.url() + '/print', { waitUntil: 'networkidle' });
+    await foto('termo-com-devolucoes');
   },
 };

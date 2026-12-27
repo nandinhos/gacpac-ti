@@ -166,6 +166,6 @@ class Show extends Component
 
     public function render()
     {
-        return view('livewire.custody.show')->layout('layouts.sgaiti');
+        return view('livewire.custody.show', ['authors' => $this->custodyLog->itemAuthors()])->layout('layouts.sgaiti');
     }
 }

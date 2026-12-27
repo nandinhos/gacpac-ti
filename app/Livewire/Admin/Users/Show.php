@@ -43,7 +43,7 @@ class Show extends Component
 
         // Busca os logs de cautela abertos com seus ativos
         $custodyLogs = $this->user->custodyLogs()
-            ->with(['assets.assetCategory'])
+            ->with(['assets' => fn ($query) => $query->wherePivotNull('returned_at')->with('assetCategory')])
             ->whereNull('checkin_date')
             ->get();
 

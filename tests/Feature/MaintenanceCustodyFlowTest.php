@@ -69,13 +69,17 @@ class MaintenanceCustodyFlowTest extends TestCase
     {
         Livewire::test(Create::class, ['asset' => $this->computer->fresh()])
             ->assertSee($this->custody->cautela_number)
-            ->assertSee('Dar baixa na cautela')
+            ->assertSee('Registrar devolução')
             ->call('openCustodyCheckin')
             ->assertDispatched('open-confirm-custody-checkin')
             ->assertSee('Militar da cautela')
             ->assertSee('Monitor da mesma cautela')
             ->assertSee('Atenção: esta cautela tem mais 1 item')
+            ->assertSet('returnIds', [])
+            ->assertSee('Devolver este item e continuar')
+            ->set('returnIds', [(string) $this->monitor->id])
             ->assertSee('Devolver os 2 itens e continuar')
+            ->assertSee('Tudo será devolvido e a cautela será baixada.')
             ->assertSee('Manter a cautela');
     }
 
@@ -90,7 +94,7 @@ class MaintenanceCustodyFlowTest extends TestCase
         Livewire::test(Create::class, ['asset' => $this->computer->fresh()])
             ->call('openCustodyCheckin')
             ->assertDontSee('Atenção: esta cautela tem mais')
-            ->assertSee('Dar baixa e continuar');
+            ->assertSee('É o único item com o militar');
     }
 
     public function test_refused_save_opens_the_checkin_and_the_form_continues_where_it_stopped(): void
@@ -103,13 +107,14 @@ class MaintenanceCustodyFlowTest extends TestCase
             ->call('checkinCustody')
             ->assertHasNoErrors()
             ->assertDispatched('close-confirm-custody-checkin')
-            ->assertSee('Cautela '.$this->custody->cautela_number.' baixada')
+            ->assertSee('A cautela '.$this->custody->cautela_number.' continua aberta com 1 item.')
             ->assertSet('description', 'Troca de memória')
             ->assertSet('values.MEMORIA', '32 GB');
 
-        $this->assertNotNull($this->custody->fresh()->checkin_date);
-        $this->assertStringContainsString('Devolução para upgrade', $this->custody->fresh()->notes);
-        $this->assertSame(AssetStatus::DISPONIVEL, $this->monitor->fresh()->status);
+        // O erro que motivou a mudança: o monitor não pode voltar junto sem ninguém pedir.
+        $this->assertNull($this->custody->fresh()->checkin_date);
+        $this->assertSame(AssetStatus::EM_USO, $this->monitor->fresh()->status);
+        $this->assertSame('Devolução para upgrade', $this->custody->assets()->find($this->computer->id)->pivot->return_reason);
         $this->assertDatabaseCount('maintenance_records', 0);
 
         $form->call('save')->assertHasNoErrors();
@@ -134,6 +139,19 @@ class MaintenanceCustodyFlowTest extends TestCase
         $this->assertStringNotContainsString('Devolução para upgrade', $this->custody->fresh()->notes);
     }
 
+    public function test_item_of_another_custody_is_refused(): void
+    {
+        $foreign = $this->asset(['name' => 'Item alheio']);
+        app(CustodyService::class)->create(['user_id' => $this->holder->id, 'checkout_date' => now()->toDateString()], [$foreign->id]);
+
+        foreach ([[$foreign->id], ['texto'], [['x']]] as $ids) {
+            $this->form()->call('openCustodyCheckin')->set('returnIds', $ids)->call('checkinCustody')->assertHasErrors('assetIds');
+        }
+
+        $this->assertSame(AssetStatus::EM_USO, $foreign->fresh()->status);
+        $this->assertSame(2, $this->custody->heldAssets()->count());
+    }
+
     public function test_who_cannot_edit_custody_sees_the_reason_but_not_the_button(): void
     {
         $user = User::factory()->create();
@@ -142,7 +160,7 @@ class MaintenanceCustodyFlowTest extends TestCase
 
         $form = Livewire::test(Create::class, ['asset' => $this->computer->fresh()])
             ->assertSee($this->custody->cautela_number)
-            ->assertDontSee('Dar baixa na cautela');
+            ->assertDontSee('Registrar devolução');
         $form->call('openCustodyCheckin')->assertForbidden();
 
         $this->assertNull($this->custody->fresh()->checkin_date);
@@ -150,16 +168,17 @@ class MaintenanceCustodyFlowTest extends TestCase
 
     public function test_concluding_offers_a_new_custody_with_the_same_holder_and_items(): void
     {
-        $this->form()->call('openCustodyCheckin')->call('checkinCustody')->call('save');
+        $this->form()->call('openCustodyCheckin')->set('returnIds', [$this->monitor->id])->call('checkinCustody')->call('save');
+        $this->assertNotNull($this->custody->fresh()->checkin_date);
 
-        $url = route('custody.create', ['anterior' => $this->custody->id]);
+        $url = e(route('custody.create', ['anterior' => $this->custody->id, 'ativo' => $this->computer->id]));
         Livewire::test(Index::class, ['asset' => $this->computer->fresh()])
             ->assertDontSee('Emitir cautela nova')
             ->call('conclude')
             ->assertSee('Emitir cautela nova')
             ->assertSeeHtml($url);
 
-        Livewire::withQueryParams(['anterior' => $this->custody->id])->test(CustodyCreate::class)
+        Livewire::withQueryParams(['anterior' => $this->custody->id, 'ativo' => $this->computer->id])->test(CustodyCreate::class)
             ->assertSet('user_id', $this->holder->id)
             ->assertSet('selectedAssets', [$this->computer->id, $this->monitor->id])
             ->assertSee('Monitor da mesma cautela')
@@ -191,6 +210,7 @@ class MaintenanceCustodyFlowTest extends TestCase
     {
         app(CustodyService::class)->checkin($this->custody);
         $this->custody->update(['checkin_date' => now()->subMonth()]);
+        $this->custody->assets()->updateExistingPivot($this->computer->id, ['returned_at' => now()->subMonth()]);
         $this->form()->call('save')->assertHasNoErrors();
 
         Livewire::test(Index::class, ['asset' => $this->computer->fresh()])

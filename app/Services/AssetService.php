@@ -93,9 +93,9 @@ class AssetService
 
     private function ensureNotInOpenCustody(Asset $asset, string $field, string $action): void
     {
-        if ($asset->custodyLogs()->open()->exists()) {
+        if ($asset->openCustodies()->exists()) {
             throw ValidationException::withMessages([
-                $field => "Este ativo está em uma cautela aberta. Baixe a cautela ou remova o ativo dela antes de {$action}.",
+                $field => "Este ativo está em uma cautela aberta. Registre a devolução dele na cautela antes de {$action}.",
             ]);
         }
     }

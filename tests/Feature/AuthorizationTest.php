@@ -268,15 +268,17 @@ class AuthorizationTest extends TestCase
         $this->assertNull(MaintenanceRecord::find($record->id));
     }
 
-    public function test_remove_asset_only_reaches_assets_of_the_custody(): void
+    public function test_return_only_reaches_assets_of_the_custody(): void
     {
         $custody = CustodyLog::factory()->create(['checkin_date' => null]);
         $foreign = Asset::factory()->create(['status' => AssetStatus::EM_USO]);
 
         Livewire::actingAs($this->userWithRole('operator'))
             ->test(Custody\Edit::class, ['custodyLog' => $custody])
-            ->call('removeAsset', $foreign->id)
-            ->assertStatus(404);
+            ->call('confirmReturn', $foreign->id)
+            ->set('reason', 'Fim de uso')
+            ->call('returnAsset')
+            ->assertHasErrors('assetIds');
 
         $this->assertSame(AssetStatus::EM_USO, $foreign->fresh()->status);
     }

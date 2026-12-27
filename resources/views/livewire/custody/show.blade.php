@@ -77,7 +77,7 @@
                             <tr wire:key="asset-{{ $asset->id }}">
                                 <x-ui.td label="#">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</x-ui.td>
                                 <x-ui.td label="QR Code"><span class="font-mono text-gray-900">{{ $asset->qr_code }}</span></x-ui.td>
-                                <x-ui.td label="Nome"><span class="text-gray-900">{{ $asset->name }}</span> <x-ui.demo-badge :record="$asset" /></x-ui.td>
+                                <x-ui.td label="Nome"><span class="text-gray-900">{{ $asset->name }}</span> <x-ui.demo-badge :record="$asset" />@include('livewire.custody.partials.item-history')</x-ui.td>
                                 <x-ui.td label="Nº Série"><span class="font-mono">{{ $asset->serial_number ?? '-' }}</span></x-ui.td>
                                 <x-ui.td label="BMP (patrimônio)">{{ $asset->patrimony_number ?? '-' }}</x-ui.td>
                             </tr>
@@ -98,8 +98,9 @@
 
             {{-- Ações --}}
             @if(!$custodyLog->checkin_date)
-            <div class="p-6 bg-gray-50 flex justify-end">
+            <div class="p-6 bg-gray-50 flex flex-wrap justify-end gap-3">
                 @can('update', $custodyLog)
+                <x-secondary-button :href="route('custody.edit', $custodyLog)">{{ __('Devolver ou incluir item') }}</x-secondary-button>
                 <x-primary-button type="button" wire:click="openCheckinModal">
                     <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
@@ -227,7 +228,7 @@
     <x-danger-button type="button" wire:click="removeSignedDocument" class="w-full justify-center sm:ml-3 sm:w-auto">{{ __('Remover') }}</x-danger-button>
 </x-confirm-modal>
 
-<x-confirm-modal id="checkin-modal" title="Dar Baixa na Cautela" message="Ao dar baixa, todos os ativos serão devolvidos ao almoxarifado e ficarão disponíveis novamente." confirmColor="green">
+<x-confirm-modal id="checkin-modal" title="Dar Baixa na Cautela" message="Ao dar baixa, todos os itens que ainda estão com o militar serão devolvidos e ficarão disponíveis. Para receber só um deles, use Devolver ou incluir item." confirmColor="green">
     <x-slot name="body">
         <x-input-label for="checkinJustification" :value="__('Motivo da baixa')" class="mb-2" />
         <x-textarea id="checkinJustification" wire:model="checkinJustification" class="w-full" placeholder="Ex: Devolução programada, transferência de setor, fim de uso..." />

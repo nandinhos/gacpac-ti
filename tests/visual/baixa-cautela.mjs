@@ -29,6 +29,6 @@ export default {
     await page.reload({ waitUntil: 'networkidle' });
     await foto('baixada');
     confere(await page.getByText('Baixada', { exact: true }).isVisible(), 'o status não mudou para "Baixada"');
-    confere(await page.getByText(justificativa).isVisible(), 'a justificativa não aparece na cautela');
+    confere(await page.getByText(justificativa).first().isVisible(), 'a justificativa não aparece na cautela');
   },
 };

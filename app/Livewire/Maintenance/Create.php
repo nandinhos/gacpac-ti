@@ -61,6 +61,9 @@ class Create extends Component
 
     public string $checkinReason = '';
 
+    /** @var array<int, int|string> outros itens da cautela que voltam junto; este ativo volta sempre */
+    public array $returnIds = [];
+
     public function mount(Asset $asset)
     {
         $this->authorize('create', MaintenanceRecord::class);
@@ -120,34 +123,39 @@ class Create extends Component
         $this->authorize('update', $custody);
 
         $this->custodyId = $custody->id;
+        $this->reset('returnIds');
         $this->checkinReason = $this->is_upgrade ? 'Devolução para upgrade' : 'Devolução para manutenção';
-        $this->resetValidation(['checkinReason', 'custody']);
+        $this->resetValidation(['checkinReason', 'reason', 'assetIds', 'custody']);
         $this->dispatch('open-confirm-custody-checkin');
     }
 
-    /** Baixa a cautela sem sair do formulário: o que foi digitado e as fotos continuam nele. */
+    /** Registra a devolução sem sair do formulário: o que foi digitado e as fotos continuam nele. */
     public function checkinCustody(CustodyService $service): void
     {
         $custody = CustodyLog::findOrFail((int) $this->custodyId);
         $this->authorize('update', $custody);
 
         $this->validate(['checkinReason' => ['required', 'string', 'min:5']], [
-            'checkinReason.required' => 'Informe o motivo da baixa.',
+            'checkinReason.required' => 'Informe o motivo da devolução.',
             'checkinReason.min' => 'O motivo deve ter pelo menos 5 caracteres.',
         ]);
 
-        $service->checkin($custody, $this->checkinReason);
+        $custody = $service->returnAssets($custody, [$this->asset->id, ...$this->returnIds], $this->checkinReason);
+        $held = $custody->heldAssets()->count();
 
-        $this->reset('custodyId', 'checkinReason');
+        $this->reset('custodyId', 'checkinReason', 'returnIds');
         $this->resetValidation();
         $this->asset->refresh();
         $this->dispatch('close-confirm-custody-checkin');
-        session()->flash('custody-message', "Cautela {$custody->cautela_number} baixada. Seus dados continuam aqui: confira e registre a manutenção.");
+        session()->flash('custody-message', ($custody->checkin_date
+            ? "Cautela {$custody->cautela_number} baixada."
+            : "Devolução registrada. A cautela {$custody->cautela_number} continua aberta com ".($held === 1 ? '1 item.' : "{$held} itens."))
+            .' Seus dados continuam aqui: confira e registre a manutenção.');
     }
 
     private function openCustody(): ?CustodyLog
     {
-        return $this->asset->custodyLogs()->open()->with(['user', 'assets'])->first();
+        return $this->asset->openCustodies()->with('user')->first();
     }
 
     public function render(AssetConfigurationService $configurations)
@@ -157,7 +165,7 @@ class Create extends Component
 
         return view('livewire.maintenance.create', [
             'openCustody' => $this->openCustody(),
-            'checkinCustody' => $this->custodyId ? CustodyLog::with(['user', 'assets'])->find($this->custodyId) : null,
+            'checkinCustody' => $this->custodyId ? CustodyLog::with(['user', 'heldAssets'])->find($this->custodyId) : null,
             'components' => ConfigurationComponent::cases(),
             'before' => $this->is_upgrade && $dated && $this->asset->isComputer()
                 ? $configurations->inForce($this->asset, $this->date)

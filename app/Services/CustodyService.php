@@ -7,6 +7,8 @@ use App\Models\Asset;
 use App\Models\CustodyLog;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -61,23 +63,50 @@ class CustodyService
         });
     }
 
-    public function addAsset(CustodyLog $custodyLog, int $assetId): void
+    /**
+     * Retifica a cautela aberta com um item que faltou. Autor e motivo ficam no item.
+     */
+    public function addAsset(CustodyLog $custodyLog, int $assetId, ?string $reason): void
     {
-        DB::transaction(function () use ($custodyLog, $assetId) {
+        $reason = $this->validReason($reason);
+
+        DB::transaction(function () use ($custodyLog, $assetId, $reason) {
             $custody = $this->lockOpen($custodyLog);
 
-            $this->handOver($custody, $this->lockAvailableAssets([$assetId]));
+            if ($custody->assets()->whereKey($assetId)->exists()) {
+                throw ValidationException::withMessages([
+                    'assetIds' => 'Este item já consta nesta cautela. Se foi devolvido, entregue-o em uma cautela nova.',
+                ]);
+            }
+
+            $this->handOver($custody, $this->lockAvailableAssets([$assetId]), ['added_by' => auth()->id(), 'add_reason' => $reason]);
         });
     }
 
-    public function removeAsset(CustodyLog $custodyLog, int $assetId): void
+    /**
+     * Devolve só os itens escolhidos; os outros continuam com o militar. O item devolvido permanece
+     * na cautela, com data, autor e motivo. Sem nenhum item em poder do militar, a cautela é baixada.
+     *
+     * @param  array<int, mixed>  $assetIds
+     */
+    public function returnAssets(CustodyLog $custodyLog, array $assetIds, ?string $reason): CustodyLog
     {
-        DB::transaction(function () use ($custodyLog, $assetId) {
-            $custody = $this->lockOpen($custodyLog);
-            $asset = $custody->assets()->lockForUpdate()->findOrFail($assetId);
+        $reason = $this->validReason($reason);
 
-            $custody->assets()->detach($asset->id);
-            $this->release($asset);
+        return DB::transaction(function () use ($custodyLog, $assetIds, $reason) {
+            $custody = $this->lockOpen($custodyLog);
+            $held = $custody->heldAssets()->orderBy('assets.id')->lockForUpdate()->get();
+            $chosen = $held->filter(fn (Asset $asset) => in_array((string) $asset->id, array_map(fn ($id) => is_scalar($id) ? (string) $id : '', $assetIds), true));
+
+            if ($chosen->isEmpty() || $chosen->count() !== count($assetIds)) {
+                throw ValidationException::withMessages([
+                    'assetIds' => $assetIds ? 'Um ou mais itens já não estão nesta cautela. Recarregue a página e confira.' : 'Escolha ao menos um item para devolver.',
+                ]);
+            }
+
+            return $chosen->count() === $held->count()
+                ? $this->close($custody, $held, $reason)
+                : tap($custody, fn () => $this->giveBack($custody, $chosen, $reason));
         });
     }
 
@@ -85,18 +114,49 @@ class CustodyService
     {
         return DB::transaction(function () use ($custodyLog, $reason) {
             $custody = $this->lockOpen($custodyLog);
-            $data = ['checkin_date' => now()];
 
-            if ($reason !== null) {
-                $entry = '[BAIXA] '.now()->format('d/m/Y H:i').': '.$reason;
-                $data['notes'] = $custody->notes ? $custody->notes."\n\n".$entry : $entry;
-            }
-
-            $custody->update($data);
-            $custody->assets()->lockForUpdate()->get()->each($this->release(...));
-
-            return $custody;
+            return $this->close($custody, $custody->heldAssets()->orderBy('assets.id')->lockForUpdate()->get(), $reason);
         });
+    }
+
+    private function close(CustodyLog $custody, $held, ?string $reason): CustodyLog
+    {
+        $data = ['checkin_date' => now()];
+
+        if ($reason !== null) {
+            $entry = '[BAIXA] '.now()->format('d/m/Y H:i').': '.$reason;
+            $data['notes'] = $custody->notes ? $custody->notes."\n\n".$entry : $entry;
+        }
+
+        $custody->update($data);
+        $this->giveBack($custody, $held, $reason);
+
+        return $custody;
+    }
+
+    /** Uma só data para o grupo: é ela que diz quais itens voltaram juntos. */
+    private function giveBack(CustodyLog $custody, $assets, ?string $reason): void
+    {
+        DB::table('custody_assets')->where('custody_log_id', $custody->id)->whereIn('asset_id', $assets->modelKeys())->update([
+            'returned_at' => now(),
+            'returned_by' => auth()->id(),
+            'return_reason' => $reason,
+        ]);
+
+        $assets->each($this->release(...));
+    }
+
+    private function validReason(?string $reason): string
+    {
+        $reason = Str::trim((string) $reason);
+
+        Validator::make(['reason' => $reason], ['reason' => ['required', 'string', 'min:5', 'max:1000']], [
+            'reason.required' => 'Informe a justificativa.',
+            'reason.min' => 'A justificativa deve ter pelo menos 5 caracteres.',
+            'reason.max' => 'A justificativa deve ter no máximo 1000 caracteres.',
+        ])->validate();
+
+        return $reason;
     }
 
     public function delete(CustodyLog $custodyLog): void
@@ -104,9 +164,9 @@ class CustodyService
         DB::transaction(function () use ($custodyLog) {
             $custody = $this->lock($custodyLog);
 
-            // Cautela baixada já devolveu os ativos, que hoje podem estar com outra pessoa.
+            // O que já foi devolvido pode estar hoje com outra pessoa.
             if (! $custody->checkin_date) {
-                $custody->assets()->lockForUpdate()->get()->each($this->release(...));
+                $custody->heldAssets()->orderBy('assets.id')->lockForUpdate()->get()->each($this->release(...));
             }
 
             $custody->assets()->detach();
@@ -164,14 +224,14 @@ class CustodyService
      * Único ponto que entrega ativo. A configuração vai junto, como está agora: é o que o militar
      * assina, e um upgrade posterior não a muda.
      */
-    private function handOver(CustodyLog $custody, $assets): void
+    private function handOver(CustodyLog $custody, $assets, array $pivot = []): void
     {
-        $custody->assets()->attach($assets->mapWithKeys(function (Asset $asset) {
+        $custody->assets()->attach($assets->mapWithKeys(function (Asset $asset) use ($pivot) {
             $current = $asset->isComputer()
                 ? array_filter(array_map(fn (array $component) => $component['current'], $this->configurations->state($asset)), filled(...))
                 : [];
 
-            return [$asset->id => ['configuration' => $current ? json_encode($current) : null]];
+            return [$asset->id => $pivot + ['configuration' => $current ? json_encode($current) : null]];
         })->all());
 
         $assets->each->update(['status' => AssetStatus::EM_USO, 'custodian_user_id' => $custody->user_id]);

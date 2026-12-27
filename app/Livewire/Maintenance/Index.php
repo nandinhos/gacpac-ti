@@ -10,6 +10,7 @@ use App\Services\AssetConfigurationService;
 use App\Services\MaintenanceService;
 use App\Support\InputRules;
 use App\Traits\IgnoresInvalidFilters;
+use Illuminate\Support\Carbon;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -59,7 +60,7 @@ class Index extends Component
 
     public string $reason = '';
 
-    /** Cautela baixada para esta manutenção: ao concluir, a nova parte dela. */
+    /** Cautela que devolveu o ativo para esta manutenção: ao concluir, a nova parte dela. */
     #[Locked]
     public ?int $previousCustodyId = null;
 
@@ -116,7 +117,7 @@ class Index extends Component
 
         $service->conclude($this->asset);
         $this->asset->refresh();
-        $this->previousCustodyId = $this->custodyClosedForMaintenance()?->id;
+        $this->previousCustodyId = $this->custodyReturnedForMaintenance()?->id;
 
         // A tela de edição do ativo, quando esta lista está dentro dela, precisa do novo status.
         $this->dispatch('maintenance-concluded');
@@ -124,14 +125,17 @@ class Index extends Component
     }
 
     /**
-     * A última cautela só conta se foi baixada pouco antes do registro: devolução antiga não pede outra.
+     * A última cautela só conta se o ativo foi devolvido pouco antes do registro: devolução antiga não pede outra.
      */
-    private function custodyClosedForMaintenance(): ?CustodyLog
+    private function custodyReturnedForMaintenance(): ?CustodyLog
     {
         $record = MaintenanceRecord::where('asset_id', $this->asset->id)->latest('id')->first();
         $custody = $this->asset->custodyLogs()->latest('custody_logs.id')->first();
 
-        return $record && $custody?->checkin_date?->between($record->created_at->subDay(), $record->created_at) ? $custody : null;
+        // Cautela anterior à devolução por item só tem a data da baixa.
+        $returnedAt = $custody?->pivot->returned_at ? Carbon::parse($custody->pivot->returned_at) : $custody?->checkin_date;
+
+        return $record && $returnedAt?->between($record->created_at->subDay(), $record->created_at) ? $custody : null;
     }
 
     protected function filterRules(): array

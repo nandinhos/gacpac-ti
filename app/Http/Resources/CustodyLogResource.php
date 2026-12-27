@@ -15,6 +15,8 @@ class CustodyLogResource extends JsonResource
             'user_id' => $this->user_id,
             'user' => new UserResource($this->whenLoaded('user')),
             'assets' => AssetResource::collection($this->whenLoaded('assets')),
+            // Itens de `assets` que já saíram da cautela.
+            'returned_asset_ids' => $this->whenLoaded('assets', fn () => $this->assets->whereNotNull('pivot.returned_at')->modelKeys()),
             'checkout_date' => $this->checkout_date?->toISOString(),
             'checkin_date' => $this->checkin_date?->toISOString(),
             'term_url' => $this->term_url,
