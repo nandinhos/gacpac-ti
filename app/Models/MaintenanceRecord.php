@@ -67,6 +67,11 @@ class MaintenanceRecord extends Model
         return parent::delete();
     }
 
+    public function photos()
+    {
+        return $this->hasMany(AssetPhoto::class);
+    }
+
     public function annuller()
     {
         return $this->belongsTo(User::class, 'annulled_by');

@@ -17,6 +17,8 @@ use App\Services\AssetConfigurationService;
 use App\Services\DemoDataService;
 use App\Services\MaintenanceService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\Sanctum;
 use Livewire\Livewire;
@@ -36,6 +38,8 @@ class UpgradeTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        Storage::fake('local');
 
         $this->admin = $this->adminUser();
         $this->actingAs($this->admin);
@@ -63,6 +67,7 @@ class UpgradeTest extends TestCase
         $fields += [
             'type' => 'corretiva', 'date' => today()->toDateString(), 'description' => 'Troca de peças',
             'performed_by' => 'SGT Silva', 'is_upgrade' => true, 'values' => $values,
+            'photosAfter' => [UploadedFile::fake()->image('depois.jpg')],
         ];
 
         foreach ($fields as $field => $value) {

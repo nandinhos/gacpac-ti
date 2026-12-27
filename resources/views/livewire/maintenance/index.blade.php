@@ -167,6 +167,26 @@
                         @endif
                     </x-ui.td>
                 </tr>
+                @if($record->photos->isNotEmpty())
+                    <tr wire:key="fotos-{{ $record->id }}" data-fotos="{{ $record->id }}">
+                        <x-ui.td colspan="7">
+                            <div class="grid grid-cols-2 gap-4">
+                                @foreach([\App\Enums\PhotoMoment::ANTES, \App\Enums\PhotoMoment::DEPOIS] as $moment)
+                                    <div data-momento="{{ $moment->value }}">
+                                        <p class="mb-2 text-xs font-semibold text-fab-blue">{{ $moment->label() }}</p>
+                                        <div class="flex flex-wrap gap-3">
+                                            @forelse($record->photos->where('moment', $moment)->sortBy('id') as $photo)
+                                                <x-ui.evidence-photo wire:key="evidencia-{{ $photo->id }}" :photo="$photo" :index="$evidence->search(fn ($item) => $item->is($photo))" />
+                                            @empty
+                                                <p class="text-xs text-gray-500">Sem foto.</p>
+                                            @endforelse
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </x-ui.td>
+                    </tr>
+                @endif
             @empty
                 <x-ui.empty-row :colspan="7" message="Nenhum registro de manutenção encontrado." />
             @endforelse
@@ -176,6 +196,13 @@
             {{ $records->links() }}
         </div>
     </x-ui.card>
+
+    @if($evidence->isNotEmpty())
+        {{-- A chave muda com o conjunto: o Alpine guarda a lista ao iniciar --}}
+        <div wire:key="ampliada-{{ md5($evidence->pluck('id')->implode(',').$evidence->pluck('annulled_at')->implode(',')) }}">
+            <x-photo-lightbox :photos="$evidence" />
+        </div>
+    @endif
 
     @if($canConclude)
         <x-confirm-modal

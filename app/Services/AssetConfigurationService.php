@@ -4,10 +4,12 @@ namespace App\Services;
 
 use App\Enums\ConfigurationComponent;
 use App\Enums\ConfigurationSource;
+use App\Enums\PhotoMoment;
 use App\Models\Asset;
 use App\Models\AssetConfigurationChange;
 use App\Models\User;
 use App\Support\InputRules;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -20,11 +22,14 @@ use Illuminate\Validation\ValidationException;
  */
 class AssetConfigurationService
 {
+    public function __construct(private readonly AssetPhotoService $photos) {}
+
     /**
      * Acrescenta uma linha por componente preenchido.
      *
      * @param  array<string, ?string>  $values  componente => valor; vazio é ignorado
      * @param  array<string, mixed>  $attributes  colunas extras das linhas (usadas pela carga de exemplo)
+     * @param  array<int, UploadedFile>  $photos  evidência do que foi encontrado; só no levantamento
      * @return Collection<int, AssetConfigurationChange>
      */
     public function record(
@@ -35,6 +40,7 @@ class AssetConfigurationService
         User $author,
         ?int $maintenanceRecordId = null,
         array $attributes = [],
+        array $photos = [],
     ): Collection {
         $values = $this->filled($values);
         $this->validate($values, $date);
@@ -45,7 +51,13 @@ class AssetConfigurationService
             ]);
         }
 
-        return DB::transaction(function () use ($asset, $source, $values, $date, $author, $maintenanceRecordId, $attributes) {
+        if ($photos && $source !== ConfigurationSource::LEVANTAMENTO) {
+            throw ValidationException::withMessages([
+                'photos' => 'Foto do que foi encontrado só acompanha um levantamento.',
+            ]);
+        }
+
+        return $this->photos->transaction(function () use ($asset, $source, $values, $date, $author, $maintenanceRecordId, $attributes, $photos) {
             $locked = Asset::lockForUpdate()->findOrFail($asset->id);
 
             // Conferido com o ativo travado: o tipo pode ter mudado depois que a tela abriu.
@@ -69,6 +81,12 @@ class AssetConfigurationService
 
                 return $change;
             })->values();
+
+            $this->photos->store($locked, $photos, [
+                'moment' => PhotoMoment::ENCONTRADO,
+                'asset_configuration_change_id' => $changes->first()->id,
+                'user_id' => $author->id,
+            ]);
 
             $this->refreshModified($locked);
 
@@ -164,7 +182,7 @@ class AssetConfigurationService
      */
     public function history(Asset $asset): Collection
     {
-        return $this->walk($asset->configurationChanges()->with(['author', 'annuller'])->get())
+        return $this->walk($asset->configurationChanges()->with(['author', 'annuller', 'photos.author'])->get())
             ->map(fn (array $line) => $line['change']->annulled_at ? ['before' => null] + $line : $line)
             ->reverse()
             ->values();

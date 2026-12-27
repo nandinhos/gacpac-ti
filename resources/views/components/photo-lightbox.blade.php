@@ -10,6 +10,11 @@
             'date' => $p->uploaded_at?->format('d/m/Y H:i'),
             'size' => $p->file_size ? number_format($p->file_size / 1024, 0) . ' KB' : null,
             'is_primary' => $p->is_primary,
+            'evidence' => $p->moment === null ? null : implode(' · ', array_filter([
+                $p->moment->label(),
+                $p->author?->name,
+                $p->annulled_at ? 'ANULADA: '.$p->annulment_reason : null,
+            ])),
         ])->values()),
         total: {{ $photos->count() }},
 
@@ -96,6 +101,7 @@
                     {{-- Caption bar --}}
                     <div class="mt-4 text-center" x-on:click.stop>
                         <p class="text-white text-sm font-medium" x-show="photo.caption" x-text="photo.caption"></p>
+                        <p class="text-white text-sm" x-show="photo.evidence" x-text="photo.evidence"></p>
                         <div class="flex items-center justify-center gap-3 mt-1">
                             <span class="text-white/50 text-xs" x-text="photo.date"></span>
                             <span class="text-white/30" x-show="photo.size">&middot;</span>

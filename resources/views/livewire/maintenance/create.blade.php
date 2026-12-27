@@ -79,6 +79,11 @@
                                 </div>
                                 <x-input-error :messages="$errors->get('values')" />
 
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <x-ui.photo-input model="photosBefore" label="Fotos de antes (recomendadas)" :files="$photosBefore" />
+                                    <x-ui.photo-input model="photosAfter" label="Fotos de depois (obrigatória ao menos uma)" :files="$photosAfter" />
+                                </div>
+
                                 <div>
                                     <x-input-label for="parts_replaced" :value="__('Outras peças (opcional)')" />
                                     <x-textarea wire:model="parts_replaced" id="parts_replaced" rows="2" placeholder="Peças que não são componentes da configuração" class="block mt-1 w-full" />
@@ -116,7 +121,7 @@
 
                         <div class="flex items-center justify-end gap-4 pt-4 border-t">
                             <x-secondary-button href="javascript:history.back()">{{ __('Voltar') }}</x-secondary-button>
-                            <x-primary-button>{{ __('Registrar Manutenção') }}</x-primary-button>
+                            <x-primary-button wire:loading.attr="disabled" wire:target="photosBefore, photosAfter, save">{{ __('Registrar Manutenção') }}</x-primary-button>
                         </div>
                     </form>
             </x-ui.card>

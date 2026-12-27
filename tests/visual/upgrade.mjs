@@ -1,3 +1,5 @@
+import { imagem } from './apoio/imagem.mjs';
+
 export default {
   nome: 'upgrade: troca de memória e de disco, configuração atual e anulação',
   papel: 'operador',
@@ -26,6 +28,8 @@ export default {
     confere((await page.locator('#antes_ARMAZENAMENTO').innerText()).includes('HD 1 TB'), 'o "antes" do armazenamento não mostra o valor de fábrica');
     await page.fill('#upgrade_MEMORIA', '16 GB DDR4');
     await page.fill('#upgrade_ARMAZENAMENTO', 'SSD 480 GB');
+    await page.setInputFiles('#fotos_photosAfter', [await imagem(page, 'depois.png', '#1f6b3a')]);
+    await page.locator('[data-previa="photosAfter"] img').waitFor();
     await foto('formulario-do-upgrade');
     await page.getByRole('button', { name: 'Registrar Manutenção' }).click();
     await page.waitForURL(u => u.pathname === `/assets/${id}/edit`);

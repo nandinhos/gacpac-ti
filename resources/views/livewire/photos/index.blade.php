@@ -30,7 +30,7 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                         </svg>
                                         <p class="mb-1 text-sm text-gray-500"><span class="font-semibold">Clique para selecionar</span> ou arraste arquivos</p>
-                                        <p class="text-xs text-gray-500">JPG, JPEG, PNG ou WEBP (max. 5MB cada)</p>
+                                        <p class="text-xs text-gray-500">JPG, JPEG, PNG ou WEBP (máx. 10 MB cada)</p>
                                     </div>
                                     <input id="photos" type="file" wire:model="photos" multiple accept="image/jpeg,image/png,image/webp" class="hidden" />
                                 </label>
@@ -91,20 +91,28 @@
                                 @if($photo->is_primary)
                                     <x-ui.badge color="blue">Principal</x-ui.badge>
                                 @endif
+                                @if($photo->moment)
+                                    <x-ui.badge color="purple">{{ $photo->moment->label() }}</x-ui.badge>
+                                @endif
+                                @if($photo->annulled_at)
+                                    <x-ui.badge color="red">Anulada</x-ui.badge>
+                                @endif
                                 <x-ui.demo-badge :record="$photo" />
                             </div>
 
                             <!-- Overlay com ações -->
                             <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-40 transition-all flex items-end justify-center md:opacity-0 md:group-hover:opacity-100">
                                 <div class="flex gap-2 p-3">
-                                    @if(!$photo->is_primary)
+                                    @if(! $photo->is_primary && ! $photo->annulled_at)
                                     <x-secondary-button wire:click="setPrimary({{ $photo->id }})" title="Definir como principal">
                                         Definir Principal
                                     </x-secondary-button>
                                     @endif
+                                    @if(! $photo->moment)
                                     <x-danger-button type="button" x-on:click="deletePhotoId = {{ $photo->id }}; $dispatch('open-confirm-delete-photo')" title="Excluir">
                                         Excluir
                                     </x-danger-button>
+                                    @endif
                                 </div>
                             </div>
 

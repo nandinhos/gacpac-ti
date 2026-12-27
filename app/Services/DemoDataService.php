@@ -276,7 +276,6 @@ class DemoDataService
             ['inventory_records', 'responsible_user_id', 'users', 'Inventário #%d tem um responsável de exemplo (#%d).'],
             ['maintenance_records', 'asset_id', 'assets', 'Manutenção #%d é de um ativo de exemplo (#%d).'],
             ['maintenance_records', 'annulled_by', 'users', 'Manutenção #%d foi anulada por um usuário de exemplo (#%d).'],
-            ['asset_photos', 'asset_id', 'assets', 'Foto #%d é de um ativo de exemplo (#%d).'],
             ['uncatalogued_items', 'inventory_id', 'inventory_records', 'Item não catalogado #%d está em um inventário de exemplo (#%d).'],
             ['uncatalogued_items', 'created_by_user_id', 'users', 'Item não catalogado #%d foi registrado por um usuário de exemplo (#%d).'],
         ];
@@ -308,6 +307,28 @@ class DemoDataService
             ->pluck('id')
             ->each(function (int $id) use (&$conflicts) {
                 $conflicts[] = "Configuração #{$id} foi registrada ou anulada por um usuário de exemplo.";
+            });
+
+        // Foto comum de um ativo de exemplo trava a limpeza. A de evidência não tem como ser
+        // excluída pela aplicação: sai junto com o ativo, como a configuração.
+        DB::table('asset_photos')
+            ->where('is_demo', false)
+            ->whereNull('moment')
+            ->whereIn('asset_id', $this->demoIds('assets'))
+            ->orderBy('id')
+            ->get(['id', 'asset_id'])
+            ->each(function (object $row) use (&$conflicts) {
+                $conflicts[] = "Foto #{$row->id} é de um ativo de exemplo (#{$row->asset_id}).";
+            });
+
+        DB::table('asset_photos')
+            ->whereNotIn('asset_id', $this->demoIds('assets'))
+            ->where(fn ($query) => $query->whereIn('user_id', $this->demoIds('users'))
+                ->orWhereIn('annulled_by', $this->demoIds('users')))
+            ->orderBy('id')
+            ->pluck('id')
+            ->each(function (int $id) use (&$conflicts) {
+                $conflicts[] = "Foto #{$id} foi enviada ou anulada por um usuário de exemplo.";
             });
 
         // Cautela e ativo de origens diferentes, nos dois sentidos: apagar mexeria no histórico real.
@@ -368,7 +389,7 @@ class DemoDataService
         $documents = AssetCorrection::whereIn('asset_id', $this->demoIds('assets'))->pluck('document_path');
 
         return [
-            'local' => AssetPhoto::where('is_demo', true)->pluck('url')->merge($signedTerms)->merge($documents)->values()->all(),
+            'local' => AssetPhoto::where('is_demo', true)->orWhereIn('asset_id', $this->demoIds('assets'))->pluck('url')->merge($signedTerms)->merge($documents)->values()->all(),
             'public' => User::where('is_demo', true)->whereNotNull('profile_photo_path')->pluck('profile_photo_path')->all(),
         ];
     }
@@ -380,12 +401,14 @@ class DemoDataService
     {
         $this->purgeTraces();
 
+        // Antes da configuração e da manutenção: a foto aponta para as duas.
+        DB::table('asset_photos')->where('is_demo', true)->orWhereIn('asset_id', $this->demoIds('assets'))->delete();
         DB::table('asset_corrections')->whereIn('asset_id', $this->demoIds('assets'))->delete();
         DB::table('asset_configuration_changes')->whereIn('asset_id', $this->demoIds('assets'))->delete();
 
         // A ordem respeita as chaves: quem aponta sai antes. As tabelas de ligação saem em cascata.
         foreach ([
-            'asset_photos', 'maintenance_records', 'uncatalogued_items', 'inventory_records',
+            'maintenance_records', 'uncatalogued_items', 'inventory_records',
             'custody_logs', 'assets', 'categories', 'users', 'sectors',
         ] as $table) {
             DB::table($table)->where('is_demo', true)->delete();

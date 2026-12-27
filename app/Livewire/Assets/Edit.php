@@ -8,18 +8,18 @@ use App\Models\AssetCorrection;
 use App\Models\AssetPhoto;
 use App\Models\Category;
 use App\Models\Sector;
+use App\Services\AssetPhotoService;
 use App\Services\AssetService;
 use App\Support\InputRules;
 use App\Traits\IgnoresInvalidFilters;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
-
-use function Illuminate\Support\defer;
 
 class Edit extends Component
 {
@@ -76,6 +76,14 @@ class Edit extends Component
     public string $caption = '';
 
     public bool $photosReady = false;
+
+    // Anulação de foto de evidência
+    #[Locked]
+    public ?int $annullingPhotoId = null;
+
+    public string $annulmentReason = '';
+
+    public $replacement = null;
 
     public function mount(Asset $asset)
     {
@@ -157,13 +165,7 @@ class Edit extends Component
 
     public function updatedUploadPhotos()
     {
-        $this->validate([
-            'uploadPhotos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
-        ], [
-            'uploadPhotos.*.image' => 'O arquivo deve ser uma imagem.',
-            'uploadPhotos.*.mimes' => 'Formato inválido. Use JPG, JPEG, PNG ou WEBP.',
-            'uploadPhotos.*.max' => 'A imagem não pode ultrapassar 10 MB.',
-        ]);
+        $this->validate(['uploadPhotos.*' => AssetPhotoService::RULES], AssetPhotoService::messages('uploadPhotos'));
 
         $this->photosReady = count($this->uploadPhotos) > 0;
     }
@@ -177,50 +179,30 @@ class Edit extends Component
         $this->resetValidation('uploadPhotos.*');
     }
 
-    public function savePhotos()
+    public function savePhotos(AssetPhotoService $photos)
     {
         $this->authorize('update', $this->asset);
 
         $this->validate([
             'uploadPhotos' => ['required', 'array', 'min:1'],
-            'uploadPhotos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+            'uploadPhotos.*' => AssetPhotoService::RULES,
             'caption' => ['nullable', 'string', 'max:255'],
         ], [
             'uploadPhotos.required' => 'Selecione ao menos uma foto.',
             'uploadPhotos.min' => 'Selecione ao menos uma foto.',
-            'uploadPhotos.*.image' => 'O arquivo deve ser uma imagem.',
-            'uploadPhotos.*.mimes' => 'Formato inválido. Use JPG, JPEG, PNG ou WEBP.',
-            'uploadPhotos.*.max' => 'A imagem não pode ultrapassar 10 MB.',
-        ]);
+        ] + AssetPhotoService::messages('uploadPhotos'));
 
-        foreach ($this->uploadPhotos as $photo) {
-            $path = $photo->store('asset-photos/'.$this->asset->id, 'local');
-
-            $isFirst = $this->asset->photos()->count() === 0;
-
-            AssetPhoto::create([
-                'asset_id' => $this->asset->id,
-                'url' => $path,
-                'caption' => $this->caption,
-                'uploaded_at' => now(),
-                'mime_type' => $photo->getMimeType(),
-                'is_primary' => $isFirst,
-                'file_size' => $photo->getSize(),
-            ]);
-        }
+        $photos->store($this->asset, $this->uploadPhotos, ['caption' => $this->caption], 'uploadPhotos');
 
         $this->reset(['uploadPhotos', 'caption', 'photosReady']);
         session()->flash('photo-message', 'Foto(s) enviada(s) com sucesso.');
     }
 
-    public function setPrimary($photoId)
+    public function setPrimary($photoId, AssetPhotoService $photos)
     {
         $this->authorize('update', $this->asset);
 
-        $photo = AssetPhoto::where('asset_id', $this->asset->id)->findOrFail($photoId);
-
-        AssetPhoto::where('asset_id', $this->asset->id)->update(['is_primary' => false]);
-        $photo->update(['is_primary' => true]);
+        $photos->setPrimary($this->asset, (int) $photoId);
 
         session()->flash('photo-message', 'Foto principal definida com sucesso.');
     }
@@ -238,28 +220,52 @@ class Edit extends Component
         session()->flash('photo-message', 'Legenda atualizada com sucesso.');
     }
 
-    public function deletePhoto($photoId)
+    public function deletePhoto($photoId, AssetPhotoService $photos)
     {
         $this->authorize('update', $this->asset);
 
-        $photo = AssetPhoto::where('asset_id', $this->asset->id)->findOrFail($photoId);
-
-        $filePath = $photo->url;
-        $wasPrimary = $photo->is_primary;
-        $photo->delete();
-
-        if ($wasPrimary) {
-            $next = AssetPhoto::where('asset_id', $this->asset->id)->first();
-            if ($next) {
-                $next->update(['is_primary' => true]);
-            }
-        }
-
-        // Deleta o arquivo físico após a resposta HTTP ser enviada,
-        // evitando 403 durante o morph do Livewire
-        defer(fn () => Storage::disk('local')->delete($filePath))->always();
+        $photos->delete($this->asset->photos()->findOrFail((int) $photoId));
 
         session()->flash('photo-message', 'Foto excluída com sucesso.');
+    }
+
+    public function confirmAnnulPhoto($photoId): void
+    {
+        $this->authorize('update', $this->asset);
+
+        $this->annullingPhotoId = $this->asset->photos()->findOrFail((int) $photoId)->id;
+        $this->reset('annulmentReason', 'replacement');
+        $this->resetValidation();
+        $this->dispatch('open-confirm-annul-photo');
+    }
+
+    public function annulPhoto(AssetPhotoService $photos): void
+    {
+        $this->authorize('update', $this->asset);
+
+        $this->resetValidation();
+        $photo = $this->asset->photos()->findOrFail((int) $this->annullingPhotoId);
+
+        $this->validate(['replacement' => ['nullable', ...AssetPhotoService::RULES]], [
+            'replacement.image' => 'O arquivo deve ser uma imagem.',
+            'replacement.mimes' => 'Formato inválido. Use JPG, JPEG, PNG ou WEBP.',
+            'replacement.max' => 'A imagem não pode ultrapassar 10 MB.',
+        ]);
+
+        try {
+            $photos->annul($photo, auth()->user(), $this->annulmentReason, $this->replacement);
+        } catch (ValidationException $e) {
+            // O campo da tela tem nome próprio: `reason` já é usado por outras anulações.
+            $errors = $e->errors();
+
+            throw ValidationException::withMessages(isset($errors['reason'])
+                ? ['annulmentReason' => $errors['reason']]
+                : $errors);
+        }
+
+        $this->reset('annullingPhotoId', 'annulmentReason', 'replacement');
+        $this->dispatch('close-confirm-annul-photo');
+        session()->flash('photo-message', 'Foto anulada. Ela continua visível, marcada como anulada.');
     }
 
     protected function filterRules(): array
@@ -280,6 +286,7 @@ class Edit extends Component
         }
 
         $assetPhotos = AssetPhoto::where('asset_id', $this->asset->id)
+            ->with(['author', 'annuller'])
             ->orderByDesc('is_primary')
             ->orderByDesc('uploaded_at')
             ->get();
@@ -292,6 +299,9 @@ class Edit extends Component
             'statuses' => AssetStatus::cases(),
             'conditions' => ['NOVO', 'BOM', 'REGULAR', 'RUIM', 'SUCATA'],
             'assetPhotos' => $assetPhotos,
+            'needsReplacement' => $this->annullingPhotoId
+                && ($annulling = $assetPhotos->firstWhere('id', $this->annullingPhotoId))
+                && app(AssetPhotoService::class)->needsReplacement($annulling),
             'corrections' => $this->asset->corrections()->with('author')->latest('id')->paginate(15, pageName: 'correcoes'),
             'correctionLabels' => AssetCorrection::LABELS,
             'maintenanceCount' => $this->asset->maintenanceRecords()->count(),

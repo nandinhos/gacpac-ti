@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\AssetStatus;
 use App\Enums\ConfigurationSource;
 use App\Enums\MaintenanceType;
+use App\Enums\PhotoMoment;
 use App\Models\Asset;
 use App\Models\AssetConfigurationChange;
 use App\Models\MaintenanceRecord;
@@ -20,7 +21,10 @@ use Illuminate\Validation\ValidationException;
 
 class MaintenanceService
 {
-    public function __construct(private readonly AssetConfigurationService $configurations) {}
+    public function __construct(
+        private readonly AssetConfigurationService $configurations,
+        private readonly AssetPhotoService $photos,
+    ) {}
 
     /**
      * As mesmas regras de campo para a tela e para a API.
@@ -75,11 +79,12 @@ class MaintenanceService
 
     /**
      * Registra a manutenção e aplica o efeito sobre o ativo. `sector_id` é o setor de destino, opcional.
-     * No upgrade, `components` (componente => valor novo) vira linhas da configuração, na mesma transação.
+     * No upgrade, `components` (componente => valor novo) vira linhas da configuração, na mesma transação,
+     * e `photos` (momento => arquivos) vira evidência: sem ao menos uma `DEPOIS`, nada é gravado.
      */
     public function create(array $data): MaintenanceRecord
     {
-        return DB::transaction(function () use ($data) {
+        return $this->photos->transaction(function () use ($data) {
             // A mesma trava da cautela: uma não passa enquanto a outra decide sobre o ativo.
             $asset = Asset::lockForUpdate()->findOrFail($data['asset_id']);
 
@@ -110,7 +115,13 @@ class MaintenanceService
                 ? $this->configurations->upgradeValues($asset, $data['components'] ?? [], $data['date'])
                 : [];
 
-            $record = MaintenanceRecord::create(Arr::except($data, ['sector_id', 'components']));
+            if ($upgrade && empty($data['photos'][PhotoMoment::DEPOIS->value])) {
+                throw ValidationException::withMessages([
+                    'photosAfter' => 'Envie ao menos uma foto de depois do upgrade.',
+                ]);
+            }
+
+            $record = MaintenanceRecord::create(Arr::except($data, ['sector_id', 'components', 'photos']));
 
             $asset->status = AssetStatus::MANUTENCAO;
 
@@ -123,6 +134,13 @@ class MaintenanceService
 
             if ($upgrade) {
                 $this->configurations->record($asset, ConfigurationSource::UPGRADE, $components, $data['date'], auth()->user(), $record->id);
+
+                foreach ([[PhotoMoment::ANTES, 'photosBefore'], [PhotoMoment::DEPOIS, 'photosAfter']] as [$moment, $field]) {
+                    $this->photos->store($asset, $data['photos'][$moment->value] ?? [], [
+                        'moment' => $moment,
+                        'maintenance_record_id' => $record->id,
+                    ], $field);
+                }
             }
 
             return $record;

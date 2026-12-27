@@ -6,10 +6,12 @@ use App\Enums\ConfigurationComponent;
 use App\Enums\ConfigurationSource;
 use App\Models\Asset;
 use App\Services\AssetConfigurationService;
+use App\Services\AssetPhotoService;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 
 /**
@@ -17,6 +19,7 @@ use Livewire\WithPagination;
  */
 class Configuration extends Component
 {
+    use WithFileUploads;
     use WithPagination;
 
     #[Locked]
@@ -28,6 +31,9 @@ class Configuration extends Component
 
     /** @var array<string, string> componente => valor */
     public array $values = [];
+
+    /** Fotos do que foi encontrado, no levantamento; recomendadas, não obrigatórias. */
+    public $photos = [];
 
     #[Locked]
     public ?int $annullingId = null;
@@ -43,6 +49,11 @@ class Configuration extends Component
         $this->date = today()->toDateString();
     }
 
+    public function updatedPhotos(): void
+    {
+        $this->validate(['photos.*' => AssetPhotoService::RULES], AssetPhotoService::messages('photos'));
+    }
+
     public function save(AssetConfigurationService $service): void
     {
         $this->authorize('update', $this->asset);
@@ -52,9 +63,12 @@ class Configuration extends Component
             'source' => ['required', Rule::in([ConfigurationSource::FABRICA->value, ConfigurationSource::LEVANTAMENTO->value])],
         ]);
 
-        $service->record($this->asset, ConfigurationSource::from($this->source), $this->values, $this->date, auth()->user());
+        $source = ConfigurationSource::from($this->source);
 
-        $this->reset('values');
+        $service->record($this->asset, $source, $this->values, $this->date, auth()->user(),
+            photos: $source === ConfigurationSource::LEVANTAMENTO ? $this->photos : []);
+
+        $this->reset('values', 'photos');
         $this->resetValidation();
         $this->resetPage('historico');
         $this->dispatch('configuration-changed');
@@ -90,11 +104,14 @@ class Configuration extends Component
         $history = $service->history($this->asset);
         $page = max(1, (int) $this->getPage('historico'));
 
+        $rows = $history->forPage($page, 15);
+
         return view('livewire.assets.partials.configuration', [
+            'evidence' => $rows->flatMap(fn (array $line) => $line['change']->photos)->sortBy('id')->values(),
             'components' => ConfigurationComponent::cases(),
             'sources' => [ConfigurationSource::LEVANTAMENTO, ConfigurationSource::FABRICA],
             'state' => $service->state($this->asset),
-            'history' => new LengthAwarePaginator($history->forPage($page, 15), $history->count(), 15, $page, ['pageName' => 'historico']),
+            'history' => new LengthAwarePaginator($rows, $history->count(), 15, $page, ['pageName' => 'historico']),
         ]);
     }
 }

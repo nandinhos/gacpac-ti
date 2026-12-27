@@ -4,6 +4,7 @@ namespace App\Livewire\Photos;
 
 use App\Models\Asset;
 use App\Models\AssetPhoto;
+use App\Services\AssetPhotoService;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -25,64 +26,35 @@ class Index extends Component
         $this->asset = $asset;
     }
 
-    public function save()
+    public function save(AssetPhotoService $service)
     {
         $this->authorize('update', $this->asset);
 
         $this->validate([
-            'photos.*' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'photos.*' => ['required', ...AssetPhotoService::RULES],
             'caption' => ['nullable', 'string', 'max:255'],
-        ]);
+        ], AssetPhotoService::messages('photos'));
 
-        foreach ($this->photos as $photo) {
-            $path = $photo->store('asset-photos/'.$this->asset->id, 'local');
-
-            $isFirst = $this->asset->photos()->count() === 0;
-
-            AssetPhoto::create([
-                'asset_id' => $this->asset->id,
-                'url' => $path,
-                'caption' => $this->caption,
-                'uploaded_at' => now(),
-                'mime_type' => $photo->getMimeType(),
-                'is_primary' => $isFirst,
-                'file_size' => $photo->getSize(),
-            ]);
-        }
+        $service->store($this->asset, $this->photos, ['caption' => $this->caption]);
 
         $this->reset(['photos', 'caption']);
         session()->flash('message', 'Foto(s) enviada(s) com sucesso.');
     }
 
-    public function setPrimary($photoId)
+    public function setPrimary($photoId, AssetPhotoService $service)
     {
         $this->authorize('update', $this->asset);
 
-        $photo = AssetPhoto::where('asset_id', $this->asset->id)->findOrFail($photoId);
-
-        AssetPhoto::where('asset_id', $this->asset->id)->update(['is_primary' => false]);
-        $photo->update(['is_primary' => true]);
+        $service->setPrimary($this->asset, (int) $photoId);
 
         session()->flash('message', 'Foto principal definida com sucesso.');
     }
 
-    public function deletePhoto($photoId)
+    public function deletePhoto($photoId, AssetPhotoService $service)
     {
         $this->authorize('update', $this->asset);
 
-        $photo = AssetPhoto::where('asset_id', $this->asset->id)->findOrFail($photoId);
-
-        Storage::disk('local')->delete($photo->url);
-
-        $wasPrimary = $photo->is_primary;
-        $photo->delete();
-
-        if ($wasPrimary) {
-            $next = AssetPhoto::where('asset_id', $this->asset->id)->first();
-            if ($next) {
-                $next->update(['is_primary' => true]);
-            }
-        }
+        $service->delete($this->asset->photos()->findOrFail((int) $photoId));
 
         session()->flash('message', 'Foto excluída com sucesso.');
     }

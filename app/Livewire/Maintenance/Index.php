@@ -145,10 +145,11 @@ class Index extends Component
 
         // Antes de paginar: paginate() deixa limit e offset na consulta, e a soma viria zerada
         $totalCost = (clone $query)->whereNull('annulled_at')->sum('cost');
-        $records = $query->with('annuller')->orderByDesc('date')->orderByDesc('id')->paginate(15);
+        $records = $query->with(['annuller', 'photos.author'])->orderByDesc('date')->orderByDesc('id')->paginate(15);
 
         return view('livewire.maintenance.index', [
             'records' => $records,
+            'evidence' => $records->getCollection()->flatMap->photos->sortBy('id')->values(),
             'upgradeLines' => $configurations->upgradeLines($this->asset),
             'totalCost' => $totalCost,
             'canConclude' => $this->asset->status === AssetStatus::MANUTENCAO && auth()->user()->can('maintenance.edit'),

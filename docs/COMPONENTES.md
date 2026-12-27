@@ -62,6 +62,8 @@ protected function defaultSort(): array { return ['name', 'asc']; }
 <x-ui.badge :status="$asset->status" />                             {{-- AssetStatus --}}
 <x-ui.badge color="green">Ativo</x-ui.badge>                        {{-- gray, blue, green, yellow, orange, red, purple --}}
 <x-ui.demo-badge :record="$asset" />                               {{-- selo "Exemplo" se is_demo --}}
+<x-ui.photo-input model="photos" label="Fotos" :files="$photos" />    {{-- envio de fotos com prévia (Livewire WithFileUploads) --}}
+<x-ui.evidence-photo :photo="$photo" :index="0" />                 {{-- miniatura de evidência; amplia no x-photo-lightbox --}}
 ```
 
 ## Telas de acesso (login e senha)

@@ -55,7 +55,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <x-input-label for="configuration_source" :value="__('Origem')" />
-                    <x-select wire:model="source" id="configuration_source" class="block mt-1 w-full">
+                    <x-select wire:model.live="source" id="configuration_source" class="block mt-1 w-full">
                         @foreach($sources as $option)
                             <option value="{{ $option->value }}">{{ $option->label() }}</option>
                         @endforeach
@@ -78,8 +78,12 @@
             <x-input-error :messages="$errors->get('values')" />
             <x-input-error :messages="$errors->get('asset')" />
 
+            @if($source === \App\Enums\ConfigurationSource::LEVANTAMENTO->value)
+                <x-ui.photo-input model="photos" label="Fotos do que foi encontrado (recomendadas)" :files="$photos" />
+            @endif
+
             <div class="flex justify-end">
-                <x-primary-button>{{ __('Registrar') }}</x-primary-button>
+                <x-primary-button wire:loading.attr="disabled" wire:target="photos, save">{{ __('Registrar') }}</x-primary-button>
             </div>
         </form>
     @endcan
@@ -104,6 +108,13 @@
                         @else
                             {{ $before ?? 'não informada' }} → {{ $change->value }}
                         @endif
+                        @if($change->photos->isNotEmpty())
+                            <div class="mt-2 flex flex-wrap gap-3">
+                                @foreach($change->photos->sortBy('id') as $photo)
+                                    <x-ui.evidence-photo wire:key="evidencia-{{ $photo->id }}" :photo="$photo" :index="$evidence->search(fn ($item) => $item->is($photo))" />
+                                @endforeach
+                            </div>
+                        @endif
                     </x-ui.td>
                     <x-ui.td label="Autor">{{ $change->author->name }}</x-ui.td>
                     <x-ui.td label="Situação" class="md:text-right break-words">
@@ -125,6 +136,12 @@
         </x-ui.table>
         <div class="mt-4">{{ $history->links() }}</div>
     </section>
+
+    @if($evidence->isNotEmpty())
+        <div wire:key="ampliada-{{ md5($evidence->pluck('id')->implode(',').$evidence->pluck('annulled_at')->implode(',')) }}">
+            <x-photo-lightbox :photos="$evidence" />
+        </div>
+    @endif
 
     @can('update', $asset)
         <x-confirm-modal

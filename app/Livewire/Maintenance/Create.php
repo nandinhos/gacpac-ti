@@ -3,18 +3,23 @@
 namespace App\Livewire\Maintenance;
 
 use App\Enums\ConfigurationComponent;
+use App\Enums\PhotoMoment;
 use App\Models\Asset;
 use App\Models\MaintenanceRecord;
 use App\Models\Sector;
 use App\Services\AssetConfigurationService;
+use App\Services\AssetPhotoService;
 use App\Services\MaintenanceService;
 use App\Support\InputRules;
 use Illuminate\Support\Facades\Validator;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 class Create extends Component
 {
+    use WithFileUploads;
+
     #[Locked]
     public Asset $asset;
 
@@ -39,6 +44,11 @@ class Create extends Component
     /** @var array<string, string> componente => valor novo do upgrade */
     public array $values = [];
 
+    /** Fotos do upgrade: a de antes é recomendada, a de depois é obrigatória. */
+    public $photosBefore = [];
+
+    public $photosAfter = [];
+
     // Sem tipo: texto no campo precisa chegar à validação
     public $cost = '';
 
@@ -48,6 +58,15 @@ class Create extends Component
 
         $this->asset = $asset;
         $this->date = now()->format('Y-m-d');
+    }
+
+    public function updated(string $property): void
+    {
+        $field = strtok($property, '.');
+
+        if (in_array($field, ['photosBefore', 'photosAfter'], true)) {
+            $this->validate(["{$field}.*" => AssetPhotoService::RULES], AssetPhotoService::messages($field));
+        }
     }
 
     public function save(MaintenanceService $service)
@@ -61,7 +80,10 @@ class Create extends Component
         $validated['asset_id'] = $this->asset->id;
         $validated['cost'] ??= 0;
 
-        $service->create($validated + ['components' => $this->values]);
+        $service->create($validated + [
+            'components' => $this->values,
+            'photos' => [PhotoMoment::ANTES->value => $this->photosBefore, PhotoMoment::DEPOIS->value => $this->photosAfter],
+        ]);
 
         session()->flash('message', 'Manutenção registrada com sucesso. O status do ativo foi alterado para MANUTENÇÃO.');
 
