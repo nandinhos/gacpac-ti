@@ -275,6 +275,7 @@ class DemoDataService
             ['inventory_records', 'sector_id', 'sectors', 'Inventário #%d é de um setor de exemplo (#%d).'],
             ['inventory_records', 'responsible_user_id', 'users', 'Inventário #%d tem um responsável de exemplo (#%d).'],
             ['maintenance_records', 'asset_id', 'assets', 'Manutenção #%d é de um ativo de exemplo (#%d).'],
+            ['maintenance_records', 'annulled_by', 'users', 'Manutenção #%d foi anulada por um usuário de exemplo (#%d).'],
             ['asset_photos', 'asset_id', 'assets', 'Foto #%d é de um ativo de exemplo (#%d).'],
             ['uncatalogued_items', 'inventory_id', 'inventory_records', 'Item não catalogado #%d está em um inventário de exemplo (#%d).'],
             ['uncatalogued_items', 'created_by_user_id', 'users', 'Item não catalogado #%d foi registrado por um usuário de exemplo (#%d).'],

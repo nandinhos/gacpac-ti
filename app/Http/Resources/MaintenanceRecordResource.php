@@ -14,6 +14,7 @@ class MaintenanceRecordResource extends JsonResource
             'asset_id' => $this->asset_id,
             'asset' => new AssetResource($this->whenLoaded('asset')),
             'type' => $this->type,
+            'is_upgrade' => (bool) $this->is_upgrade,
             'description' => $this->description,
             'cost' => $this->cost,
             'maintenance_date' => $this->maintenance_date?->toDateString(),

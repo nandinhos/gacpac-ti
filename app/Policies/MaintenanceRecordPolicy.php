@@ -40,6 +40,14 @@ class MaintenanceRecordPolicy
     }
 
     /**
+     * Anular upgrade: quem opera a manutenção corrige o que registrou errado.
+     */
+    public function annul(User $user, MaintenanceRecord $maintenanceRecord): bool
+    {
+        return $user->can('maintenance.edit');
+    }
+
+    /**
      * Determine whether the user can delete the model.
      */
     public function delete(User $user, MaintenanceRecord $maintenanceRecord): bool

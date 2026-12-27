@@ -5,10 +5,12 @@ namespace App\Livewire\Maintenance;
 use App\Enums\AssetStatus;
 use App\Models\Asset;
 use App\Models\MaintenanceRecord;
+use App\Services\AssetConfigurationService;
 use App\Services\MaintenanceService;
 use App\Support\InputRules;
 use App\Traits\IgnoresInvalidFilters;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -51,6 +53,11 @@ class Index extends Component
 
     public $confirmingDelete = null;
 
+    #[Locked]
+    public ?int $annullingId = null;
+
+    public string $reason = '';
+
     public function confirmDelete($id)
     {
         $record = MaintenanceRecord::where('asset_id', $this->asset->id)->findOrFail($id);
@@ -60,13 +67,41 @@ class Index extends Component
         $this->dispatch('open-confirm-delete-maintenance');
     }
 
-    public function delete($id)
+    public function delete($id, MaintenanceService $service)
     {
         $record = MaintenanceRecord::where('asset_id', $this->asset->id)->findOrFail($id);
         $this->authorize('delete', $record);
-        $record->delete();
+        // Antes da recusa: o aviso aparece na lista, não atrás da confirmação.
         $this->dispatch('close-confirm-delete-maintenance');
+        $service->delete($record);
         session()->flash('message', 'Registro de manutenção excluído com sucesso.');
+    }
+
+    public function confirmAnnul($id)
+    {
+        $record = MaintenanceRecord::where('asset_id', $this->asset->id)->findOrFail((int) $id);
+        $this->authorize('annul', $record);
+
+        $this->annullingId = $record->id;
+        $this->reset('reason');
+        $this->resetValidation();
+        $this->dispatch('open-confirm-annul-upgrade');
+    }
+
+    public function annul(MaintenanceService $service)
+    {
+        $record = MaintenanceRecord::where('asset_id', $this->asset->id)->findOrFail((int) $this->annullingId);
+        $this->authorize('annul', $record);
+
+        $this->resetValidation();
+        $service->annul($record, auth()->user(), $this->reason);
+
+        $this->reset('annullingId', 'reason');
+        $this->asset->refresh();
+        $this->dispatch('close-confirm-annul-upgrade');
+        // O selo "Modificado" da ficha muda junto.
+        $this->dispatch('configuration-changed');
+        session()->flash('concluded', 'Upgrade anulado. A configuração atual foi recalculada.');
     }
 
     public function conclude(MaintenanceService $service)
@@ -90,7 +125,7 @@ class Index extends Component
         ];
     }
 
-    public function render()
+    public function render(AssetConfigurationService $configurations)
     {
         $this->ignoreInvalidFilters();
 
@@ -109,11 +144,12 @@ class Index extends Component
         }
 
         // Antes de paginar: paginate() deixa limit e offset na consulta, e a soma viria zerada
-        $totalCost = (clone $query)->sum('cost');
-        $records = $query->orderByDesc('date')->orderByDesc('id')->paginate(15);
+        $totalCost = (clone $query)->whereNull('annulled_at')->sum('cost');
+        $records = $query->with('annuller')->orderByDesc('date')->orderByDesc('id')->paginate(15);
 
         return view('livewire.maintenance.index', [
             'records' => $records,
+            'upgradeLines' => $configurations->upgradeLines($this->asset),
             'totalCost' => $totalCost,
             'canConclude' => $this->asset->status === AssetStatus::MANUTENCAO && auth()->user()->can('maintenance.edit'),
         ]);

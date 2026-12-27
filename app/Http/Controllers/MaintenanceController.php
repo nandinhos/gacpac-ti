@@ -30,7 +30,7 @@ class MaintenanceController extends Controller
     {
         $this->authorize('maintenance.create');
 
-        $validated = $request->validate(MaintenanceService::rules());
+        $validated = $request->validate(...MaintenanceService::apiRules());
 
         $validated['asset_id'] = $asset->id;
 

@@ -64,7 +64,8 @@ class MaintenanceRulesTest extends TestCase
     public function screen_and_api_leave_the_asset_in_the_same_state(): void
     {
         $destination = Sector::factory()->create();
-        $body = $this->body(['sector_id' => $destination->id, 'is_upgrade' => true]);
+        // Sem upgrade: desde a fase 7 ele só se registra pela tela (ver UpgradeTest).
+        $body = $this->body(['sector_id' => $destination->id]);
         [$onScreen, $onApi] = [$this->asset(), $this->asset()];
 
         $this->screen($onScreen, $body)->assertHasNoErrors();
@@ -73,7 +74,7 @@ class MaintenanceRulesTest extends TestCase
         foreach ([$onScreen->fresh(), $onApi->fresh()] as $asset) {
             $this->assertSame(AssetStatus::MANUTENCAO, $asset->status);
             $this->assertSame($destination->id, $asset->sector_id);
-            $this->assertTrue($asset->is_modified);
+            $this->assertFalse($asset->is_modified);
         }
     }
 

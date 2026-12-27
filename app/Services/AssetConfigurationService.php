@@ -8,6 +8,7 @@ use App\Models\Asset;
 use App\Models\AssetConfigurationChange;
 use App\Models\User;
 use App\Support\InputRules;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -98,6 +99,44 @@ class AssetConfigurationService
     }
 
     /**
+     * Os componentes que um upgrade troca: pelo menos um, e cada um diferente do valor em vigor.
+     *
+     * @param  array<string, mixed>  $values
+     * @return array<string, string>
+     */
+    public function upgradeValues(Asset $asset, array $values, ?string $date): array
+    {
+        $values = $this->filled($values);
+        $this->validate($values, $date);
+
+        $same = array_intersect_assoc($values, $this->inForce($asset, $date));
+
+        if ($same) {
+            throw ValidationException::withMessages(collect($same)->mapWithKeys(fn (string $value, string $component) => [
+                "values.{$component}" => 'Este já é o valor em vigor nesta data. Informe só o que foi trocado.',
+            ])->all());
+        }
+
+        return $values;
+    }
+
+    /**
+     * O "antes" de uma mudança feita na data informada.
+     *
+     * @return array<string, string> componente => valor em vigor
+     */
+    public function inForce(Asset $asset, string $date): array
+    {
+        $day = Carbon::parse($date)->format('Y-m-d');
+
+        return $this->sequence($asset->configurationChanges()->whereNull('annulled_at')->get())
+            ->filter(fn (AssetConfigurationChange $change) => $change->source === ConfigurationSource::FABRICA
+                || $change->date->format('Y-m-d') <= $day)
+            ->mapWithKeys(fn (AssetConfigurationChange $change) => [$change->component->value => $change->value])
+            ->all();
+    }
+
+    /**
      * @return array<string, array{factory: ?string, current: ?string, changed: bool}> por componente
      */
     public function state(Asset $asset): array
@@ -119,28 +158,49 @@ class AssetConfigurationService
     }
 
     /**
-     * Todas as linhas, da mais recente para a mais antiga. O "antes" é o valor em vigor na data
-     * da linha; anulada não tem "antes" nem serve de "antes" para as outras.
+     * Todas as linhas, da mais recente para a mais antiga. Anulada não tem "antes".
      *
      * @return Collection<int, array{change: AssetConfigurationChange, before: ?string}>
      */
     public function history(Asset $asset): Collection
     {
-        $inForce = [];
-
-        return $this->sequence($asset->configurationChanges()->with(['author', 'annuller'])->get())
-            ->map(function (AssetConfigurationChange $change) use (&$inForce) {
-                if ($change->annulled_at) {
-                    return ['change' => $change, 'before' => null];
-                }
-
-                $before = $inForce[$change->component->value] ?? null;
-                $inForce[$change->component->value] = $change->value;
-
-                return ['change' => $change, 'before' => $before];
-            })
+        return $this->walk($asset->configurationChanges()->with(['author', 'annuller'])->get())
+            ->map(fn (array $line) => $line['change']->annulled_at ? ['before' => null] + $line : $line)
             ->reverse()
             ->values();
+    }
+
+    /**
+     * As linhas de cada upgrade, com o "antes" também nas anuladas: o histórico continua mostrando
+     * o que o upgrade anulado dizia ter trocado.
+     *
+     * @return Collection<int, Collection<int, array{change: AssetConfigurationChange, before: ?string}>> por manutenção
+     */
+    public function upgradeLines(Asset $asset): Collection
+    {
+        return $this->walk($asset->configurationChanges()->get())
+            ->filter(fn (array $line) => $line['change']->maintenance_record_id !== null)
+            ->groupBy(fn (array $line) => $line['change']->maintenance_record_id);
+    }
+
+    /**
+     * O "antes" é o valor em vigor na posição da linha; anulada não serve de "antes" para as outras.
+     *
+     * @return Collection<int, array{change: AssetConfigurationChange, before: ?string}> em ordem de vigência
+     */
+    private function walk(Collection $changes): Collection
+    {
+        $inForce = [];
+
+        return $this->sequence($changes)->map(function (AssetConfigurationChange $change) use (&$inForce) {
+            $before = $inForce[$change->component->value] ?? null;
+
+            if (! $change->annulled_at) {
+                $inForce[$change->component->value] = $change->value;
+            }
+
+            return ['change' => $change, 'before' => $before];
+        });
     }
 
     /** Fábrica sempre antes; depois por data e por id. */
@@ -155,10 +215,10 @@ class AssetConfigurationService
         return $changes->sort(fn ($a, $b) => $key($a) <=> $key($b))->values();
     }
 
-    /** Ativo modificado: tem upgrade, ou algum componente difere da fábrica conhecida. */
-    private function refreshModified(Asset $asset): void
+    /** Ativo modificado: tem upgrade válido, ou algum componente difere da fábrica conhecida. */
+    public function refreshModified(Asset $asset): void
     {
-        $asset->is_modified = $asset->maintenanceRecords()->where('is_upgrade', true)->exists()
+        $asset->is_modified = $asset->maintenanceRecords()->where('is_upgrade', true)->whereNull('annulled_at')->exists()
             || collect($this->state($asset))->contains('changed', true);
         $asset->save();
     }

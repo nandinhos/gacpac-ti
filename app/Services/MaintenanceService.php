@@ -3,18 +3,25 @@
 namespace App\Services;
 
 use App\Enums\AssetStatus;
+use App\Enums\ConfigurationSource;
 use App\Enums\MaintenanceType;
 use App\Models\Asset;
+use App\Models\AssetConfigurationChange;
 use App\Models\MaintenanceRecord;
+use App\Models\User;
 use App\Support\InputRules;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class MaintenanceService
 {
+    public function __construct(private readonly AssetConfigurationService $configurations) {}
+
     /**
      * As mesmas regras de campo para a tela e para a API.
      *
@@ -36,6 +43,22 @@ class MaintenanceService
         ];
     }
 
+    private const UPGRADE_ON_SCREEN_ONLY = 'Upgrade não se registra nem se altera pela API. Use a tela: abra o ativo, aba "Manutenções", "Nova Manutenção".';
+
+    /**
+     * As regras da API na criação: upgrade só nasce na tela, com os componentes trocados.
+     *
+     * @return array{0: array<string, array<mixed>>, 1: array<string, string>} regras e mensagens
+     */
+    public static function apiRules(): array
+    {
+        $rules = self::rules();
+        // `declined` também vale para campo ausente: `sometimes` deixa passar quem não o envia.
+        $rules['is_upgrade'] = ['sometimes', ...$rules['is_upgrade'], 'declined'];
+
+        return [$rules, ['is_upgrade.declined' => self::UPGRADE_ON_SCREEN_ONLY]];
+    }
+
     public function list(array $filters = []): LengthAwarePaginator
     {
         return MaintenanceRecord::query()
@@ -52,6 +75,7 @@ class MaintenanceService
 
     /**
      * Registra a manutenção e aplica o efeito sobre o ativo. `sector_id` é o setor de destino, opcional.
+     * No upgrade, `components` (componente => valor novo) vira linhas da configuração, na mesma transação.
      */
     public function create(array $data): MaintenanceRecord
     {
@@ -65,13 +89,28 @@ class MaintenanceService
                 ]);
             }
 
-            if ($asset->custodyLogs()->open()->exists()) {
+            $upgrade = ! empty($data['is_upgrade']);
+
+            if ($upgrade && ! $asset->isComputer()) {
                 throw ValidationException::withMessages([
-                    'asset' => 'Este ativo está em uma cautela aberta. Baixe a cautela ou remova o ativo dela antes de registrar a manutenção.',
+                    'is_upgrade' => 'Só computador, notebook e servidor recebem upgrade.',
                 ]);
             }
 
-            $record = MaintenanceRecord::create(Arr::except($data, 'sector_id'));
+            if ($asset->custodyLogs()->open()->exists()) {
+                throw ValidationException::withMessages([
+                    'asset' => $upgrade
+                        ? 'Este ativo está em uma cautela aberta. Para o upgrade, registre a devolução (baixa da cautela), registre o upgrade e emita uma cautela nova, para o militar assinar pelo que recebe.'
+                        : 'Este ativo está em uma cautela aberta. Baixe a cautela ou remova o ativo dela antes de registrar a manutenção.',
+                ]);
+            }
+
+            // Conferido antes de o registro existir: o "antes" não pode enxergar o próprio upgrade.
+            $components = $upgrade
+                ? $this->configurations->upgradeValues($asset, $data['components'] ?? [], $data['date'])
+                : [];
+
+            $record = MaintenanceRecord::create(Arr::except($data, ['sector_id', 'components']));
 
             $asset->status = AssetStatus::MANUTENCAO;
 
@@ -80,11 +119,11 @@ class MaintenanceService
                 $asset->sector_id = $data['sector_id'];
             }
 
-            if (! empty($data['is_upgrade'])) {
-                $asset->is_modified = true;
-            }
-
             $asset->save();
+
+            if ($upgrade) {
+                $this->configurations->record($asset, ConfigurationSource::UPGRADE, $components, $data['date'], auth()->user(), $record->id);
+            }
 
             return $record;
         });
@@ -118,6 +157,17 @@ class MaintenanceService
     {
         $record->fill($data);
 
+        if ($record->isDirty('is_upgrade')) {
+            throw ValidationException::withMessages(['is_upgrade' => self::UPGRADE_ON_SCREEN_ONLY]);
+        }
+
+        // As linhas da configuração guardam a data do upgrade e não se editam.
+        if ($record->is_upgrade && $record->isDirty('date')) {
+            throw ValidationException::withMessages([
+                'date' => 'A data de um upgrade não se altera. Anule o upgrade e registre de novo.',
+            ]);
+        }
+
         // A alteração pode trazer só uma das datas: a comparação é feita com o registro já preenchido.
         if ($record->isDirty(['date', 'next_maintenance_date'])
             && $record->next_maintenance_date?->lte($record->date)) {
@@ -133,7 +183,44 @@ class MaintenanceService
 
     public function delete(MaintenanceRecord $record): void
     {
+        if ($record->is_upgrade) {
+            throw ValidationException::withMessages([
+                'record' => 'Upgrade não é excluído. Anule-o na tela, informando o motivo.',
+            ]);
+        }
+
         $record->delete();
+    }
+
+    /**
+     * Anula o upgrade e as linhas de configuração dele; a configuração atual se recalcula.
+     */
+    public function annul(MaintenanceRecord $record, User $author, ?string $reason): void
+    {
+        $reason = Str::trim((string) $reason);
+
+        Validator::make(['reason' => $reason], ['reason' => ['required', 'string', 'max:1000']], [
+            'reason.required' => 'Informe o motivo da anulação.',
+        ], ['reason' => 'motivo'])->validate();
+
+        DB::transaction(function () use ($record, $author, $reason) {
+            $asset = Asset::withTrashed()->lockForUpdate()->findOrFail($record->asset_id);
+            // Relido com o ativo travado: duas anulações ao mesmo tempo não passam as duas.
+            $current = MaintenanceRecord::findOrFail($record->id);
+
+            if (! $current->is_upgrade || $current->annulled_at) {
+                throw ValidationException::withMessages(['reason' => 'Só um upgrade ainda válido pode ser anulado.']);
+            }
+
+            $current->annul($author, $reason);
+
+            AssetConfigurationChange::where('maintenance_record_id', $current->id)
+                ->whereNull('annulled_at')
+                ->get()
+                ->each(fn (AssetConfigurationChange $change) => $change->annul($author, $reason));
+
+            $this->configurations->refreshModified($asset);
+        });
     }
 
     public function getUpcoming(int $days = 30)

@@ -13,7 +13,7 @@
         <br>
         <strong>Total de Registros:</strong> {{ $records->count() }}
         <br>
-        <strong>Custo Total:</strong> R$ {{ number_format($records->sum('cost'), 2, ',', '.') }}
+        <strong>Custo Total:</strong> R$ {{ number_format($records->whereNull('annulled_at')->sum('cost'), 2, ',', '.') }}
     </div>
 
     <table>
@@ -52,6 +52,9 @@
                     </td>
                     <td>
                         {{ Str::limit($record->description, 50) }}
+                        @if($record->annulled_at)
+                            <strong>(upgrade anulado, fora do total)</strong>
+                        @endif
                         <br>
                         <span style="font-size: 8pt; color: #666;">Téc: {{ $record->performed_by ?? 'Externo' }}</span>
                     </td>

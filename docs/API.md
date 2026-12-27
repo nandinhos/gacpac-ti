@@ -142,9 +142,10 @@ CRUD padrão (`index/store/show/update/destroy`):
 
 - Manutenção: `/api/assets/{asset}/maintenance` (CRUD `api.maintenance.*`) + `GET /api/maintenance/upcoming?days=30`
   - Só alcança registros do `{asset}` da URL: a listagem traz apenas os dele (`type`, `search`, `per_page`) e registro de outro ativo responde 404.
-- **Efeito sobre o ativo** (`POST`, o mesmo da tela): na mesma transação do registro, o ativo passa a `MANUTENCAO`; com `sector_id`, muda para esse setor (sem ele, fica onde está); com `is_upgrade` verdadeiro, fica marcado como modificado (`is_modified`).
+- **Efeito sobre o ativo** (`POST`, o mesmo da tela): na mesma transação do registro, o ativo passa a `MANUTENCAO`; com `sector_id`, muda para esse setor (sem ele, fica onde está); e `is_upgrade` verdadeiro é recusado (ver abaixo).
+- **Upgrade só pela tela**: `POST` com `is_upgrade` verdadeiro responde 422 (`errors.is_upgrade`); `PUT`/`PATCH` não troca o `is_upgrade` de um registro (422) nem a data de um upgrade (422). Upgrade não é excluído (`DELETE` responde 422): é anulado, com motivo, na tela. Registro anulado vem com `annulled_at` preenchido e não entra em totais de custo.
 - Recusa com 422 (`errors.asset`): ativo `BAIXADO` ou `EXTRAVIADO` e ativo em cautela aberta.
-- Campos do `POST`: `type` (`preventiva` ou `corretiva`), `date` e `description` (até 1000 caracteres) obrigatórios; opcionais `performed_by` (até 255), `cost`, `next_maintenance_date` (posterior a `date`), `notes` e `parts_replaced` (até 2000), `is_upgrade` e `sector_id`.
+- Campos do `POST`: `type` (`preventiva` ou `corretiva`), `date` e `description` (até 1000 caracteres) obrigatórios; opcionais `performed_by` (até 255), `cost`, `next_maintenance_date` (posterior a `date`), `notes` e `parts_replaced` (até 2000), `is_upgrade` (só falso) e `sector_id`.
 - `PUT`/`PATCH` aceita os mesmos campos, menos `sector_id`, todos opcionais, com as mesmas regras; não muda o ativo.
 - Excluir um registro não muda o status do ativo. Concluir a manutenção (voltar a `DISPONIVEL`) é feito na tela.
 - `/api/notifications` (`index`), `PATCH /read-all`, `GET /unread-count`, `PATCH /{id}/read` (`id` é UUID)

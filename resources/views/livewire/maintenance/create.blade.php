@@ -18,7 +18,7 @@
 
                             <div>
                                 <x-input-label for="date" :value="__('Data da Manutenção')" />
-                                <x-text-input wire:model="date" id="date" class="block mt-1 w-full" type="date" required />
+                                <x-text-input wire:model.live="date" id="date" class="block mt-1 w-full" type="date" required />
                                 <x-input-error :messages="$errors->get('date')" class="mt-2" />
                             </div>
                         </div>
@@ -52,25 +52,39 @@
                         </div>
 
                         <!-- Upgrade e Modificação -->
-                        <div class="border-t pt-4">
+                        <x-input-error :messages="$errors->get('is_upgrade')" />
+                        @if($asset->isComputer())
+                        <div class="border-t pt-4 space-y-4">
                             <div class="flex items-start">
                                 <div class="flex items-center h-5">
                                     <input wire:model.live="is_upgrade" id="is_upgrade" type="checkbox" class="focus:ring-fab-blue h-4 w-4 text-fab-blue border-gray-300 rounded">
                                 </div>
                                 <div class="ml-3 text-sm">
-                                    <label for="is_upgrade" class="font-medium text-gray-700">Este registro envolve Upgrade ou Modificação física?</label>
-                                    <p class="text-gray-500 text-xs">Se marcado, o Ativo será sinalizado como "Máquina Modificada" permanentemente.</p>
+                                    <label for="is_upgrade" class="font-medium text-gray-700">É upgrade (troca de componente)?</label>
+                                    <p class="text-gray-500 text-xs">O upgrade atualiza a configuração do computador e fica no histórico. Não se exclui: só se anula, com motivo.</p>
                                 </div>
                             </div>
-                            <x-input-error :messages="$errors->get('is_upgrade')" class="mt-2" />
-                        </div>
 
-                        @if($is_upgrade)
-                        <div x-show="$wire.is_upgrade" x-transition>
-                            <x-input-label for="parts_replaced" :value="__('Peças Substituídas / Adicionadas')" />
-                            <x-textarea wire:model="parts_replaced" id="parts_replaced" rows="3" placeholder="Liste as peças trocadas (Ex: SDD 480GB, Memória 8GB...)" class="block mt-1 w-full" />
-                            <p class="text-xs text-gray-500 mt-1">Descreva as alterações técnicas realizadas no equipamento.</p>
-                            <x-input-error :messages="$errors->get('parts_replaced')" class="mt-2" />
+                            @if($is_upgrade)
+                                <p class="text-sm text-gray-500">Preencha o valor novo só do que foi trocado. O "antes" é o valor em vigor na data da manutenção.</p>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    @foreach($components as $item)
+                                        <div wire:key="upgrade-{{ $item->value }}">
+                                            <x-input-label for="upgrade_{{ $item->value }}" :value="$item->label()" />
+                                            <p id="antes_{{ $item->value }}" class="text-xs text-gray-500 break-words">Antes: {{ $before[$item->value] ?? 'não informado' }}</p>
+                                            <x-text-input wire:model="values.{{ $item->value }}" id="upgrade_{{ $item->value }}" type="text" class="block mt-1 w-full" placeholder="Valor novo" aria-describedby="antes_{{ $item->value }}" />
+                                            <x-input-error :messages="$errors->get('values.'.$item->value)" class="mt-2" />
+                                        </div>
+                                    @endforeach
+                                </div>
+                                <x-input-error :messages="$errors->get('values')" />
+
+                                <div>
+                                    <x-input-label for="parts_replaced" :value="__('Outras peças (opcional)')" />
+                                    <x-textarea wire:model="parts_replaced" id="parts_replaced" rows="2" placeholder="Peças que não são componentes da configuração" class="block mt-1 w-full" />
+                                    <x-input-error :messages="$errors->get('parts_replaced')" class="mt-2" />
+                                </div>
+                            @endif
                         </div>
                         @endif
 
