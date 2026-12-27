@@ -79,7 +79,7 @@ No corpo: chaves (`*_id`, `userId`, `assetIds`) são inteiros de registros exist
 
 ### Campos imutáveis
 
-`name` (descrição), `patrimony_number` (BMP), `serial_number`, `brand`, `model` e `qr_code` vêm do sistema oficial. Depois de preenchidos não mudam: a tentativa responde 422 no próprio campo. Reenviar o mesmo valor é aceito, e um campo que ficou vazio pode ser preenchido uma vez (`assets.edit`). A API não faz correção de dado oficial.
+`name` (descrição), `patrimony_number` (BMP), `serial_number`, `brand`, `model` e `qr_code` vêm do sistema oficial. Depois de preenchidos não mudam: a tentativa responde 422 no próprio campo. Reenviar o mesmo valor é aceito, e um campo que ficou vazio pode ser preenchido uma vez (`assets.edit`). A API não faz correção de dado oficial: erro de digitação só o administrador (`assets.correct`) corrige, pela tela "Corrigir dado oficial" do ativo, com documento comprobatório. A mensagem do 422 aponta para essa tela.
 
 ## Categorias · Setores · Usuários
 

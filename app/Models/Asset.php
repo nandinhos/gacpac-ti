@@ -19,7 +19,12 @@ class Asset extends Model
     /** Vêm do sistema oficial (o código interno está na etiqueta colada): preenchidos, não mudam. */
     public const OFFICIAL_FIELDS = ['name', 'patrimony_number', 'serial_number', 'brand', 'model', 'qr_code'];
 
+    private const LOCKED_FIELD = 'Este dado vem do sistema oficial e não pode ser alterado. Erro de digitação só o administrador corrige, na tela "Corrigir dado oficial" do ativo, com documento comprobatório.';
+
     private const DUPLICATE_PATRIMONY = 'Este BMP (patrimônio) já está cadastrado em outro ativo.';
+
+    /** @var list<string> campos liberados só durante `saveCorrection` */
+    private array $correcting = [];
 
     protected $fillable = [
         // Identificação Principal
@@ -118,12 +123,29 @@ class Asset extends Model
         }
     }
 
+    /**
+     * Única passagem pela trava: grava o ativo junto com o registro que prova a mudança.
+     * Só o `AssetCorrectionService` chama, dentro da transação dele.
+     */
+    public function saveCorrection(AssetCorrection $correction): void
+    {
+        $this->correcting = array_keys($correction->corrected_fields);
+
+        try {
+            $this->save();
+        } finally {
+            $this->correcting = [];
+        }
+
+        $correction->asset()->associate($this)->save();
+    }
+
     private function guardOfficialFields(): void
     {
         $errors = [];
 
         foreach (self::OFFICIAL_FIELDS as $field) {
-            if (! $this->isDirty($field)) {
+            if (! $this->isDirty($field) || in_array($field, $this->correcting, true)) {
                 continue;
             }
 
@@ -133,7 +155,7 @@ class Asset extends Model
             if (Str::trim((string) ($this->attributes[$field] ?? '')) === $original) {
                 $this->attributes[$field] = $this->getRawOriginal($field);
             } elseif ($original !== '') {
-                $errors[$field] = 'Este dado vem do sistema oficial e não pode ser alterado.';
+                $errors[$field] = self::LOCKED_FIELD;
             }
         }
 
@@ -183,6 +205,11 @@ class Asset extends Model
     public function custodyLogs()
     {
         return $this->belongsToMany(CustodyLog::class, 'custody_assets');
+    }
+
+    public function corrections()
+    {
+        return $this->hasMany(AssetCorrection::class);
     }
 
     // Nome diferente da coluna `category`: com o mesmo nome a coluna vence e a relação não é lida

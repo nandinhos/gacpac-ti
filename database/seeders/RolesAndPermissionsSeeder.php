@@ -16,7 +16,7 @@ class RolesAndPermissionsSeeder extends Seeder
 
         $guard = 'web';
         $permissions = [
-            'assets.view', 'assets.create', 'assets.edit', 'assets.delete',
+            'assets.view', 'assets.create', 'assets.edit', 'assets.delete', 'assets.correct',
             'inventory.view', 'inventory.create', 'inventory.approve',
             'maintenance.view', 'maintenance.create', 'maintenance.edit', 'maintenance.delete',
             'custody.view', 'custody.create', 'custody.edit', 'custody.delete',

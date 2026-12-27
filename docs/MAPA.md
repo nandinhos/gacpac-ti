@@ -38,7 +38,7 @@ Leitura: a Web reativa fala direto com os Models; a API passa por Services. Regr
 
 ```mermaid
 flowchart LR
-    ADMIN["admin<br/>todas as 13 permissões"]
+    ADMIN["admin<br/>todas as permissões"]
     OPER["operator<br/>assets.*, inventory.view/create,<br/>maintenance.*, reports.view"]
     AUDIT["auditor<br/>assets.view, inventory.view,<br/>maintenance.view,<br/>reports.view, audit.view"]
     VIEW["viewer<br/>assets.view"]
@@ -47,7 +47,7 @@ flowchart LR
     AUDIT --> VIEW
 ```
 
-Conjunto real de permissões (`RolesAndPermissionsSeeder`): `assets.view/create/edit/delete`, `inventory.view/create/approve`, `maintenance.view/create/edit`, `reports.view`, `users.manage`, `audit.view`.
+Conjunto real de permissões (`RolesAndPermissionsSeeder`): `assets.view/create/edit/delete/correct` (`correct` só no `admin`), `inventory.view/create/approve`, `maintenance.view/create/edit`, `reports.view`, `users.manage`, `audit.view`.
 
 ## 3. Ambientes e entrega
 

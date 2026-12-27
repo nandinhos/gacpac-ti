@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Asset;
+use App\Models\AssetCorrection;
 use App\Models\Category;
 use App\Models\CustodyLog;
 use App\Models\InventoryRecord;
@@ -78,6 +79,7 @@ class InvalidInputRoutesTest extends TestCase
             'custodyLog' => $custody->id,
             'inventoryRecord' => $inventory->id,
             'inventory' => $inventory->id,
+            'assetCorrection' => AssetCorrection::factory()->create(['asset_id' => $asset->id, 'user_id' => $this->admin->id])->id,
             'assetPhoto' => 1,
             'id' => $this->admin->notifications()->value('id'),
             'hash' => 'abc',

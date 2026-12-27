@@ -4,13 +4,16 @@ namespace App\Services;
 
 use App\Enums\AssetStatus;
 use App\Models\Asset;
+use App\Models\AssetCorrection;
 use App\Models\AssetPhoto;
 use App\Models\CustodyLog;
 use App\Models\InventoryRecord;
 use App\Models\MaintenanceRecord;
 use App\Models\UncataloguedItem;
 use App\Models\User;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -29,6 +32,7 @@ class DemoDataService
         private CustodyService $custodies,
         private InventoryService $inventories,
         private MaintenanceService $maintenances,
+        private AssetCorrectionService $corrections,
     ) {}
 
     /**
@@ -63,7 +67,7 @@ class DemoDataService
 
         $conflicts = DB::transaction(function () use (&$files) {
             // Ninguém grava entre a conferência e a exclusão: a cascata não alcança dado novo.
-            DB::statement('lock table sectors, categories, users, assets, custody_logs, custody_assets, inventory_records, inventory_assets, inventory_commission_members, reopen_history, maintenance_records, uncatalogued_items, asset_photos in share row exclusive mode');
+            DB::statement('lock table sectors, categories, users, assets, custody_logs, custody_assets, inventory_records, inventory_assets, inventory_commission_members, reopen_history, maintenance_records, uncatalogued_items, asset_photos, asset_corrections in share row exclusive mode');
 
             $conflicts = $this->conflicts();
 
@@ -138,7 +142,7 @@ class DemoDataService
             ['Impressora Brother MFC-L8900CDW', 'Periféricos', 'SAD', 'IMPRESSORA', 'Brother'],
             ['Roteador TP-Link Archer AX50', 'Comunicações', 'ATI', 'ROTEADOR', 'TP-Link'],
             ['Nobreak APC Smart-UPS 3000VA', 'Energia', 'ATI', 'OUTROS', 'APC'],
-            ['Scanner Fujitsu ScanSnap iX1600', 'Periféricos', 'ALM', 'SCANNER', 'Fujitsu'],
+            ['Scanner Fujitsu ScanSnap iX160', 'Periféricos', 'ALM', 'SCANNER', 'Fujitsu'],
         ])->map(fn (array $asset, int $i) => $this->assets->create($demo + [
             'qr_code' => sprintf('EXEMPLO-%04d', $i + 1),
             'patrimony_number' => sprintf('EX-PAT-%04d', $i + 1),
@@ -221,6 +225,23 @@ class DemoDataService
             'is_primary' => true,
             'uploaded_at' => now(),
         ]);
+
+        // Correção de erro de digitação, com o documento que a comprova.
+        $document = tempnam(sys_get_temp_dir(), 'demo');
+        file_put_contents($document, Pdf::loadHTML('<h1>Documento comprobatório de exemplo</h1>')->output());
+
+        try {
+            $this->corrections->correct(
+                $assets[7],
+                ['name' => 'Scanner Fujitsu ScanSnap iX1600'],
+                'Modelo digitado sem o último zero.',
+                new UploadedFile($document, 'documento-de-exemplo.pdf', 'application/pdf', test: true),
+                $users['beatriz'],
+                $demo,
+            );
+        } finally {
+            unlink($document);
+        }
     }
 
     /**
@@ -256,6 +277,16 @@ class DemoDataService
                     $conflicts[] = sprintf($message, $row->id, $row->{$key});
                 });
         }
+
+        // Correção de ativo de exemplo sai junto com ele: não há como excluí-la pela aplicação.
+        DB::table('asset_corrections')
+            ->whereIn('user_id', $this->demoIds('users'))
+            ->whereNotIn('asset_id', $this->demoIds('assets'))
+            ->orderBy('id')
+            ->get(['id', 'user_id'])
+            ->each(function (object $row) use (&$conflicts) {
+                $conflicts[] = "Correção #{$row->id} foi feita por um usuário de exemplo (#{$row->user_id}).";
+            });
 
         // Cautela e ativo de origens diferentes, nos dois sentidos: apagar mexeria no histórico real.
         DB::table('custody_assets')
@@ -312,8 +343,10 @@ class DemoDataService
     {
         $signedTerms = CustodyLog::where('is_demo', true)->get()->map->signedTermPath()->filter();
 
+        $documents = AssetCorrection::whereIn('asset_id', $this->demoIds('assets'))->pluck('document_path');
+
         return [
-            'local' => AssetPhoto::where('is_demo', true)->pluck('url')->merge($signedTerms)->values()->all(),
+            'local' => AssetPhoto::where('is_demo', true)->pluck('url')->merge($signedTerms)->merge($documents)->values()->all(),
             'public' => User::where('is_demo', true)->whereNotNull('profile_photo_path')->pluck('profile_photo_path')->all(),
         ];
     }
@@ -324,6 +357,8 @@ class DemoDataService
     private function purge(): void
     {
         $this->purgeTraces();
+
+        DB::table('asset_corrections')->whereIn('asset_id', $this->demoIds('assets'))->delete();
 
         // A ordem respeita as chaves: quem aponta sai antes. As tabelas de ligação saem em cascata.
         foreach ([

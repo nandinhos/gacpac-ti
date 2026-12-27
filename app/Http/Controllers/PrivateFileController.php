@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AssetCorrection;
 use App\Models\AssetPhoto;
 use App\Models\CustodyLog;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -27,10 +29,17 @@ class PrivateFileController extends Controller
         return $this->serve($assetPhoto->url);
     }
 
-    private function serve(?string $path): StreamedResponse
+    public function correctionDocument(AssetCorrection $assetCorrection): StreamedResponse
+    {
+        abort_unless(Gate::any(['assets.correct', 'audit.view']), 403);
+
+        return $this->serve($assetCorrection->document_path, $assetCorrection->document_name);
+    }
+
+    private function serve(?string $path, ?string $name = null): StreamedResponse
     {
         abort_unless($path && Storage::disk('local')->exists($path), 404);
 
-        return Storage::disk('local')->response($path);
+        return Storage::disk('local')->response($path, $name);
     }
 }

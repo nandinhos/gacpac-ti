@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\AssetStatus;
 use App\Models\Asset;
+use App\Models\AssetCorrection;
 use App\Models\AssetPhoto;
 use App\Models\Category;
 use App\Models\CustodyLog;
@@ -29,7 +30,7 @@ class DemoDataTest extends TestCase
 
     private const DEMO_TABLES = [
         'sectors', 'categories', 'users', 'assets', 'custody_logs', 'inventory_records',
-        'maintenance_records', 'uncatalogued_items', 'asset_photos',
+        'maintenance_records', 'uncatalogued_items', 'asset_photos', 'asset_corrections',
     ];
 
     private const ALL_TABLES = [
@@ -63,7 +64,7 @@ class DemoDataTest extends TestCase
     {
         $models = [
             Sector::class, Category::class, User::class, Asset::class, CustodyLog::class,
-            InventoryRecord::class, MaintenanceRecord::class, UncataloguedItem::class, AssetPhoto::class,
+            InventoryRecord::class, MaintenanceRecord::class, UncataloguedItem::class, AssetPhoto::class, AssetCorrection::class,
         ];
 
         foreach ($models as $model) {
@@ -107,6 +108,10 @@ class DemoDataTest extends TestCase
         $this->assertSame(AssetStatus::MANUTENCAO, $overdue->asset->status);
         $this->assertSame(1, Category::whereNotNull('parent_id')->count());
         Storage::disk('local')->assertExists(AssetPhoto::sole()->url);
+
+        $correction = AssetCorrection::sole();
+        $this->assertSame($correction->corrected_fields['name']['new'], $correction->asset->name);
+        Storage::disk('local')->assertExists($correction->document_path);
     }
 
     public function test_loading_twice_does_not_duplicate(): void
@@ -158,6 +163,11 @@ class DemoDataTest extends TestCase
         $demoCustody->update(['signed_term_url' => 'signed-documents/exemplo.pdf']);
         $demoPhoto = AssetPhoto::where('is_demo', true)->sole()->url;
         $demoAsset->delete(); // excluído logicamente também sai
+        // Correção feita na tela sobre um ativo de exemplo não trava a limpeza.
+        $extra = AssetCorrection::factory()->create(['asset_id' => $demoAsset->id, 'user_id' => $real->id]);
+        Storage::disk('local')->put($extra->document_path, 'x');
+        $documents = AssetCorrection::whereIn('asset_id', Asset::withTrashed()->where('is_demo', true)->select('id'))->pluck('document_path')->all();
+        $this->assertCount(2, $documents);
 
         $this->artisan('demo:clear')
             ->expectsConfirmation('Apagar todos os dados de exemplo?', 'yes')
@@ -169,7 +179,7 @@ class DemoDataTest extends TestCase
             $this->assertSame(0, DB::table($table)->where('is_demo', true)->count(), $table);
         }
 
-        Storage::disk('local')->assertMissing([$demoPhoto, 'signed-documents/exemplo.pdf']);
+        Storage::disk('local')->assertMissing([$demoPhoto, 'signed-documents/exemplo.pdf', ...$documents]);
         Storage::disk('public')->assertMissing('profile-photos/exemplo.png');
         Storage::disk('local')->assertExists('asset-photos/real.png');
     }
@@ -231,6 +241,7 @@ class DemoDataTest extends TestCase
             'item com autor' => ['item_creator', 'foi registrado por um usuário de exemplo'],
             'manutenção' => ['maintenance', 'é de um ativo de exemplo'],
             'foto' => ['photo', 'Foto #'],
+            'correção' => ['correction', 'foi feita por um usuário de exemplo'],
             'subcategoria' => ['subcategory', 'Subcategoria #'],
             'usuário em setor' => ['user_sector', 'está em um setor de exemplo'],
         ];
@@ -272,6 +283,7 @@ class DemoDataTest extends TestCase
             ]),
             'maintenance' => MaintenanceRecord::factory()->create(['asset_id' => $asset->id]),
             'photo' => AssetPhoto::factory()->create(['asset_id' => $asset->id]),
+            'correction' => AssetCorrection::factory()->create(['asset_id' => $realAsset()->id, 'user_id' => $user->id]),
             'subcategory' => Category::factory()->create(['parent_id' => $category->id]),
             'user_sector' => User::factory()->create(['sector_id' => $sector->id]),
         };
@@ -350,6 +362,7 @@ class DemoDataTest extends TestCase
         MaintenanceRecord::factory()->create(['asset_id' => $asset->id]);
         Storage::disk('local')->put('asset-photos/real.png', 'x');
         AssetPhoto::factory()->create(['asset_id' => $asset->id, 'url' => 'asset-photos/real.png']);
+        AssetCorrection::factory()->create(['asset_id' => $asset->id, 'user_id' => $admin->id]);
         $admin->createToken('real');
         $admin->notify(new InventoryAssignedNotification($inventory));
 

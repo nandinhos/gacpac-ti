@@ -4,6 +4,7 @@ namespace App\Livewire\Assets;
 
 use App\Enums\AssetStatus;
 use App\Models\Asset;
+use App\Models\AssetCorrection;
 use App\Models\AssetPhoto;
 use App\Models\Category;
 use App\Models\Sector;
@@ -16,6 +17,7 @@ use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithFileUploads;
+use Livewire\WithPagination;
 
 use function Illuminate\Support\defer;
 
@@ -23,6 +25,7 @@ class Edit extends Component
 {
     use IgnoresInvalidFilters;
     use WithFileUploads;
+    use WithPagination;
 
     public Asset $asset;
 
@@ -271,6 +274,8 @@ class Edit extends Component
             'statuses' => AssetStatus::cases(),
             'conditions' => ['NOVO', 'BOM', 'REGULAR', 'RUIM', 'SUCATA'],
             'assetPhotos' => $assetPhotos,
+            'corrections' => $this->asset->corrections()->with('author')->latest('id')->paginate(15, pageName: 'correcoes'),
+            'correctionLabels' => AssetCorrection::LABELS,
             'maintenanceCount' => $this->asset->maintenanceRecords()->count(),
         ])->layout('layouts.sgaiti');
     }

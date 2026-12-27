@@ -4,6 +4,9 @@
             @if($asset->is_modified)
                 <x-ui.badge color="orange">Modificado</x-ui.badge>
             @endif
+            @can('assets.correct')
+                <x-secondary-button :href="route('assets.correction', $asset)">{{ __('Corrigir dado oficial') }}</x-secondary-button>
+            @endcan
             <x-secondary-button href="javascript:history.back()">{{ __('Voltar') }}</x-secondary-button>
         </x-slot>
     </x-ui.page-header>
@@ -12,7 +15,7 @@
     <div class="space-y-6">
 
             @if (session()->has('message'))
-                <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 4000)"
+                <div x-data="{ show: true }" x-show="show" @unless(str_contains(session('message'), 'reimprima')) x-init="setTimeout(() => show = false, 4000)" @endunless
                  x-transition:leave="transition ease-in duration-300"
                  x-transition:leave-start="opacity-100 translate-y-0"
                  x-transition:leave-end="opacity-0 -translate-y-2">
@@ -187,6 +190,45 @@
                             <x-primary-button>{{ __('Salvar') }}</x-primary-button>
                         </div>
                     </form>
+
+                    @if($corrections->total() > 0)
+                        <section class="mt-8 border-t pt-4">
+                            <h2 class="mb-3 text-sm font-semibold text-fab-blue">{{ __('Histórico de correções') }}</h2>
+                            <x-ui.table>
+                                <x-slot name="head">
+                                    <x-ui.th>Data e autor</x-ui.th>
+                                    <x-ui.th>Alteração</x-ui.th>
+                                    <x-ui.th>Justificativa</x-ui.th>
+                                    <x-ui.th>Documento</x-ui.th>
+                                </x-slot>
+                                @foreach($corrections as $correction)
+                                    <tr wire:key="correcao-{{ $correction->id }}">
+                                        <x-ui.td label="Data e autor">
+                                            {{ $correction->created_at->format('d/m/Y H:i') }}<br>{{ $correction->author->name }}
+                                            <x-ui.demo-badge :record="$correction" />
+                                        </x-ui.td>
+                                        <x-ui.td label="Alteração">
+                                            @foreach($correction->corrected_fields as $field => $change)
+                                                <div class="break-words">
+                                                    <span class="font-medium text-gray-700">{{ $correctionLabels[$field] ?? $field }}:</span>
+                                                    {{ $change['old'] ?? '(vazio)' }} → {{ $change['new'] ?? '(vazio)' }}
+                                                </div>
+                                            @endforeach
+                                        </x-ui.td>
+                                        <x-ui.td label="Justificativa" class="break-words">{{ $correction->justification }}</x-ui.td>
+                                        <x-ui.td label="Documento">
+                                            @canany(['assets.correct', 'audit.view'])
+                                                <a href="{{ route('asset-corrections.document', $correction) }}" target="_blank" rel="noopener" class="break-all text-fab-blue underline">{{ $correction->document_name }}</a>
+                                            @else
+                                                {{ __('Anexado') }}
+                                            @endcanany
+                                        </x-ui.td>
+                                    </tr>
+                                @endforeach
+                            </x-ui.table>
+                            <div class="mt-4">{{ $corrections->links() }}</div>
+                        </section>
+                    @endif
                 </div>
                 @endif
 

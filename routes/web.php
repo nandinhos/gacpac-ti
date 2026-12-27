@@ -5,6 +5,7 @@ use App\Http\Controllers\PrivateFileController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use App\Livewire\Admin\AuditLogs;
+use App\Livewire\Assets\Correction;
 use App\Livewire\Custody\PrintCautela;
 use App\Livewire\Dashboard;
 use App\Livewire\Sectors\Create;
@@ -19,7 +20,7 @@ Route::get('/', function () {
 
 // Identificador fora do formato responde 404; sem isto o PostgreSQL recusa a consulta e vira 500
 $numericIds = array_fill_keys(
-    ['asset', 'assetPhoto', 'sector', 'category', 'custodyLog', 'inventory', 'user'],
+    ['asset', 'assetCorrection', 'assetPhoto', 'sector', 'category', 'custodyLog', 'inventory', 'user'],
     '[0-9]{1,18}',
 );
 
@@ -35,6 +36,8 @@ Route::group(['middleware' => ['auth', 'verified'], 'where' => $numericIds], fun
     Route::livewire('/assets/create', App\Livewire\Assets\Create::class)->name('assets.create');
     Route::livewire('/assets/{asset}/edit', App\Livewire\Assets\Edit::class)->name('assets.edit');
 
+    Route::livewire('/assets/{asset}/correction', Correction::class)->middleware('can:assets.correct')->name('assets.correction');
+
     Route::livewire('/custody', App\Livewire\Custody\Index::class)->name('custody.index');
     Route::livewire('/custody/create', App\Livewire\Custody\Create::class)->name('custody.create');
     Route::livewire('/custody/{custodyLog}', App\Livewire\Custody\Show::class)->name('custody.show');
@@ -44,6 +47,7 @@ Route::group(['middleware' => ['auth', 'verified'], 'where' => $numericIds], fun
     // Arquivos do disco privado
     Route::get('/custody/{custodyLog}/signed-document', [PrivateFileController::class, 'signedDocument'])->name('custody.signed-document');
     Route::get('/asset-photos/{assetPhoto}', [PrivateFileController::class, 'assetPhoto'])->name('asset-photos.show');
+    Route::get('/asset-corrections/{assetCorrection}/document', [PrivateFileController::class, 'correctionDocument'])->name('asset-corrections.document');
 
     Route::livewire('/inventory', App\Livewire\Inventory\Index::class)->name('inventory.index');
     Route::livewire('/inventory/create', App\Livewire\Inventory\Create::class)->name('inventory.create');
