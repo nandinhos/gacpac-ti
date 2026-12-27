@@ -18,7 +18,7 @@ class Create extends Component
     protected $rules = [
         'name' => 'required|string|max:255|unique:categories,name',
         'description' => 'nullable|string|max:1000',
-        'parent_id' => 'nullable|exists:categories,id',
+        'parent_id' => 'bail|nullable|integer|exists:categories,id',
         'color' => 'nullable|string|max:7|regex:/^#[0-9A-Fa-f]{6}$/',
     ];
 

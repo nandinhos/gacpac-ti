@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\InputRules;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreCustodyLogRequest extends FormRequest
@@ -14,11 +15,11 @@ class StoreCustodyLogRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'userId' => 'required|integer|exists:users,id',
-            'checkoutDate' => 'required|date',
+            'userId' => 'bail|required|integer|exists:users,id',
+            'checkoutDate' => ['required', ...InputRules::DATE],
             'assetIds' => 'required|array|min:1',
-            'assetIds.*' => 'integer|exists:assets,id',
-            'termUrl' => 'nullable|string|max:500',
+            'assetIds.*' => 'bail|integer|exists:assets,id',
+            'termUrl' => 'nullable|string|max:255',
             'notes' => 'nullable|string',
         ];
     }

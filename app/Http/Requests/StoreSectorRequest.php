@@ -23,7 +23,7 @@ class StoreSectorRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:100', 'unique:sectors,name'],
+            'name' => ['bail', 'required', 'string', 'max:100', 'unique:sectors,name'],
             'description' => ['nullable', 'string', 'max:500'],
         ];
     }

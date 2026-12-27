@@ -4,8 +4,11 @@ namespace App\Livewire\Admin\Users;
 
 use App\Models\Sector;
 use App\Models\User;
+use App\Support\InputRules;
+use App\Traits\IgnoresInvalidFilters;
 use App\Traits\WithSorting;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -13,6 +16,7 @@ use Spatie\Permission\Models\Role;
 
 class Index extends Component
 {
+    use IgnoresInvalidFilters;
     use WithPagination;
     use WithSorting;
 
@@ -129,8 +133,22 @@ class Index extends Component
         $this->authorize('viewAny', User::class);
     }
 
+    protected function filterRules(): array
+    {
+        return [
+            'search' => InputRules::filterText(),
+            'filterForce' => InputRules::filterText(),
+            'filterOrganization' => InputRules::filterText(),
+            'filterRole' => InputRules::filterText(),
+            'filterStatus' => ['nullable', Rule::in(['active', 'inactive'])],
+            'filterSector' => ['nullable', 'integer'],
+        ];
+    }
+
     public function render()
     {
+        $this->ignoreInvalidFilters();
+
         $users = $this->applySort(User::query()
             ->with(['sector', 'roles'])
             ->when($this->search, function ($query) {
@@ -152,7 +170,7 @@ class Index extends Component
                     $q->where('name', $this->filterRole);
                 });
             })
-            ->when($this->filterStatus !== '', function ($query) {
+            ->when($this->filterStatus, function ($query) {
                 $query->where('is_active', $this->filterStatus === 'active');
             })
             ->when($this->filterSector, function ($query) {

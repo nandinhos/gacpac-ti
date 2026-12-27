@@ -8,6 +8,8 @@ use App\Models\AssetPhoto;
 use App\Models\Category;
 use App\Models\Sector;
 use App\Services\AssetService;
+use App\Support\InputRules;
+use App\Traits\IgnoresInvalidFilters;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Url;
@@ -18,13 +20,14 @@ use function Illuminate\Support\defer;
 
 class Edit extends Component
 {
+    use IgnoresInvalidFilters;
     use WithFileUploads;
 
     public Asset $asset;
 
     // Tab control
     #[Url(as: 'tab')]
-    public string $activeTab = 'dados';
+    public $activeTab = 'dados';
 
     // Basic Info
     public string $name = '';
@@ -101,22 +104,22 @@ class Edit extends Component
             'name' => ['required', 'string', 'max:255'],
             'brand' => ['nullable', 'string', 'max:255'],
             'model' => ['nullable', 'string', 'max:255'],
-            'qr_code' => ['required', 'string', Rule::unique('assets')->ignore($this->asset->id)],
+            'qr_code' => ['bail', 'required', 'string', 'max:255', Rule::unique('assets')->ignore($this->asset->id)],
 
             'serial_number' => ['nullable', 'string', 'max:255'],
             'patrimony_number' => ['nullable', 'string', 'max:255'],
 
-            'type' => ['required', 'string'],
-            'category_id' => ['required', Rule::exists('categories', 'id')->withoutTrashed()],
+            'type' => ['required', 'string', 'max:255'],
+            'category_id' => ['bail', 'required', 'integer', Rule::exists('categories', 'id')->withoutTrashed()],
 
             'status' => ['required', Rule::enum(AssetStatus::class)],
-            'condition' => ['required', 'string'],
-            'sector_id' => ['nullable', 'exists:sectors,id'],
+            'condition' => ['required', 'string', 'max:255'],
+            'sector_id' => ['bail', 'nullable', 'integer', 'exists:sectors,id'],
             'location' => ['nullable', 'string', 'max:255'],
 
             'acquisition_date' => ['nullable', 'date'],
             'warranty_expiry' => ['nullable', 'date', 'after_or_equal:acquisition_date'],
-            'purchase_value' => ['nullable', 'numeric', 'min:0'],
+            'purchase_value' => ['nullable', ...InputRules::MONEY],
             'notes' => ['nullable', 'string'],
         ], [
             'category_id.required' => 'A categoria é obrigatória.',
@@ -237,8 +240,17 @@ class Edit extends Component
         session()->flash('photo-message', 'Foto excluída com sucesso.');
     }
 
+    protected function filterRules(): array
+    {
+        return [
+            'activeTab' => ['nullable', Rule::in(['dados', 'fotos', 'manutencao'])],
+        ];
+    }
+
     public function render()
     {
+        $this->ignoreInvalidFilters();
+
         $assetPhotos = AssetPhoto::where('asset_id', $this->asset->id)
             ->orderByDesc('is_primary')
             ->orderByDesc('uploaded_at')

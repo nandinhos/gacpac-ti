@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Resources\CategoryResource;
 use App\Models\Category;
 use App\Services\CategoryService;
+use App\Support\InputRules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -17,7 +18,7 @@ class CategoryController extends Controller
     {
         $this->authorize('viewAny', Category::class);
 
-        $categories = $this->service->list($request->only(['search', 'per_page']));
+        $categories = $this->service->list(InputRules::listFilters($request));
 
         return CategoryResource::collection($categories);
     }
@@ -27,7 +28,7 @@ class CategoryController extends Controller
         $this->authorize('create', Category::class);
 
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255', 'unique:categories,name'],
+            'name' => ['bail', 'required', 'string', 'max:255', 'unique:categories,name'],
             'description' => ['nullable', 'string'],
         ]);
 
@@ -46,7 +47,7 @@ class CategoryController extends Controller
         $this->authorize('update', $category);
 
         $validated = $request->validate([
-            'name' => ['sometimes', 'string', 'max:255', 'unique:categories,name,'.$category->id],
+            'name' => ['bail', 'sometimes', 'string', 'max:255', 'unique:categories,name,'.$category->id],
             'description' => ['nullable', 'string'],
         ]);
 

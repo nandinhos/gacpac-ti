@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\InventoryRecord;
+use App\Support\InputRules;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -24,10 +25,10 @@ class StoreInventoryRecordRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'commission_number' => ['required', 'string', 'max:50', 'unique:inventory_records,commission_number'],
-            'start_date' => ['required', 'date'],
-            'sector_id' => ['nullable', 'integer', 'exists:sectors,id'],
-            'responsible_user_id' => ['required', 'integer', 'exists:users,id'],
+            'commission_number' => ['bail', 'required', 'string', 'max:50', 'unique:inventory_records,commission_number'],
+            'start_date' => ['required', ...InputRules::DATE],
+            'sector_id' => ['bail', 'nullable', 'integer', 'exists:sectors,id'],
+            'responsible_user_id' => ['bail', 'required', 'integer', 'exists:users,id'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'is_commission' => ['boolean'],
             'selected_members' => ['exclude_unless:is_commission,true', 'required', 'array', 'min:1'],

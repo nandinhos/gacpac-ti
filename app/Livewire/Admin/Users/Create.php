@@ -48,7 +48,7 @@ class Create extends Component
             'rank' => ['required', 'string', 'max:50'],
             'military_id' => ['required', 'string', 'max:50', 'unique:users,military_id'],
             'organization' => ['required', 'string', 'in:GAC-PAC,ECP-GPX,ECP-IJA,ECP-POA'],
-            'sector_id' => ['nullable', 'exists:sectors,id'],
+            'sector_id' => ['bail', 'nullable', 'integer', 'exists:sectors,id'],
             'is_active' => ['boolean'],
             'selectedRoles' => ['required', 'array', 'min:1'],
             'selectedRoles.*' => ['exists:roles,name'],

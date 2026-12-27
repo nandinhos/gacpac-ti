@@ -1,6 +1,12 @@
 <div>
     <x-ui.page-header :title="__('Relatórios')" />
 
+    @if ($errors->any())
+        <x-ui.alert type="error" class="mb-4">
+            <x-input-error :messages="$errors->all()" />
+        </x-ui.alert>
+    @endif
+
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
                 {{-- Card Relatório de Ativos --}}
@@ -66,8 +72,8 @@
                             <x-input-label>Tipo</x-input-label>
                             <x-select name="type" wire:model="maintenanceFilters.type" class="mt-1 block w-full">
                                 <option value="">Todos</option>
-                                <option value="preventive">Preventiva</option>
-                                <option value="corrective">Corretiva</option>
+                                <option value="preventiva">Preventiva</option>
+                                <option value="corretiva">Corretiva</option>
                             </x-select>
                         </div>
                         <div class="grid grid-cols-2 gap-4">

@@ -56,10 +56,10 @@ class Create extends Component
         $this->authorize('create', CustodyLog::class);
 
         $this->validate([
-            'user_id' => 'required|exists:users,id',
+            'user_id' => 'bail|required|integer|exists:users,id',
             'checkout_date' => 'required|date',
             'selectedAssets' => 'required|array|min:1',
-            'selectedAssets.*' => 'exists:assets,id',
+            'selectedAssets.*' => 'bail|integer|exists:assets,id',
         ]);
 
         try {

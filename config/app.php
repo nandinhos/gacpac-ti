@@ -39,6 +39,9 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    // Cidade que data o termo de responsabilidade
+    'city' => env('APP_CITY', 'Campo Grande'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

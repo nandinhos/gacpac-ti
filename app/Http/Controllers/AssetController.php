@@ -6,6 +6,7 @@ use App\Enums\AssetStatus;
 use App\Http\Resources\AssetResource;
 use App\Models\Asset;
 use App\Services\AssetService;
+use App\Support\InputRules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -19,7 +20,7 @@ class AssetController extends Controller
     {
         $this->authorize('assets.view');
 
-        $assets = $this->service->list($request->only(['category_id', 'sector_id', 'search', 'per_page']));
+        $assets = $this->service->list(InputRules::listFilters($request));
 
         return AssetResource::collection($assets);
     }
@@ -29,13 +30,13 @@ class AssetController extends Controller
         $this->authorize('assets.create');
 
         $validated = $request->validate([
-            'qr_code' => ['required', 'string', 'unique:assets,qr_code'],
+            'qr_code' => ['bail', 'required', 'string', 'max:255', 'unique:assets,qr_code'],
             'name' => ['required', 'string', 'max:255'],
             'model' => ['nullable', 'string', 'max:255'],
             'brand' => ['nullable', 'string', 'max:255'],
-            'serial_number' => ['nullable', 'string', 'unique:assets,serial_number'],
-            'category_id' => ['required', 'exists:categories,id'],
-            'sector_id' => ['required', 'exists:sectors,id'],
+            'serial_number' => ['bail', 'nullable', 'string', 'max:255', 'unique:assets,serial_number'],
+            'category_id' => ['bail', 'required', 'integer', Rule::exists('categories', 'id')->withoutTrashed()],
+            'sector_id' => ['bail', 'required', 'integer', 'exists:sectors,id'],
             'status' => ['required', Rule::enum(AssetStatus::class)],
         ]);
 
@@ -57,9 +58,9 @@ class AssetController extends Controller
             'name' => ['sometimes', 'string', 'max:255'],
             'model' => ['nullable', 'string', 'max:255'],
             'brand' => ['nullable', 'string', 'max:255'],
-            'serial_number' => ['nullable', 'string', 'unique:assets,serial_number,'.$asset->id],
-            'category_id' => ['sometimes', 'exists:categories,id'],
-            'sector_id' => ['sometimes', 'exists:sectors,id'],
+            'serial_number' => ['bail', 'nullable', 'string', 'max:255', 'unique:assets,serial_number,'.$asset->id],
+            'category_id' => ['bail', 'sometimes', 'integer', Rule::exists('categories', 'id')->withoutTrashed()],
+            'sector_id' => ['bail', 'sometimes', 'integer', 'exists:sectors,id'],
             'status' => ['sometimes', Rule::enum(AssetStatus::class)],
         ]);
 

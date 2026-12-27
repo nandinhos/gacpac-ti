@@ -7,9 +7,11 @@ use App\Http\Requests\UpdateInventoryRecordRequest;
 use App\Http\Resources\InventoryRecordResource;
 use App\Models\InventoryRecord;
 use App\Services\InventoryService;
+use App\Support\InputRules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Validation\Rule;
 
 class InventoryRecordController extends Controller
 {
@@ -19,7 +21,9 @@ class InventoryRecordController extends Controller
     {
         $this->authorize('viewAny', InventoryRecord::class);
 
-        $records = $this->service->list($request->only(['sector_id', 'status', 'per_page']));
+        $records = $this->service->list(InputRules::listFilters($request, [
+            'status' => ['sometimes', 'bail', 'nullable', Rule::in(['Em Andamento', InventoryService::DONE, 'Reaberto'])],
+        ]));
 
         return InventoryRecordResource::collection($records);
     }

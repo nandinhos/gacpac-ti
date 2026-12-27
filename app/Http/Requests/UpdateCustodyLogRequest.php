@@ -15,7 +15,7 @@ class UpdateCustodyLogRequest extends FormRequest
     {
         return [
             'notes' => 'nullable|string',
-            'termUrl' => 'nullable|string|max:500',
+            'termUrl' => 'nullable|string|max:255',
             // O termo assinado só muda pela tela, com arquivo e justificativa
             'signedTermUrl' => 'missing',
         ];

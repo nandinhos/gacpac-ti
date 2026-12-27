@@ -19,13 +19,13 @@
     <div class="summary-box">
         <strong>Total de Itens:</strong> {{ $assets->count() }}
         <br>
-        <strong>Valor Total sob Custódia:</strong> R$ {{ number_format($assets->sum('cost'), 2, ',', '.') }}
+        <strong>Valor Total sob Custódia:</strong> R$ {{ number_format($assets->sum('purchase_value'), 2, ',', '.') }}
     </div>
 
     <table>
         <thead>
             <tr>
-                <th style="width: 15%">Tombo</th>
+                <th style="width: 15%">Patrimônio</th>
                 <th style="width: 35%">Descrição do Ativo</th>
                 <th style="width: 20%">Nº Série</th>
                 <th style="width: 15%">Estado</th>
@@ -35,7 +35,7 @@
         <tbody>
             @forelse($assets as $asset)
                 <tr>
-                    <td>{{ $asset->code }}</td>
+                    <td>{{ $asset->patrimony_number ?? '-' }}</td>
                     <td>
                         <strong>{{ $asset->name }}</strong>
                         <br>
@@ -43,7 +43,7 @@
                     </td>
                     <td>{{ $asset->serial_number ?? '-' }}</td>
                     <td>{{ ucfirst($asset->condition ?? 'Bom') }}</td>
-                    <td style="text-align: right;">{{ $asset->cost ? 'R$ ' . number_format($asset->cost, 2, ',', '.') : '-' }}</td>
+                    <td style="text-align: right;">{{ $asset->purchase_value ? 'R$ ' . number_format($asset->purchase_value, 2, ',', '.') : '-' }}</td>
                 </tr>
             @empty
                 <tr>
@@ -55,7 +55,7 @@
 
     <div style="margin-top: 50px;">
         <p style="text-align: right; margin-bottom: 50px;">
-            {{ config('app.city', 'Manaus') }}, {{ \Carbon\Carbon::now()->isoFormat('D \d\e MMMM \d\e Y') }}.
+            {{ config('app.city') }}, {{ \Carbon\Carbon::now()->isoFormat('D \d\e MMMM \d\e Y') }}.
         </p>
 
         <table style="border: none; margin-top: 30px;">

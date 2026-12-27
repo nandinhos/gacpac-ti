@@ -16,6 +16,41 @@ permalink: gacpac-ti/docs/api
 - **Erros:** validação e regra de negócio respondem 422; registro inexistente ou identificador mal formado (ex.: `/api/assets/abc`) responde 404
 - **Buscas:** o parâmetro `search` não diferencia maiúsculas de minúsculas
 
+## Filtros e erros de validação
+
+Filtro de listagem ou campo do corpo inválido responde **422**, mesmo sem o cabeçalho `Accept: application/json`, com o nome de cada campo recusado:
+
+```json
+{
+  "message": "O campo sector id deve ser um número inteiro.",
+  "errors": { "sector_id": ["O campo sector id deve ser um número inteiro."] }
+}
+```
+
+(o texto da mensagem varia conforme a regra violada; use as chaves de `errors`)
+
+Filtros comuns a todas as listagens (enviado vazio, o filtro é ignorado):
+
+| Filtro | Aceita |
+|---|---|
+| `per_page` | inteiro de 1 a 100 (padrão 15; notificações, 20). Setores, `users/active`, `users/sector` e `maintenance/upcoming` devolvem a lista inteira |
+| `page` | inteiro de 1 a 1000000000 |
+| `search` | texto de até 255 caracteres |
+| `sector_id`, `category_id`, `user_id` | inteiro |
+
+Filtros próprios:
+
+| Listagem | Filtro | Aceita |
+|---|---|---|
+| `/api/custody` | `status` | `open`, `closed` |
+| `/api/inventory` | `status` | `Em Andamento`, `Concluído`, `Reaberto` |
+| `/api/assets/{asset}/maintenance` | `type` | texto de até 255 caracteres |
+| `/api/maintenance/upcoming` | `days` | inteiro de 0 a 3650 (padrão 30) |
+| `/api/notifications` | `read` | `true`, `false` |
+| `/api/notifications` | `type` | texto de até 255 caracteres |
+
+No corpo: chaves (`*_id`, `userId`, `assetIds`) são inteiros de registros existentes; textos curtos têm até 255 caracteres; `cost` vai de 0 a 99999999.99 com até 2 casas; datas vão de 1900-01-01 a 2999-12-31. Texto com byte nulo ou fora do UTF-8 é recusado.
+
 ## Auth
 
 | Método | URI | Nome |

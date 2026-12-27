@@ -4,11 +4,15 @@ namespace App\Livewire\Admin\Users;
 
 use App\Models\Asset;
 use App\Models\User;
+use App\Traits\IgnoresInvalidFilters;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
 class Show extends Component
 {
+    use IgnoresInvalidFilters;
+
     public User $user;
 
     #[Url]
@@ -26,8 +30,17 @@ class Show extends Component
         $this->dispatch('tab-changed', tab: $value);
     }
 
+    protected function filterRules(): array
+    {
+        return [
+            'tab' => ['nullable', Rule::in(['profile', 'assets', 'custody'])],
+        ];
+    }
+
     public function render()
     {
+        $this->ignoreInvalidFilters();
+
         // Busca os logs de cautela abertos com seus ativos
         $custodyLogs = $this->user->custodyLogs()
             ->with(['assets.assetCategory'])

@@ -33,18 +33,18 @@
                     <td>
                         {{ $record->asset->name ?? 'N/A' }}
                         <br>
-                        <span style="font-size: 8pt; color: #666;">{{ $record->asset->code ?? '' }}</span>
+                        <span style="font-size: 8pt; color: #666;">{{ $record->asset->patrimony_number ?? '' }}</span>
                     </td>
                     <td>
                         @php
                             $badgeClass = match($record->type) {
-                                'preventive' => 'badge-blue',
-                                'corrective' => 'badge-red',
+                                'preventiva' => 'badge-blue',
+                                'corretiva' => 'badge-red',
                                 default => 'badge-gray'
                             };
                             $typeLabel = match($record->type) {
-                                'preventive' => 'Preventiva',
-                                'corrective' => 'Corretiva',
+                                'preventiva' => 'Preventiva',
+                                'corretiva' => 'Corretiva',
                                 default => ucfirst($record->type)
                             };
                         @endphp

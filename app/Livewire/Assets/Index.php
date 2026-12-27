@@ -6,13 +6,17 @@ use App\Enums\AssetStatus;
 use App\Models\Asset;
 use App\Models\Sector;
 use App\Services\AssetService;
+use App\Support\InputRules;
+use App\Traits\IgnoresInvalidFilters;
 use App\Traits\WithSorting;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
+    use IgnoresInvalidFilters;
     use WithPagination;
     use WithSorting;
 
@@ -90,8 +94,20 @@ class Index extends Component
         $this->authorize('viewAny', Asset::class);
     }
 
+    protected function filterRules(): array
+    {
+        return [
+            'search' => InputRules::filterText(),
+            'sector_id' => ['nullable', 'integer'],
+            'status' => ['nullable', Rule::enum(AssetStatus::class)],
+            'type' => InputRules::filterText(),
+        ];
+    }
+
     public function render()
     {
+        $this->ignoreInvalidFilters();
+
         return view('livewire.assets.index', [
             'assets' => $this->applySort(Asset::with(['sector', 'assetCategory'])
                 ->where(function ($query) {

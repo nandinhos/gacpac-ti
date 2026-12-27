@@ -6,6 +6,7 @@ use App\Enums\AssetStatus;
 use App\Models\Asset;
 use App\Models\Category;
 use App\Models\Sector;
+use App\Support\InputRules;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
 
@@ -68,22 +69,22 @@ class Create extends Component
             'name' => ['required', 'string', 'max:255'],
             'brand' => ['nullable', 'string', 'max:255'],
             'model' => ['nullable', 'string', 'max:255'],
-            'qr_code' => ['required', 'string', 'unique:assets'],
+            'qr_code' => ['bail', 'required', 'string', 'max:255', 'unique:assets'],
 
             'serial_number' => ['nullable', 'string', 'max:255'],
             'patrimony_number' => ['nullable', 'string', 'max:255'],
 
-            'type' => ['required', 'string'],
-            'category_id' => ['required', Rule::exists('categories', 'id')->withoutTrashed()],
+            'type' => ['required', 'string', 'max:255'],
+            'category_id' => ['bail', 'required', 'integer', Rule::exists('categories', 'id')->withoutTrashed()],
 
             'status' => ['required', Rule::enum(AssetStatus::class)],
-            'condition' => ['required', 'string'],
-            'sector_id' => ['nullable', 'exists:sectors,id'],
+            'condition' => ['required', 'string', 'max:255'],
+            'sector_id' => ['bail', 'nullable', 'integer', 'exists:sectors,id'],
             'location' => ['nullable', 'string', 'max:255'],
 
             'acquisition_date' => ['nullable', 'date'],
             'warranty_expiry' => ['nullable', 'date', 'after_or_equal:acquisition_date'],
-            'purchase_value' => ['nullable', 'numeric', 'min:0'],
+            'purchase_value' => ['nullable', ...InputRules::MONEY],
             'notes' => ['nullable', 'string'],
         ], [
             'category_id.required' => 'A categoria é obrigatória.',

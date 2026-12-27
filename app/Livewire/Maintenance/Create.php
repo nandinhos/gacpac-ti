@@ -7,6 +7,7 @@ use App\Models\Asset;
 use App\Models\MaintenanceRecord;
 use App\Models\Sector;
 use App\Services\MaintenanceService;
+use App\Support\InputRules;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
@@ -32,7 +33,8 @@ class Create extends Component
 
     public ?int $sector_id = null;
 
-    public float $cost = 0;
+    // Sem tipo: texto no campo precisa chegar à validação
+    public $cost = 0;
 
     public function mount(Asset $asset)
     {
@@ -55,8 +57,8 @@ class Create extends Component
             'notes' => ['nullable', 'string', 'max:2000'],
             'is_upgrade' => ['boolean'],
             'parts_replaced' => ['nullable', 'string', 'max:2000'],
-            'cost' => ['nullable', 'numeric', 'min:0'],
-            'sector_id' => ['nullable', 'exists:sectors,id'],
+            'cost' => ['nullable', ...InputRules::MONEY],
+            'sector_id' => ['bail', 'nullable', 'integer', 'exists:sectors,id'],
         ]);
 
         $validated['asset_id'] = $this->asset->id;

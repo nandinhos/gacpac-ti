@@ -5,12 +5,16 @@ namespace App\Livewire\Inventory;
 use App\Models\InventoryRecord;
 use App\Models\Sector;
 use App\Services\InventoryService;
+use App\Support\InputRules;
+use App\Traits\IgnoresInvalidFilters;
 use App\Traits\WithSorting;
+use Illuminate\Validation\Rule;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
+    use IgnoresInvalidFilters;
     use WithPagination;
     use WithSorting;
 
@@ -112,8 +116,19 @@ class Index extends Component
         $this->authorize('viewAny', InventoryRecord::class);
     }
 
+    protected function filterRules(): array
+    {
+        return [
+            'search' => InputRules::filterText(),
+            'status' => ['nullable', Rule::in(['Em Andamento', 'Concluído', 'Reaberto'])],
+            'sector_id' => ['nullable', 'integer'],
+        ];
+    }
+
     public function render()
     {
+        $this->ignoreInvalidFilters();
+
         $query = InventoryRecord::with(['sector', 'responsibleUser'])
             ->withAggregate('sector', 'name')
             ->withAggregate('responsibleUser', 'name')

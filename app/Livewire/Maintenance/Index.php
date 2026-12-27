@@ -4,6 +4,8 @@ namespace App\Livewire\Maintenance;
 
 use App\Models\Asset;
 use App\Models\MaintenanceRecord;
+use App\Support\InputRules;
+use App\Traits\IgnoresInvalidFilters;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -11,6 +13,7 @@ use Livewire\WithPagination;
 #[Layout('layouts.sgaiti')]
 class Index extends Component
 {
+    use IgnoresInvalidFilters;
     use WithPagination;
 
     public Asset $asset;
@@ -64,8 +67,18 @@ class Index extends Component
         session()->flash('message', 'Registro de manutenção excluído com sucesso.');
     }
 
+    protected function filterRules(): array
+    {
+        return [
+            'search' => InputRules::filterText(),
+            'typeFilter' => InputRules::filterText(),
+        ];
+    }
+
     public function render()
     {
+        $this->ignoreInvalidFilters();
+
         $query = MaintenanceRecord::where('asset_id', $this->asset->id);
 
         if ($this->search) {

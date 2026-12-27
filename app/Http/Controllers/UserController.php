@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Services\UserService;
+use App\Support\InputRules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -17,7 +18,7 @@ class UserController extends Controller
     {
         $this->authorize('users.manage');
 
-        $users = $this->service->list($request->only(['search', 'sector_id', 'per_page']));
+        $users = $this->service->list(InputRules::listFilters($request));
 
         return UserResource::collection($users);
     }
@@ -28,9 +29,9 @@ class UserController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'unique:users,email'],
+            'email' => ['bail', 'required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8'],
-            'sector_id' => ['nullable', 'exists:sectors,id'],
+            'sector_id' => ['bail', 'nullable', 'integer', 'exists:sectors,id'],
         ]);
 
         return new UserResource($this->service->create($validated));
@@ -49,9 +50,9 @@ class UserController extends Controller
 
         $validated = $request->validate([
             'name' => ['sometimes', 'string', 'max:255'],
-            'email' => ['sometimes', 'email', 'unique:users,email,'.$user->id],
+            'email' => ['bail', 'sometimes', 'string', 'email', 'max:255', 'unique:users,email,'.$user->id],
             'password' => ['sometimes', 'string', 'min:8'],
-            'sector_id' => ['nullable', 'exists:sectors,id'],
+            'sector_id' => ['bail', 'nullable', 'integer', 'exists:sectors,id'],
         ]);
 
         return new UserResource($this->service->update($user, $validated));
@@ -68,16 +69,18 @@ class UserController extends Controller
         return response()->json(['message' => 'Usuário desativado com sucesso.']);
     }
 
-    public function active(): AnonymousResourceCollection
+    public function active(Request $request): AnonymousResourceCollection
     {
         $this->authorize('users.manage');
+        InputRules::listFilters($request);
 
         return UserResource::collection($this->service->getActive());
     }
 
-    public function bySector(int $sectorId): AnonymousResourceCollection
+    public function bySector(Request $request, int $sectorId): AnonymousResourceCollection
     {
         $this->authorize('users.manage');
+        InputRules::listFilters($request);
 
         return UserResource::collection($this->service->getBySector($sectorId));
     }

@@ -56,6 +56,6 @@ class GetRoutesTest extends TestCase
             $this->getJson("/{$uri}")->assertOk();
         }
 
-        $this->getJson('/api/maintenance/upcoming?days=abc')->assertOk();
+        $this->getJson('/api/maintenance/upcoming?days=abc')->assertUnprocessable()->assertJsonValidationErrors('days');
     }
 }

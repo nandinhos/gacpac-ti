@@ -18,8 +18,8 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $request->validate([
-            'military_id' => 'required',
-            'password' => 'required',
+            'military_id' => ['bail', 'required', 'string', 'max:255'],
+            'password' => ['bail', 'required', 'string'],
         ]);
 
         try {

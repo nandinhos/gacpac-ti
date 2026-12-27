@@ -7,9 +7,11 @@ use App\Http\Requests\UpdateCustodyLogRequest;
 use App\Http\Resources\CustodyLogResource;
 use App\Models\CustodyLog;
 use App\Services\CustodyService;
+use App\Support\InputRules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Validation\Rule;
 
 class CustodyLogController extends Controller
 {
@@ -19,7 +21,9 @@ class CustodyLogController extends Controller
     {
         $this->authorize('viewAny', CustodyLog::class);
 
-        $logs = $this->service->list($request->only(['sector_id', 'user_id', 'status', 'per_page']));
+        $logs = $this->service->list(InputRules::listFilters($request, [
+            'status' => ['sometimes', 'bail', 'nullable', Rule::in(['open', 'closed'])],
+        ]));
 
         return CustodyLogResource::collection($logs);
     }

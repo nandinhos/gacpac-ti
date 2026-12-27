@@ -26,7 +26,7 @@ class UpdateSectorRequest extends FormRequest
         $sectorId = $this->route('sector');
 
         return [
-            'name' => ['sometimes', 'required', 'string', 'max:100', Rule::unique('sectors', 'name')->ignore($sectorId)],
+            'name' => ['bail', 'sometimes', 'required', 'string', 'max:100', Rule::unique('sectors', 'name')->ignore($sectorId)],
             'description' => ['nullable', 'string', 'max:500'],
         ];
     }

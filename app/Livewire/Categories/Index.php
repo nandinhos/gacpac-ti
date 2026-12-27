@@ -3,12 +3,15 @@
 namespace App\Livewire\Categories;
 
 use App\Models\Category;
+use App\Support\InputRules;
+use App\Traits\IgnoresInvalidFilters;
 use App\Traits\WithSorting;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
+    use IgnoresInvalidFilters;
     use WithPagination;
     use WithSorting;
 
@@ -86,8 +89,18 @@ class Index extends Component
         $this->authorize('viewAny', Category::class);
     }
 
+    protected function filterRules(): array
+    {
+        return [
+            'search' => InputRules::filterText(),
+            'parentId' => ['nullable', 'regex:/^(root|[0-9]{1,18})$/'],
+        ];
+    }
+
     public function render()
     {
+        $this->ignoreInvalidFilters();
+
         $query = Category::with(['parent', 'children'])
             ->withCount('assets');
 

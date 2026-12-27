@@ -45,7 +45,7 @@ class UpdateAssetRequest extends FormRequest
             'condition' => ['sometimes', 'required', 'string', Rule::in([
                 'NOVO', 'BOM', 'REGULAR', 'RUIM', 'INSERVIVEL',
             ])],
-            'sector_id' => ['sometimes', 'required', 'integer', 'exists:sectors,id'],
+            'sector_id' => ['bail', 'sometimes', 'required', 'integer', 'exists:sectors,id'],
             'acquisition_date' => ['nullable', 'date', 'before_or_equal:today'],
             'warranty_expiry' => ['nullable', 'date', 'after:acquisition_date'],
             'purchase_value' => ['nullable', 'numeric', 'min:0', 'max:999999.99'],

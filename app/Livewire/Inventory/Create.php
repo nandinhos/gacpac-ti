@@ -46,8 +46,8 @@ class Create extends Component
         $this->validate([
             'commission_number' => 'required|string|max:50|unique:inventory_records,commission_number',
             'start_date' => 'required|date',
-            'sector_id' => 'nullable|exists:sectors,id',
-            'responsible_user_id' => 'required|exists:users,id',
+            'sector_id' => 'bail|nullable|integer|exists:sectors,id',
+            'responsible_user_id' => 'bail|required|integer|exists:users,id',
             'notes' => 'nullable|string|max:2000',
             'selected_members' => $this->is_commission ? 'required|array|min:1' : 'nullable',
             'selected_members.*' => 'bail|integer|exists:users,id',

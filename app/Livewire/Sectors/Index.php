@@ -3,12 +3,15 @@
 namespace App\Livewire\Sectors;
 
 use App\Models\Sector;
+use App\Support\InputRules;
+use App\Traits\IgnoresInvalidFilters;
 use App\Traits\WithSorting;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
+    use IgnoresInvalidFilters;
     use WithPagination;
     use WithSorting;
 
@@ -59,8 +62,17 @@ class Index extends Component
         $this->authorize('viewAny', Sector::class);
     }
 
+    protected function filterRules(): array
+    {
+        return [
+            'search' => InputRules::filterText(),
+        ];
+    }
+
     public function render()
     {
+        $this->ignoreInvalidFilters();
+
         return view('livewire.sectors.index', [
             'sectors' => $this->applySort(Sector::where(function ($query) {
                 $query->whereLike('name', '%'.$this->search.'%')

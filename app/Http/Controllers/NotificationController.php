@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Resources\NotificationResource;
+use App\Support\InputRules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -17,24 +18,25 @@ class NotificationController extends Controller
     {
         $user = Auth::user();
 
+        $filters = InputRules::listFilters($request, [
+            'read' => ['sometimes', 'bail', 'nullable', 'in:true,false'],
+            'type' => ['sometimes', 'bail', 'nullable', 'string', 'max:255'],
+        ]);
+
         $query = $user->notifications();
 
         // Filter by read status
-        if ($request->has('read')) {
-            if ($request->read === 'true') {
-                $query->whereNotNull('read_at');
-            } elseif ($request->read === 'false') {
-                $query->whereNull('read_at');
-            }
+        if (isset($filters['read'])) {
+            $filters['read'] === 'true' ? $query->whereNotNull('read_at') : $query->whereNull('read_at');
         }
 
         // Filter by type
-        if ($request->has('type')) {
-            $query->where('type', $request->type);
+        if (isset($filters['type'])) {
+            $query->where('type', $filters['type']);
         }
 
         $notifications = $query->orderBy('created_at', 'desc')
-            ->paginate($request->get('per_page', 20));
+            ->paginate($filters['per_page'] ?? 20);
 
         return NotificationResource::collection($notifications);
     }

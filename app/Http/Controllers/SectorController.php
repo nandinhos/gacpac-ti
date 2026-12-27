@@ -6,6 +6,8 @@ use App\Http\Requests\StoreSectorRequest;
 use App\Http\Requests\UpdateSectorRequest;
 use App\Models\Sector;
 use App\Services\SectorService;
+use App\Support\InputRules;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 
 class SectorController extends Controller
@@ -15,9 +17,10 @@ class SectorController extends Controller
 
     public function __construct(private SectorService $service) {}
 
-    public function index()
+    public function index(Request $request)
     {
         $this->authorize('viewAny', Sector::class);
+        InputRules::listFilters($request);
 
         // Cache por 1 hora, em array: o cache não reconstrói objetos (serializable_classes).
         return Cache::remember(self::CACHE_KEY, 3600, fn () => $this->service->all()->toArray());

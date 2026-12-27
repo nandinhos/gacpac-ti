@@ -4,13 +4,17 @@ namespace App\Livewire\Custody;
 
 use App\Models\CustodyLog;
 use App\Services\CustodyService;
+use App\Support\InputRules;
+use App\Traits\IgnoresInvalidFilters;
 use App\Traits\WithSorting;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Index extends Component
 {
+    use IgnoresInvalidFilters;
     use WithPagination;
     use WithSorting;
 
@@ -74,8 +78,18 @@ class Index extends Component
         $this->authorize('viewAny', CustodyLog::class);
     }
 
+    protected function filterRules(): array
+    {
+        return [
+            'search' => InputRules::filterText(),
+            'status' => ['nullable', Rule::in(['open', 'closed'])],
+        ];
+    }
+
     public function render()
     {
+        $this->ignoreInvalidFilters();
+
         return view('livewire.custody.index', [
             'custodyLogs' => $this->applySort(CustodyLog::with(['user', 'assets'])
                 ->withCount('assets')

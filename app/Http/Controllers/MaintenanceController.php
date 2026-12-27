@@ -6,6 +6,7 @@ use App\Http\Resources\MaintenanceRecordResource;
 use App\Models\Asset;
 use App\Models\MaintenanceRecord;
 use App\Services\MaintenanceService;
+use App\Support\InputRules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -18,7 +19,9 @@ class MaintenanceController extends Controller
     {
         $this->authorize('maintenance.view');
 
-        $records = $this->service->list(['asset_id' => $asset->id] + $request->only(['type', 'search', 'per_page']));
+        $records = $this->service->list(['asset_id' => $asset->id] + InputRules::listFilters($request, [
+            'type' => ['sometimes', 'bail', 'nullable', 'string', 'max:255'],
+        ]));
 
         return MaintenanceRecordResource::collection($records);
     }
@@ -28,12 +31,12 @@ class MaintenanceController extends Controller
         $this->authorize('maintenance.create');
 
         $validated = $request->validate([
-            'type' => ['required', 'string'],
-            'date' => ['required', 'date'],
+            'type' => ['required', 'string', 'max:255'],
+            'date' => ['required', ...InputRules::DATE],
             'description' => ['required', 'string'],
-            'performed_by' => ['nullable', 'string'],
-            'cost' => ['nullable', 'numeric'],
-            'next_maintenance_date' => ['nullable', 'date'],
+            'performed_by' => ['nullable', 'string', 'max:255'],
+            'cost' => ['nullable', ...InputRules::MONEY],
+            'next_maintenance_date' => ['nullable', ...InputRules::DATE],
             'notes' => ['nullable', 'string'],
             'is_upgrade' => ['boolean'],
             'parts_replaced' => ['nullable', 'string'],
@@ -56,12 +59,12 @@ class MaintenanceController extends Controller
         $this->authorize('maintenance.edit');
 
         $validated = $request->validate([
-            'type' => ['sometimes', 'string'],
-            'date' => ['sometimes', 'date'],
+            'type' => ['sometimes', 'string', 'max:255'],
+            'date' => ['sometimes', ...InputRules::DATE],
             'description' => ['sometimes', 'string'],
-            'performed_by' => ['nullable', 'string'],
-            'cost' => ['nullable', 'numeric'],
-            'next_maintenance_date' => ['nullable', 'date'],
+            'performed_by' => ['nullable', 'string', 'max:255'],
+            'cost' => ['nullable', ...InputRules::MONEY],
+            'next_maintenance_date' => ['nullable', ...InputRules::DATE],
             'notes' => ['nullable', 'string'],
             'is_upgrade' => ['boolean'],
             'parts_replaced' => ['nullable', 'string'],
@@ -83,7 +86,11 @@ class MaintenanceController extends Controller
     {
         $this->authorize('maintenance.view');
 
-        $records = $this->service->getUpcoming($request->integer('days', 30));
+        $filters = InputRules::listFilters($request, [
+            'days' => ['sometimes', 'bail', 'nullable', 'integer', 'between:0,3650'],
+        ]);
+
+        $records = $this->service->getUpcoming((int) ($filters['days'] ?? 30));
 
         return MaintenanceRecordResource::collection($records);
     }
