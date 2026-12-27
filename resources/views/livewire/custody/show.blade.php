@@ -61,7 +61,7 @@
             {{-- Lista de Ativos --}}
             <div class="p-6">
                 <h3 class="text-lg font-medium text-gray-900 mb-4">
-                    {{ __('Ativos Cautelados') }} ({{ $custodyLog->assets->count() }})
+                    {{ $custodyLog->checkin_date ? __('Itens da cautela') : __('Itens com o militar') }} ({{ $custodyLog->listedAssets()->count() }})
                 </h3>
                 <div class="md:border md:border-gray-200 rounded-md">
                     <x-ui.table>
@@ -73,7 +73,7 @@
                             <x-ui.th>{{ __('BMP (patrimônio)') }}</x-ui.th>
                         </x-slot>
 
-                        @forelse($custodyLog->assets->sortBy('id')->values() as $index => $asset)
+                        @forelse($custodyLog->listedAssets() as $index => $asset)
                             <tr wire:key="asset-{{ $asset->id }}">
                                 <x-ui.td label="#">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</x-ui.td>
                                 <x-ui.td label="QR Code"><span class="font-mono text-gray-900">{{ $asset->qr_code }}</span></x-ui.td>
@@ -86,6 +86,7 @@
                         @endforelse
                     </x-ui.table>
                 </div>
+                @include('livewire.custody.partials.returned-items', ['returned' => $custodyLog->returnedAssets()])
             </div>
 
             {{-- Observações --}}

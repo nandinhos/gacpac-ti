@@ -82,15 +82,20 @@ export default {
     await page.waitForURL(u => u.pathname !== '/custody/create');
 
     await page.goto('/custody', { waitUntil: 'networkidle' });
-    const linhas = page.locator('tr[wire\\:key^="custody-"]').filter({ hasText: computador.nome });
-    confere(await linhas.count() === 2, 'faltou a cautela nova ao lado da anterior');
+    const linhas = page.locator('tr[wire\\:key^="custody-"]');
+    confere(await linhas.filter({ hasText: computador.nome }).count() === 1, 'o item devolvido deveria constar só na cautela nova');
     const anterior = linhas.filter({ hasText: outro.nome });
-    confere((await anterior.innerText()).includes('1 com o militar'), 'a lista não mostra que um item continua com o militar');
+    confere((await anterior.innerText()).includes('1 já devolvido'), 'a lista não mostra que um item foi devolvido');
+    await foto('lista-de-cautelas');
 
     // Retificação pela própria cautela: inclui um item que faltou e devolve o que restava.
     await anterior.getByRole('link', { name: 'Detalhes' }).click();
     await page.getByText('Devolução para upgrade').waitFor();
     await foto('cautela-com-item-devolvido');
+    const detalhes = page.url();
+    await page.goto(detalhes + '/print', { waitUntil: 'networkidle' });
+    await foto('termo-da-cautela-aberta');
+    await page.goto(detalhes, { waitUntil: 'networkidle' });
     await page.getByRole('link', { name: 'Devolver ou incluir item' }).click();
     await page.waitForURL(u => u.pathname.endsWith('/edit'));
     await page.waitForLoadState('networkidle');

@@ -129,9 +129,11 @@ class Edit extends Component
 
     public function render()
     {
+        $custody = $this->custodyLog->fresh('assets'); // Ensure fresh list
+
         return view('livewire.custody.edit', [
-            'assets' => $assets = $this->custodyLog->assets()->orderBy('assets.id')->get(), // Ensure fresh list
-            'heldCount' => $assets->whereNull('pivot.returned_at')->count(),
+            'assets' => $custody->listedAssets(),
+            'returned' => $custody->returnedAssets(),
             'authors' => $this->custodyLog->itemAuthors(),
             'item' => $this->itemId ? Asset::find($this->itemId) : null,
             'availableAssets' => $this->availableAssets,

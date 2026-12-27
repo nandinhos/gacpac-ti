@@ -102,7 +102,7 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach($custodyLog->assets->sortBy('id')->values() as $index => $asset)
+                @foreach($custodyLog->listedAssets() as $index => $asset)
                 <tr>
                     <td class="text-center font-bold">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</td>
                     <td class="font-mono text-sm">
@@ -140,27 +140,47 @@
             <tfoot>
                 <tr class="bg-gray font-bold">
                     <td colspan="4" class="text-right" style="padding: 12px;">
-                        TOTAL DE ITENS: {{ $custodyLog->assets->count() }}
+                        TOTAL DE ITENS: {{ $custodyLog->listedAssets()->count() }}
                     </td>
                     <td class="text-right" style="padding: 12px;">
-                        R$ {{ number_format($custodyLog->assets->sum('purchase_value') ?? 0, 2, ',', '.') }}
+                        R$ {{ number_format($custodyLog->listedAssets()->sum('purchase_value') ?? 0, 2, ',', '.') }}
                     </td>
                     <td></td>
                 </tr>
-                @php($held = $custodyLog->assets->whereNull('pivot.returned_at'))
-                @if(! $custodyLog->checkin_date && $held->count() < $custodyLog->assets->count())
-                <tr class="bg-gray font-bold">
-                    <td colspan="4" class="text-right" style="padding: 12px;">
-                        AINDA COM O MILITAR: {{ $held->count() }}
-                    </td>
-                    <td class="text-right" style="padding: 12px;">
-                        R$ {{ number_format($held->sum('purchase_value') ?? 0, 2, ',', '.') }}
-                    </td>
-                    <td></td>
-                </tr>
-                @endif
             </tfoot>
         </table>
+
+        {{-- Histórico: fora da relação que o militar assina --}}
+        @if($custodyLog->returnedAssets()->isNotEmpty())
+        <div class="font-bold text-lg border-b mb-2" style="text-transform: uppercase; padding-bottom: 5px;">
+            Material já devolvido
+        </div>
+        <table style="margin-bottom: 30px;">
+            <thead>
+                <tr class="bg-gray">
+                    <th style="width: 20%;">BMP / QR Code</th>
+                    <th style="width: 40%;">Descrição do Material</th>
+                    <th style="width: 20%;">Nº Série</th>
+                    <th style="width: 20%;">Devolvido em</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($custodyLog->returnedAssets() as $asset)
+                <tr>
+                    <td class="font-mono text-sm">
+                        @if($asset->patrimony_number)
+                            <strong>BMP {{ $asset->patrimony_number }}</strong><br>
+                        @endif
+                        {{ $asset->qr_code }}
+                    </td>
+                    <td>{{ $asset->name }}</td>
+                    <td class="font-mono text-sm">{{ $asset->serial_number ?? '-' }}</td>
+                    <td>{{ \Illuminate\Support\Carbon::parse($asset->pivot->returned_at)->format('d/m/Y') }}</td>
+                </tr>
+                @endforeach
+            </tbody>
+        </table>
+        @endif
 
         {{-- Observações --}}
         @if($custodyLog->notes)

@@ -92,7 +92,9 @@ class Index extends Component
 
         return view('livewire.custody.index', [
             'custodyLogs' => $this->applySort(CustodyLog::with(['user', 'assets'])
-                ->withCount(['assets', 'heldAssets'])
+                ->withCount(['assets' => fn ($query) => $query->where(fn ($q) => $q
+                    ->whereNull('custody_assets.returned_at')
+                    ->orWhereNotNull('custody_logs.checkin_date'))]) // o mesmo que listedAssets()
                 ->withAggregate('user', 'name')
                 ->when($this->search, function ($query) {
                     $query->whereLike('cautela_number', '%'.$this->search.'%')

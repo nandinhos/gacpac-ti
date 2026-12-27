@@ -40,7 +40,7 @@
         <!-- Assets List -->
         <div class="border-t pt-4">
             <div class="flex justify-between items-center mb-4">
-                <h3 class="text-lg font-medium text-gray-900">{{ __('Ativos na Cautela') }}</h3>
+                <h3 class="text-lg font-medium text-gray-900">{{ $checkin_date ? __('Itens da cautela') : __('Itens com o militar') }} ({{ $assets->count() }})</h3>
             </div>
 
             @if(!$checkin_date)
@@ -86,9 +86,7 @@
                         <x-ui.td label="BMP (patrimônio)">{{ $asset->patrimony_number }}</x-ui.td>
                         @if(!$checkin_date)
                             <x-ui.td actions>
-                                @unless($asset->pivot->returned_at)
-                                    <x-secondary-button type="button" wire:click="confirmReturn({{ $asset->id }})">{{ __('Devolver') }}</x-secondary-button>
-                                @endunless
+                                <x-secondary-button type="button" wire:click="confirmReturn({{ $asset->id }})">{{ __('Devolver') }}</x-secondary-button>
                             </x-ui.td>
                         @endif
                     </tr>
@@ -96,6 +94,7 @@
                     <x-ui.empty-row :colspan="$checkin_date ? 3 : 4" message="Nenhum ativo nesta cautela atualmente." />
                 @endforelse
             </x-ui.table>
+            @include('livewire.custody.partials.returned-items')
         </div>
 
         <!-- Notes -->
@@ -123,7 +122,7 @@
         <x-primary-button type="button" wire:click="closeCustody" class="w-full justify-center sm:ml-3 sm:w-auto">Confirmar</x-primary-button>
     </x-confirm-modal>
 
-    <x-confirm-modal id="return-item" title="Devolver item" :message="$heldCount > 1 ? 'Só este item volta a ficar disponível. Os outros continuam com o militar, na mesma cautela.' : 'Este é o último item com o militar: ao devolvê-lo, a cautela será baixada.'" confirmColor="green">
+    <x-confirm-modal id="return-item" title="Devolver item" :message="$assets->count() > 1 ? 'Só este item volta a ficar disponível. Os outros continuam com o militar, na mesma cautela.' : 'Este é o último item com o militar: ao devolvê-lo, a cautela será baixada.'" confirmColor="green">
         <x-slot name="body">
             @if($item)
                 <p class="text-sm font-medium text-gray-700">{{ $item->name }} ({{ $item->qr_code }})</p>

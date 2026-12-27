@@ -31,7 +31,7 @@ Cliente API ─► Sanctum + Spatie ──► Controllers/API Resources ──�
 `GET /login` (guest) → `POST /login` com e-mail e senha, só para conta ativa → sessão → painel. Após 5 falhas o acesso é bloqueado temporariamente.
 
 ### 2. Cautela (empréstimo)
-Tela `Custody/*` ou `POST /api/custody` → `CustodyService` trava os ativos, cria `CustodyLog`, vincula os ativos ao responsável (`EM_USO`). Na cautela aberta, um item pode ser devolvido ou incluído pela tela, com justificativa; data, autor e motivo ficam em `custody_assets` e o item devolvido continua listado. Devolver o último baixa a cautela. Baixa pela tela ou por `PUT /api/custody/{id}/checkin`, que libera os ativos restantes. Quem ainda está com o quê: `CustodyLog::heldAssets()` e `Asset::openCustodies()`.
+Tela `Custody/*` ou `POST /api/custody` → `CustodyService` trava os ativos, cria `CustodyLog`, vincula os ativos ao responsável (`EM_USO`). Na cautela aberta, um item pode ser devolvido ou incluído pela tela, com justificativa; data, autor e motivo ficam em `custody_assets` e o item devolvido sai da relação do militar (tela, lista e termo) e passa para a de já devolvidos. Devolver o último baixa a cautela. Baixa pela tela ou por `PUT /api/custody/{id}/checkin`, que libera os ativos restantes. Quem ainda está com o quê: `CustodyLog::heldAssets()` e `Asset::openCustodies()`.
 
 ### 3. Inventário
 `InventoryRecord` criado (tela ou API) com responsável e, se for o caso, comissão → na tela, conferência por QR/número de série e registro de itens não catalogados → conclusão ou reabertura com justificativa e histórico (`InventoryService`). Concluído não é alterado nem excluído.

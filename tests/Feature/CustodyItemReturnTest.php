@@ -196,9 +196,10 @@ class CustodyItemReturnTest extends TestCase
         Livewire::test(Show::class, ['custodyLog' => $this->custody->fresh()])
             ->assertSee('Notebook devolvido')->assertSee('Devolvido em')->assertSee($this->admin->name.': Entregue por engano')
             ->assertSee('Devolver ou incluir item');
-        Livewire::test(PrintCautela::class, ['custodyLog' => $this->custody->fresh()])
-            ->assertSee('TOTAL DE ITENS: 2')->assertSee('AINDA COM O MILITAR: 1')->assertSee('Devolvido em');
-        Livewire::test(Index::class)->assertSee('2 itens')->assertSee('1 com o militar');
+        Livewire::test(PrintCautela::class, ['custodyLog' => $this->custody->fresh()])->assertSee('TOTAL DE ITENS: 1');
+        Livewire::test(Index::class)
+            ->assertSee('1 item')->assertDontSee('2 itens')->assertSee('1 já devolvido')
+            ->assertSee('Monitor que fica')->assertDontSee('Notebook devolvido');
         Livewire::test(UserShow::class, ['user' => $this->holder])->set('tab', 'custody')
             ->assertSee('Monitor que fica')->assertDontSee('Notebook devolvido');
         $this->assertSame([$this->monitor->id], $this->holder->currentCustodyAssets()->pluck('id')->all());
@@ -208,14 +209,37 @@ class CustodyItemReturnTest extends TestCase
             ->assertJsonPath('data.returned_asset_ids', [$this->notebook->id]);
     }
 
-    public function test_items_keep_their_number_on_the_term_after_a_return(): void
+    public function test_returned_item_leaves_the_list_of_what_the_holder_has(): void
     {
         $this->giveBack($this->notebook);
 
-        foreach ([Show::class, PrintCautela::class] as $screen) {
+        foreach ([Show::class => 'Itens com o militar (1)', Edit::class => 'Itens com o militar (1)', PrintCautela::class => 'TOTAL DE ITENS: 1'] as $screen => $held) {
             Livewire::test($screen, ['custodyLog' => $this->custody->fresh()])
-                ->assertSeeInOrder(['01', 'Notebook devolvido', '02', 'Monitor que fica']);
+                ->assertSee($held)
+                ->assertSeeInOrder(['Monitor que fica', 'já devolvid', 'Notebook devolvido']);
         }
+    }
+
+    public function test_closed_custody_lists_everything_it_had(): void
+    {
+        $this->giveBack($this->notebook);
+        $this->giveBack($this->monitor);
+
+        Livewire::test(Show::class, ['custodyLog' => $this->custody->fresh()])
+            ->assertSee('Itens da cautela (2)')->assertDontSee('Itens já devolvidos')
+            ->assertSeeInOrder(['01', 'Notebook devolvido', '02', 'Monitor que fica']);
+        Livewire::test(PrintCautela::class, ['custodyLog' => $this->custody->fresh()])
+            ->assertSee('TOTAL DE ITENS: 2')->assertDontSee('Material já devolvido');
+        Livewire::test(Index::class)->assertSee('2 itens')->assertDontSee('já devolvido');
+    }
+
+    public function test_list_sorts_by_the_number_of_items_shown(): void
+    {
+        $this->giveBack($this->notebook);
+        $two = $this->open($this->notebook, $this->available('Teclado'));
+
+        $list = Livewire::test(Index::class)->call('sortBy', 'assets_count');
+        $this->assertSame([$this->custody->id => 1, $two->id => 2], $list->viewData('custodyLogs')->pluck('assets_count', 'id')->all());
     }
 
     public function test_new_custody_brings_only_what_came_back_together(): void

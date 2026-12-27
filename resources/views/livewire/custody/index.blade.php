@@ -41,10 +41,10 @@
                     </x-ui.td>
                     <x-ui.td label="Itens">
                         <div>{{ $log->assets_count }} {{ $log->assets_count === 1 ? 'item' : 'itens' }}</div>
-                        @if(! $log->checkin_date && $log->held_assets_count < $log->assets_count)
-                            <div class="text-xs text-gray-600">{{ $log->held_assets_count }} com o militar</div>
+                        <div class="text-xs text-gray-400 truncate max-w-xs">{{ $log->listedAssets()->pluck('name')->join(', ') }}</div>
+                        @if($returned = $log->returnedAssets()->count())
+                            <div class="text-xs text-gray-600">{{ $returned }} já {{ $returned === 1 ? 'devolvido' : 'devolvidos' }}</div>
                         @endif
-                        <div class="text-xs text-gray-400 truncate max-w-xs">{{ $log->assets->pluck('name')->join(', ') }}</div>
                     </x-ui.td>
                     <x-ui.td label="Período">
                         <div class="text-gray-900">{{ $log->checkout_date ? $log->checkout_date->format('d/m/Y') : '-' }}</div>

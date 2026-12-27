@@ -77,6 +77,18 @@ class CustodyLog extends Model
         return $this->assets()->wherePivotNull('returned_at');
     }
 
+    /** O que as telas e o termo relacionam: na cautela aberta, só o que está com o militar; na baixada, tudo. */
+    public function listedAssets()
+    {
+        return ($this->checkin_date ? $this->assets : $this->assets->whereNull('pivot.returned_at'))->sortBy('id')->values();
+    }
+
+    /** O que já saiu de uma cautela ainda aberta. */
+    public function returnedAssets()
+    {
+        return $this->assets->diff($this->listedAssets())->sortBy('id')->values();
+    }
+
     /** @return Collection<int, string> nome de quem devolveu ou incluiu itens, por id */
     public function itemAuthors()
     {
