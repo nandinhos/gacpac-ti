@@ -96,7 +96,7 @@ class AuditLogs extends Component
         return view('livewire.admin.audit-logs', [
             'logs' => $this->applySort($query)->paginate(15),
             'users' => User::orderBy('name')->get(),
-            'events' => ['created', 'updated', 'deleted'],
+            'events' => ['created', 'updated', 'deleted', 'login', 'logout'],
             'eventLabels' => AuditLog::EVENTS,
             'models' => AuditLog::MODELS,
         ])->layout('layouts.sgaiti');

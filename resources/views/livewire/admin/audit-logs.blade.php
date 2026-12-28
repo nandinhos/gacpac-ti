@@ -86,7 +86,7 @@
                                     @endforeach
                                 </div>
                             </details>
-                        @else
+                        @elseif($log->new_values || $log->old_values)
                             <details class="group">
                                 <summary class="cursor-pointer text-fab-blue hover:text-fab-blue-hover text-[11px] font-medium focus:outline-none flex items-center gap-1">
                                     <svg class="w-3 h-3 transition-transform group-open:rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor">

@@ -39,6 +39,7 @@ class AuthController extends Controller
             $role = $user->getRoleNames()->first() ?? 'user';
             $abilities = $this->getAbilitiesForRole($role);
             $token = $user->createToken('auth-token', $abilities)->plainTextToken;
+            $user->auditAccess('login');
 
             return response()->json([
                 'message' => 'Login realizado com sucesso',
@@ -75,6 +76,7 @@ class AuthController extends Controller
     public function logout(Request $request): JsonResponse
     {
         $request->user()->currentAccessToken()->delete();
+        $request->user()->auditAccess('logout');
 
         return response()->json([
             'message' => 'Logout realizado com sucesso',

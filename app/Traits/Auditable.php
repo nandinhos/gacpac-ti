@@ -65,10 +65,10 @@ trait Auditable
         }
     }
 
-    private static function writeAudit(string $event, $model, ?array $oldValues, ?array $newValues): void
+    private static function writeAudit(string $event, $model, ?array $oldValues, ?array $newValues, ?int $userId = null): void
     {
         AuditLog::create([
-            'user_id' => Auth::id(),
+            'user_id' => $userId ?? Auth::id(),
             'event' => $event,
             'auditable_type' => get_class($model),
             'auditable_id' => $model->id,
@@ -76,7 +76,8 @@ trait Auditable
             'new_values' => $newValues,
             'url' => request()->fullUrl(),
             'ip_address' => request()->ip(),
-            'user_agent' => request()->userAgent(),
+            // Vem do navegador: texto maior que a coluna ou inválido não pode impedir a gravação.
+            'user_agent' => mb_substr(mb_scrub((string) request()->userAgent()), 0, 255) ?: null,
         ]);
     }
 }

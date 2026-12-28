@@ -3,8 +3,11 @@
 namespace App\Providers;
 
 use App\Models\User;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Vite;
@@ -40,6 +43,9 @@ class AppServiceProvider extends ServiceProvider
 
             return $isValid;
         });
+
+        Event::listen(fn (Login $event) => $event->user->auditAccess('login'));
+        Event::listen(fn (Logout $event) => $event->user?->auditAccess('logout'));
 
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());

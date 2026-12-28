@@ -168,4 +168,10 @@ class User extends Authenticatable
     {
         return $query->role($role);
     }
+
+    /** Entrada e saída do sistema (`login`, `logout`), pela tela ou pela API. */
+    public function auditAccess(string $event): void
+    {
+        self::writeAudit($event, $this, null, null, $this->id);
+    }
 }

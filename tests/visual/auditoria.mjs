@@ -33,6 +33,12 @@ export default {
     await linha(engano).waitFor({ state: 'detached' });
 
     await page.goto('/admin/audit-logs', { waitUntil: 'networkidle' });
+    await page.getByText(/Mostrando\s+1\s+a\s+15\s+de\s+\d+\s+registros/).waitFor();
+    await foto('lista-com-paginas');
+    await page.locator('select[wire\\:model\\.live="event"]').selectOption('login');
+    await page.locator('tr[wire\\:key^="audit-"]').filter({ hasNotText: 'Entrada' }).first().waitFor({ state: 'detached' });
+    await foto('entradas');
+    await page.reload({ waitUntil: 'networkidle' });
     await page.getByPlaceholder('Buscar Conteúdo...').fill(engano.nome);
     const registros = page.locator('tr[wire\\:key^="audit-"]').filter({ hasText: 'Cautela' });
     // A devolução é da outra cautela: some quando a busca termina.

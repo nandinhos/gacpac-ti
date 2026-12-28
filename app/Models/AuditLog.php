@@ -17,6 +17,8 @@ class AuditLog extends Model
         'updated' => ['Alteração', 'blue'],
         'deleted' => ['Exclusão', 'red'],
         'restored' => ['Restauração', 'yellow'],
+        'login' => ['Entrada', 'gray'],
+        'logout' => ['Saída', 'gray'],
     ];
 
     /**
