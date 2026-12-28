@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Traits\NeverDeleted;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 class AuditLog extends Model
 {
@@ -70,9 +71,18 @@ class AuditLog extends Model
         return match (true) {
             $value === null, $value === '', $value === [] => '(vazio)',
             is_bool($value) => $value ? 'sim' : 'não',
+            is_string($value) && preg_match('/^\d{4}-\d\d-\d\d( \d\d:\d\d:\d\d|T\d\d:\d\d:\d\d\.\d+Z)$/', $value) === 1 => self::displayDate($value),
             is_array($value) => json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
             default => (string) $value,
         };
+    }
+
+    /** Registros antigos guardam o valor anterior em UTC; a tela mostra tudo no fuso do sistema. */
+    private static function displayDate(string $value): string
+    {
+        $date = Carbon::parse($value)->setTimezone(config('app.timezone'));
+
+        return $date->format($date->isStartOfDay() ? 'd/m/Y' : 'd/m/Y H:i:s');
     }
 
     public function user()

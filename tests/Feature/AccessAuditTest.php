@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Livewire\Admin\AuditLogs;
 use App\Models\AuditLog;
+use App\Models\CustodyLog;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -64,5 +65,31 @@ class AccessAuditTest extends TestCase
             ->assertSee('Militar que entrou')->assertSee('Entrada')->assertDontSee('Ver Dados')
             ->set('event', 'logout')->assertSet('event', 'logout')
             ->assertViewHas('logs', fn ($logs) => $logs->total() === 0);
+    }
+
+    public function test_dates_are_shown_in_the_system_time_before_and_after_the_change(): void
+    {
+        $this->travelTo('2026-12-28 22:15:30');
+        $custody = CustodyLog::factory()->create(['checkout_date' => '2026-12-20 21:40:05']);
+        $custody->update(['checkout_date' => '2026-12-21 08:00:01']);
+
+        $log = AuditLog::where('auditable_type', CustodyLog::class)->where('event', 'updated')->sole();
+        $this->assertSame('2026-12-20 21:40:05', $log->old_values['checkout_date']);
+        $this->assertSame('2026-12-21 08:00:01', $log->new_values['checkout_date']);
+
+        $this->actingAs($this->adminUser());
+        Livewire::test(AuditLogs::class)
+            ->set('model_type', CustodyLog::class)
+            ->assertSee('28/12/2026 22:15:30')
+            ->assertSee('20/12/2026 21:40:05')
+            ->assertSee('21/12/2026 08:00:01');
+    }
+
+    public function test_dates_already_recorded_in_utc_are_converted_on_screen(): void
+    {
+        $this->assertSame('27/12/2026 22:19:57', AuditLog::display('2026-12-28T01:19:57.000000Z'));
+        $this->assertSame('22/12/2024', AuditLog::display('2024-12-22T03:00:00.000000Z'));
+        $this->assertSame('22/12/2024', AuditLog::display('2024-12-22 00:00:00'));
+        $this->assertSame('BMP 2024-12-22', AuditLog::display('BMP 2024-12-22'));
     }
 }

@@ -28,7 +28,8 @@ trait Auditable
         $newValues = null;
 
         if ($event === 'updated') {
-            $oldValues = $model->getOriginal();
+            // Bruto, como o valor novo: convertidas, as datas seriam gravadas em UTC.
+            $oldValues = $model->getRawOriginal();
             $newValues = $model->getChanges();
         } elseif ($event === 'created') {
             $newValues = $model->getAttributes();
