@@ -12,7 +12,7 @@
 
         <!-- Upload -->
             <x-ui.card>
-                    <h3 class="text-lg font-semibold text-gray-800 mb-4">{{ __('Enviar Fotos') }}</h3>
+                    <h2 class="text-lg font-semibold text-gray-800 mb-4">{{ __('Enviar Fotos') }}</h2>
 
                     <form wire:submit="save" class="space-y-4">
                         <div
@@ -72,10 +72,10 @@
 
             <!-- Galeria -->
             <x-ui.card>
-                    <h3 class="text-lg font-semibold text-gray-800 mb-4">
+                    <h2 class="text-lg font-semibold text-gray-800 mb-4">
                         {{ __('Galeria') }}
                         <span class="text-sm font-normal text-gray-500">({{ $assetPhotos->count() }} foto(s))</span>
-                    </h3>
+                    </h2>
 
                     @if($assetPhotos->count() > 0)
                     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">

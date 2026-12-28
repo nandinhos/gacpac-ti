@@ -54,7 +54,7 @@ $maxWidth = [
         x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
         x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
     >
-        <h3 id="{{ $name }}-title" class="px-6 pt-6 text-lg font-medium text-gray-900">{{ $title }}</h3>
+        <h2 id="{{ $name }}-title" class="px-6 pt-6 text-lg font-medium text-gray-900">{{ $title }}</h2>
         {{ $slot }}
     </div>
 </div>

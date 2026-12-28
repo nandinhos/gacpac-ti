@@ -2,7 +2,7 @@
 @if($returns->isNotEmpty())
 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
     <div class="p-6">
-        <h3 class="text-lg font-medium text-gray-900 mb-4">{{ __('Devoluções') }} ({{ $returns->count() }})</h3>
+        <h2 class="text-lg font-medium text-gray-900 mb-4">{{ __('Devoluções') }} ({{ $returns->count() }})</h2>
         <div class="space-y-4">
             @foreach($returns as $return)
                 @php($sealed = $return->data())

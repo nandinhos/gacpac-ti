@@ -24,7 +24,7 @@
 
         <div class="mb-6 flex flex-wrap items-center gap-4">
             <x-text-input wire:model.live.debounce.300ms="search" type="text" placeholder="Buscar por nome da categoria..." class="w-full md:w-auto md:flex-1" />
-            <x-select wire:model.live="parentId" class="w-full md:w-64">
+            <x-select wire:model.live="parentId" aria-label="Filtrar por categoria pai" class="w-full md:w-64">
                 <option value="">Todas as categorias</option>
                 <option value="root">Somente categorias raiz</option>
                 @foreach($allCategories as $cat)

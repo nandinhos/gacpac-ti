@@ -33,7 +33,7 @@
             <!-- Remember Me -->
             <div class="flex items-center ml-1">
                 <input id="remember_me" type="checkbox" class="rounded-lg border-white/10 bg-white/5 text-fab-blue shadow-sm focus:ring-white/20 w-4 h-4" name="remember">
-                <span class="ms-3 text-xs font-semibold text-blue-100/90 uppercase tracking-widest">{{ __('Manter conectado') }}</span>
+                <label for="remember_me" class="ms-3 text-xs font-semibold text-blue-100/90 uppercase tracking-widest">{{ __('Manter conectado') }}</label>
             </div>
 
             <div class="pt-2">

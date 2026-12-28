@@ -467,12 +467,12 @@
                     @if($assetPhotos->count() > 0)
                     <div>
                         <div class="flex items-center justify-between mb-5">
-                            <h3 class="text-sm font-semibold text-gray-700 uppercase tracking-wider flex items-center gap-2">
+                            <h2 class="text-sm font-semibold text-gray-700 uppercase tracking-wider flex items-center gap-2">
                                 <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z" />
                                 </svg>
                                 {{ __('Galeria') }}
-                            </h3>
+                            </h2>
                             <x-ui.badge>
                                 {{ $assetPhotos->count() }} {{ $assetPhotos->count() === 1 ? 'foto' : 'fotos' }}
                             </x-ui.badge>
@@ -615,7 +615,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z" />
                             </svg>
                         </div>
-                        <h3 class="text-sm font-medium text-gray-900 mb-1">Nenhuma foto cadastrada</h3>
+                        <h2 class="text-sm font-medium text-gray-900 mb-1">Nenhuma foto cadastrada</h2>
                         <p class="text-sm text-gray-500">Use o formulário acima para enviar as primeiras fotos deste ativo.</p>
                     </div>
                     @endif

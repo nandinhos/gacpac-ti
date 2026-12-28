@@ -76,7 +76,7 @@
     <!-- Filtros -->
     <div class="mb-6 flex flex-wrap gap-4">
         <x-text-input wire:model.live.debounce.300ms="search" type="text" class="w-full md:w-auto md:flex-1" placeholder="Buscar por descrição, responsável..." />
-        <x-select wire:model.live="typeFilter" class="w-full md:w-48">
+        <x-select wire:model.live="typeFilter" aria-label="Filtrar por tipo" class="w-full md:w-48">
             <option value="">Todos os tipos</option>
             @foreach(\App\Enums\MaintenanceType::cases() as $option)
                 <option value="{{ $option->value }}">{{ $option->label() }}</option>

@@ -1,1 +1,1 @@
-<x-text-input {{ $attributes->merge(['class' => 'block mt-1 w-full bg-white/5 border-white/10 text-white placeholder-blue-300/30 focus:border-white/40 focus:ring-white/20 backdrop-blur-sm transition-all duration-300 rounded-xl py-3']) }} />
+<x-text-input {{ $attributes->merge(['class' => 'block mt-1 w-full bg-white/5 border-white/10 text-white placeholder-blue-100/80 focus:border-white/40 focus:ring-white/20 backdrop-blur-sm transition-all duration-300 rounded-xl py-3']) }} />

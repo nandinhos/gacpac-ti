@@ -24,7 +24,7 @@
 
             <!-- Listagem de Usuários e Ativos -->
             <x-ui.card>
-                    <h3 class="text-lg font-medium mb-4">{{ __('Militares e Equipamentos') }}</h3>
+                    <h2 class="text-lg font-medium mb-4">{{ __('Militares e Equipamentos') }}</h2>
 
                     <div class="space-y-4" x-data="{ activeUser: null }">
                         @forelse($usersData as $data)
@@ -74,9 +74,9 @@
                                     <div class="p-4 bg-white grid grid-cols-1 md:grid-cols-2 gap-6">
                                         <!-- Ativos de Setor -->
                                         <div>
-                                            <h4 class="text-xs font-bold text-fab-blue uppercase tracking-widest mb-2 border-b pb-1">
+                                            <h3 class="text-xs font-bold text-fab-blue uppercase tracking-widest mb-2 border-b pb-1">
                                                 {{ __('Ativos do Setor') }}
-                                            </h4>
+                                            </h3>
                                             @if($sectorAssets->count() > 0)
                                                 @include('livewire.sectors.partials.asset-table', ['assets' => $sectorAssets])
                                             @else
@@ -86,9 +86,9 @@
 
                                         <!-- Itens sob Cautela -->
                                         <div>
-                                            <h4 class="text-xs font-bold text-orange-700 uppercase tracking-widest mb-2 border-b pb-1">
+                                            <h3 class="text-xs font-bold text-orange-700 uppercase tracking-widest mb-2 border-b pb-1">
                                                 {{ __('Itens sob Cautela') }}
-                                            </h4>
+                                            </h3>
                                             @if($custodyAssets->count() > 0)
                                                 @include('livewire.sectors.partials.asset-table', ['assets' => $custodyAssets, 'isCustody' => true])
                                             @else

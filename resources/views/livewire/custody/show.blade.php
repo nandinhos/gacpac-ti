@@ -20,20 +20,20 @@
             <div class="p-6 border-b border-gray-200">
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                     <div>
-                        <h3 class="text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Nº da Cautela') }}</h3>
+                        <h2 class="text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Nº da Cautela') }}</h2>
                         <p class="text-lg font-semibold text-gray-900 font-mono">{{ $custodyLog->cautela_number }}</p>
                     </div>
                     <div>
-                        <h3 class="text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Status') }}</h3>
+                        <h2 class="text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Status') }}</h2>
                         <x-ui.badge :color="$custodyLog->checkin_date ? 'gray' : 'green'">{{ __($custodyLog->status) }}</x-ui.badge>
                     </div>
                     <div>
-                        <h3 class="text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Data de Abertura') }}</h3>
+                        <h2 class="text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Data de Abertura') }}</h2>
                         <p class="text-gray-900">{{ $custodyLog->checkout_date ? $custodyLog->checkout_date->format('d/m/Y') : '-' }}</p>
                     </div>
                     @if($custodyLog->checkin_date)
                     <div>
-                        <h3 class="text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Data de Devolução') }}</h3>
+                        <h2 class="text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Data de Devolução') }}</h2>
                         <p class="text-gray-900">{{ $custodyLog->checkin_date->format('d/m/Y') }}</p>
                     </div>
                     @endif
@@ -42,7 +42,7 @@
 
             {{-- Militar Responsável --}}
             <div class="p-6 border-b border-gray-200">
-                <h3 class="text-lg font-medium text-gray-900 mb-3">{{ __('Militar Responsável') }}</h3>
+                <h2 class="text-lg font-medium text-gray-900 mb-3">{{ __('Militar Responsável') }}</h2>
                 @if($custodyLog->user)
                     <div class="flex items-center">
                         <div class="flex-shrink-0 h-12 w-12 bg-blue-100 rounded-full flex items-center justify-center">
@@ -60,9 +60,9 @@
 
             {{-- Lista de Ativos --}}
             <div class="p-6">
-                <h3 class="text-lg font-medium text-gray-900 mb-4">
+                <h2 class="text-lg font-medium text-gray-900 mb-4">
                     {{ $custodyLog->checkin_date ? __('Itens da cautela') : __('Itens com o militar') }} ({{ $custodyLog->listedAssets()->count() }})
-                </h3>
+                </h2>
                 <div class="md:border md:border-gray-200 rounded-md">
                     <x-ui.table>
                         <x-slot name="head">
@@ -92,7 +92,7 @@
             {{-- Observações --}}
             @if($custodyLog->notes)
             <div class="p-6 border-t border-gray-200">
-                <h3 class="text-lg font-medium text-gray-900 mb-2">{{ __('Observações') }}</h3>
+                <h2 class="text-lg font-medium text-gray-900 mb-2">{{ __('Observações') }}</h2>
                 <div class="bg-gray-50 p-4 rounded-md text-gray-700 whitespace-pre-wrap">{{ $custodyLog->notes }}</div>
             </div>
             @endif
@@ -118,12 +118,12 @@
         {{-- Documento Assinado --}}
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
             <div class="p-6">
-                <h3 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
+                <h2 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
                     <svg class="w-5 h-5 mr-2 text-fab-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
                     {{ __('Documento Assinado') }}
-                </h3>
+                </h2>
 
                 @if($termOutdated)
                     <x-ui.alert type="warning" class="mb-4">
@@ -148,7 +148,7 @@
                                     </svg>
                                 </div>
                                 <div class="ml-4">
-                                    <h4 class="text-sm font-medium text-green-800">{{ __('Documento Assinado Disponível') }}</h4>
+                                    <h3 class="text-sm font-medium text-green-800">{{ __('Documento Assinado Disponível') }}</h3>
                                     <p class="text-sm text-green-600">{{ __('A cautela possui o termo de responsabilidade assinado.') }}</p>
                                     <p class="text-xs text-gray-500 mt-1 break-all">
                                         <span class="font-medium">{{ __('Arquivo:') }}</span> {{ basename($custodyLog->signed_term_url) }}
@@ -195,7 +195,7 @@
                                     </svg>
                                 </div>
                                 <div class="ml-4">
-                                    <h4 class="text-sm font-medium text-yellow-800">{{ __('Documento Assinado Pendente') }}</h4>
+                                    <h3 class="text-sm font-medium text-yellow-800">{{ __('Documento Assinado Pendente') }}</h3>
                                     <p class="text-sm text-yellow-600">{{ __('O termo de responsabilidade assinado ainda não foi enviado.') }}</p>
                                 </div>
                             </div>
@@ -212,7 +212,7 @@
                 @endif
 
                 @if($pastTerms->isNotEmpty())
-                    <h4 class="mt-6 mb-2 text-sm font-medium text-gray-900">{{ __('Termos anteriores') }}</h4>
+                    <h3 class="mt-6 mb-2 text-sm font-medium text-gray-900">{{ __('Termos anteriores') }}</h3>
                     <ul class="divide-y divide-gray-100 text-sm text-gray-600">
                         @foreach($pastTerms as $old)
                             <li wire:key="document-{{ $old->id }}" class="flex flex-wrap items-center justify-between gap-2 py-2">

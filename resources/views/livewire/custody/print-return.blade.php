@@ -12,7 +12,7 @@
             <div class="text-sm" style="color: #666;">Sistema de Gestão de Ativos de TI - SGTI-GAC</div>
         </div>
 
-        <div class="text-xl font-bold text-center" style="margin: 20px 0;">COMPROVANTE DE DEVOLUÇÃO DE MATERIAL</div>
+        <h1 class="text-xl font-bold text-center" style="margin: 20px 0;">COMPROVANTE DE DEVOLUÇÃO DE MATERIAL</h1>
 
         {{-- Tudo sai do texto selado: é o que valia no dia da devolução --}}
         <table style="margin-bottom: 20px;">

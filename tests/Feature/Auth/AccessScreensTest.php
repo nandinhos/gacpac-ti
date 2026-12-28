@@ -42,6 +42,10 @@ class AccessScreensTest extends TestCase
             ->assertOk()
             ->assertSee('Sistema de Gestão de TI - GAC-PAC')
             ->assertSee('Manter conectado')
-            ->assertDontSee('<h1', false);
+            // Sem título visível: o único h1 é o que só o leitor de tela recebe
+            ->assertSee('<h1 class="sr-only">Entrar no sistema</h1>', false)
+            ->assertSee('<label for="remember_me"', false);
+
+        $this->assertSame(1, substr_count($this->get('/login')->getContent(), '<h1'));
     }
 }

@@ -17,7 +17,7 @@
 
         <div class="mb-6 flex flex-wrap items-center gap-4">
             <x-text-input wire:model.live="search" type="text" class="w-full md:w-auto md:flex-1" placeholder="Buscar por comissão..." />
-            <x-select wire:model.live="sector_id" class="w-full md:w-48">
+            <x-select wire:model.live="sector_id" aria-label="Filtrar por setor" class="w-full md:w-48">
                 <option value="">Todos os Setores</option>
                 @foreach($sectors as $sector)
                     <option value="{{ $sector->id }}">{{ $sector->name }}</option>

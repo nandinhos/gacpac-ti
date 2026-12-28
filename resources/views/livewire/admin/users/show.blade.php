@@ -31,7 +31,7 @@
                         <!-- Info Principal -->
                         <div class="flex-1">
                             <div class="flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
-                                <h3 class="text-2xl font-bold text-gray-900">{{ $user->rank }} {{ $user->name }}</h3>
+                                <h2 class="text-2xl font-bold text-gray-900">{{ $user->rank }} {{ $user->name }}</h2>
                                 <div class="flex flex-wrap gap-2">
                                     @foreach($user->roles as $role)
                                         <x-ui.badge color="purple">{{ \App\Models\User::roleLabel($role->name) }}</x-ui.badge>
@@ -121,7 +121,7 @@
                     @if($tab === 'profile')
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
-                                <h4 class="text-lg font-medium text-gray-900 mb-4">Informações Pessoais</h4>
+                                <h3 class="text-lg font-medium text-gray-900 mb-4">Informações Pessoais</h3>
                                 <dl class="space-y-3">
                                     <div class="flex justify-between border-b border-gray-100 pb-2">
                                         <dt class="text-sm font-medium text-gray-500">Nome Completo</dt>
@@ -147,7 +147,7 @@
                             </div>
 
                             <div>
-                                <h4 class="text-lg font-medium text-gray-900 mb-4">Informações Organizacionais</h4>
+                                <h3 class="text-lg font-medium text-gray-900 mb-4">Informações Organizacionais</h3>
                                 <dl class="space-y-3">
                                     <div class="flex justify-between border-b border-gray-100 pb-2">
                                         <dt class="text-sm font-medium text-gray-500">Força</dt>
@@ -175,7 +175,7 @@
                             </div>
 
                             <div class="md:col-span-2">
-                                <h4 class="text-lg font-medium text-gray-900 mb-4">Funções e Permissões</h4>
+                                <h3 class="text-lg font-medium text-gray-900 mb-4">Funções e Permissões</h3>
                                 <div class="flex flex-wrap gap-2">
                                     @forelse($user->roles as $role)
                                         <x-ui.badge color="purple">{{ \App\Models\User::roleLabel($role->name) }}</x-ui.badge>

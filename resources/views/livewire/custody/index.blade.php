@@ -15,7 +15,7 @@
     <x-ui.card>
         <div class="mb-6 flex flex-wrap items-center gap-4">
             <x-text-input wire:model.live.debounce.300ms="search" type="text" placeholder="Buscar por número, usuário ou ID militar..." class="w-full md:w-auto md:flex-1" />
-            <x-select wire:model.live="status" class="w-full md:w-48">
+            <x-select wire:model.live="status" aria-label="Filtrar por status" class="w-full md:w-48">
                 <option value="">{{ __('Todos Status') }}</option>
                 <option value="open">{{ __('Aberta') }}</option>
                 <option value="closed">{{ __('Baixada') }}</option>

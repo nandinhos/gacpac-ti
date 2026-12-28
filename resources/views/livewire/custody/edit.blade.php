@@ -8,14 +8,14 @@
     <x-ui.card>
         <!-- Status Header -->
         <div class="mb-6 flex flex-wrap justify-between items-center gap-4">
-            <h3 class="text-lg font-bold text-gray-900">
+            <h2 class="text-lg font-bold text-gray-900">
                 {{ $cautela_number }}
                 @if($checkin_date)
                     <x-ui.badge class="ml-2">{{ __('BAIXADA') }} - {{ $checkin_date }}</x-ui.badge>
                 @else
                     <x-ui.badge color="green" class="ml-2">{{ __('ABERTA') }}</x-ui.badge>
                 @endif
-            </h3>
+            </h2>
 
             <x-input-error :messages="$errors->get('custody')" />
             @if(!$checkin_date)
@@ -40,12 +40,12 @@
         <!-- Assets List -->
         <div class="border-t pt-4">
             <div class="flex justify-between items-center mb-4">
-                <h3 class="text-lg font-medium text-gray-900">{{ $checkin_date ? __('Itens da cautela') : __('Itens com o militar') }} ({{ $assets->count() }})</h3>
+                <h2 class="text-lg font-medium text-gray-900">{{ $checkin_date ? __('Itens da cautela') : __('Itens com o militar') }} ({{ $assets->count() }})</h2>
             </div>
 
             @if(!$checkin_date)
                 <div class="mb-6 bg-gray-50 p-4 rounded-md border text-sm">
-                    <h4 class="font-medium text-gray-700 mb-2">{{ __('Adicionar Ativo') }}</h4>
+                    <h3 class="font-medium text-gray-700 mb-2">{{ __('Adicionar Ativo') }}</h3>
                     <div class="relative">
                         <x-text-input wire:model.live.debounce.300ms="searchAsset" placeholder="Buscar para adicionar..." class="w-full" />
 

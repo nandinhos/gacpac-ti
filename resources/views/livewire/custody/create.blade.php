@@ -39,7 +39,7 @@
             <!-- Asset Selection -->
             <div class="mt-6 border-t pt-4">
                 <div class="flex justify-between items-center mb-4">
-                    <h3 class="text-lg font-medium text-gray-900">{{ __('Seleção de Ativos') }}</h3>
+                    <h2 class="text-lg font-medium text-gray-900">{{ __('Seleção de Ativos') }}</h2>
                     <div class="text-sm text-gray-500">
                         {{ count($selectedAssets) }} {{ count($selectedAssets) === 1 ? 'item' : 'itens' }} {{ __('selecionado(s)') }}
                     </div>
@@ -63,7 +63,7 @@
                         @forelse($this->availableAssets as $asset)
                             <tr wire:key="available-{{ $asset->id }}" class="hover:bg-gray-50 cursor-pointer" wire:click="toggleAsset({{ $asset->id }})">
                                 <x-ui.td label="Selecionar">
-                                    <input type="checkbox" x-on:click.stop wire:model.live="selectedAssets" value="{{ $asset->id }}" class="rounded border-gray-300 text-fab-blue shadow-sm focus:ring-fab-blue">
+                                    <input type="checkbox" x-on:click.stop wire:model.live="selectedAssets" value="{{ $asset->id }}" aria-label="Selecionar {{ $asset->name }}" class="rounded border-gray-300 text-fab-blue shadow-sm focus:ring-fab-blue">
                                 </x-ui.td>
                                 <x-ui.td label="Ativo">
                                     <div class="font-medium text-gray-900">{{ $asset->name }}</div> <x-ui.demo-badge :record="$asset" />

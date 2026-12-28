@@ -42,6 +42,15 @@ class ComponentsTest extends TestCase
     }
 
     #[Test]
+    public function nav_links_announce_the_current_page(): void
+    {
+        foreach (['nav-link', 'responsive-nav-link'] as $link) {
+            $this->blade("<x-{$link} href=\"/destino\" :active=\"true\">Ir</x-{$link}>")->assertSee('aria-current="page"', false);
+            $this->blade("<x-{$link} href=\"/destino\">Ir</x-{$link}>")->assertDontSee('aria-current', false);
+        }
+    }
+
+    #[Test]
     public function buttons_become_links_when_given_href(): void
     {
         foreach (['primary' => 'submit', 'secondary' => 'button', 'danger' => 'submit'] as $kind => $type) {

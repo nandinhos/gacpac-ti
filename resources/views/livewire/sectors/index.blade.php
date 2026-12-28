@@ -27,7 +27,7 @@
             </x-slot>
 
             @forelse ($sectors as $sector)
-                <tr wire:key="sector-{{ $sector->id }}" class="cursor-pointer hover:bg-gray-50" x-on:click="activeSector = (activeSector === {{ $sector->id }} ? null : {{ $sector->id }})" x-bind:aria-expanded="activeSector === {{ $sector->id }}">
+                <tr wire:key="sector-{{ $sector->id }}" class="cursor-pointer hover:bg-gray-50" x-on:click="activeSector = (activeSector === {{ $sector->id }} ? null : {{ $sector->id }})">
                     <x-ui.td label="Nome">
                         {{-- O clique sobe até a linha; isto existe para o teclado alcançar --}}
                         <div role="button" tabindex="0" x-on:keydown.enter.self="$el.click()" x-on:keydown.space.self.prevent="$el.click()" class="flex items-center rounded-md" x-bind:aria-expanded="activeSector === {{ $sector->id }}">

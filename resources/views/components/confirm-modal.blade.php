@@ -9,8 +9,8 @@
 
 @php
 $confirmColors = [
-    'red' => 'bg-red-600 hover:bg-red-500 focus:ring-red-500',
-    'green' => 'bg-green-600 hover:bg-green-500 focus:ring-green-500',
+    'red' => 'bg-red-600 hover:bg-red-700 focus:ring-red-600',
+    'green' => 'bg-green-700 hover:bg-green-800 focus:ring-green-700',
     'blue' => 'bg-fab-blue hover:bg-fab-blue-hover focus:ring-fab-blue',
 ];
 $confirmClass = $confirmColors[$confirmColor] ?? $confirmColors['red'];
@@ -73,9 +73,9 @@ $confirmClass = $confirmColors[$confirmColor] ?? $confirmColors['red'];
                         </div>
                         <!-- Content -->
                         <div class="mt-3 min-w-0 flex-1 text-center sm:ml-4 sm:mt-0 sm:text-left">
-                            <h3 class="text-base font-semibold leading-6 text-gray-900" id="{{ $id }}-title">
+                            <h2 class="text-base font-semibold leading-6 text-gray-900" id="{{ $id }}-title">
                                 {{ $title }}
-                            </h3>
+                            </h2>
                             <div class="mt-2">
                                 <p id="{{ $id }}-message" class="text-sm text-gray-500">
                                     {{ $message }}

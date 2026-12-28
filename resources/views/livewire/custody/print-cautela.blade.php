@@ -25,9 +25,9 @@
         </div>
 
         {{-- Título do Documento --}}
-        <div class="text-xl font-bold text-center mb-4" style="text-transform: uppercase; margin: 20px 0;">
+        <h1 class="text-xl font-bold text-center mb-4" style="text-transform: uppercase; margin: 20px 0;">
             TERMO DE RESPONSABILIDADE - CAUTELA DE MATERIAL
-        </div>
+        </h1>
 
         {{-- Informações da Cautela --}}
         <table style="margin-bottom: 20px;">
@@ -42,7 +42,7 @@
                 </tr>
                 <tr>
                     <td style="font-weight: bold;">Status:</td>
-                    <td style="font-weight: bold; color: {{ $custodyLog->checkin_date ? '#d97706' : '#059669' }};">
+                    <td style="font-weight: bold; color: {{ $custodyLog->checkin_date ? '#b45309' : '#047857' }};">
                         {{ $custodyLog->checkin_date ? 'CONCLUÍDA' : 'ATIVA' }}
                     </td>
                 </tr>

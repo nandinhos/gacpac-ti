@@ -18,7 +18,7 @@
                     <form wire:submit="save" class="space-y-8">
                         <!-- Seção: Tipo de Usuário -->
                         <div>
-                            <h3 class="text-lg font-medium text-gray-900 mb-4">Tipo de Usuário</h3>
+                            <h2 class="text-lg font-medium text-gray-900 mb-4">Tipo de Usuário</h2>
                             <div class="bg-gray-50 p-4 rounded-lg">
                                 <div class="flex items-center">
                                     <input wire:model.live="is_military" id="is_military" type="checkbox" class="h-4 w-4 text-fab-blue focus:ring-fab-blue border-gray-300 rounded">
@@ -32,7 +32,7 @@
 
                         <!-- Seção: Dados Pessoais -->
                         <div class="border-t pt-6">
-                            <h3 class="text-lg font-medium text-gray-900 mb-4">Dados Pessoais</h3>
+                            <h2 class="text-lg font-medium text-gray-900 mb-4">Dados Pessoais</h2>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <!-- Nome -->
                                 <div>
@@ -110,7 +110,7 @@
 
                         <!-- Seção: Funções (Roles) -->
                         <div class="border-t pt-6">
-                            <h3 class="text-lg font-medium text-gray-900 mb-4">Funções (Roles) <span class="text-red-500">*</span></h3>
+                            <h2 class="text-lg font-medium text-gray-900 mb-4">Funções (Roles) <span class="text-red-500">*</span></h2>
                             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                                 @foreach($roles as $role)
                                     <div class="flex items-center">
@@ -126,7 +126,7 @@
 
                         <!-- Seção: Senha -->
                         <div class="border-t pt-6">
-                            <h3 class="text-lg font-medium text-gray-900 mb-4">Senha</h3>
+                            <h2 class="text-lg font-medium text-gray-900 mb-4">Senha</h2>
                             
                             <div class="bg-gray-50 p-4 rounded-lg mb-4">
                                 <div class="flex items-center">

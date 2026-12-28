@@ -87,3 +87,37 @@ protected function defaultSort(): array { return ['name', 'asc']; }
 <x-skip-link />                                    {{-- primeiro item do body; leva a main#conteudo (já está nos layouts) --}}
 <x-live-region />                                  {{-- regiões aria-live; anunciam erros e x-ui.alert (já está nos layouts) --}}
 ```
+
+## O que cada componente garante
+Vale para o componente como está; o que aparece em "a tela faz" continua por conta de quem o usa.
+
+| Componente | Garante | A tela faz |
+|---|---|---|
+| `x-primary-button`, `x-secondary-button`, `x-danger-button` | É `button` ou `a` de verdade (Tab, Enter), foco visível, contraste AA, também com o ponteiro em cima | Texto que diga a ação |
+| `x-ui.icon-button` | Nome acessível e dica: sem `label` dá erro. Área de 40 px, foco visível | `label` que diga o alvo da ação; `aria-hidden` no ícone |
+| `x-dropdown`, `x-dropdown-link` | Esc fecha e devolve o foco ao gatilho | Gatilho que seja `button`, com nome e `aria-expanded` |
+| `x-nav-link`, `x-responsive-nav-link` | `aria-current="page"` no item com `:active="true"` | `nav` com `aria-label` em volta |
+| `x-input-label` | É um `label` | `for` igual ao `id` do campo |
+| `x-text-input`, `x-select`, `x-textarea` | Foco visível; com `x-input-error` na tela, recebem `aria-invalid` e `aria-describedby` | `id` e rótulo (`x-input-label`); sem rótulo visível, `aria-label` |
+| `x-input-error` | Mensagem ligada ao campo do erro e anunciada | Passar `$errors->get('campo')` |
+| `x-auth-session-status`, `x-auth.*` | Contraste AA sobre o fundo escuro, também no texto de exemplo do `x-auth.input`; `x-auth.card` tem um `h1` (escondido no login) | `for`/`id` no rótulo |
+| `x-ui.table`, `x-ui.th`, `x-ui.td`, `x-ui.empty-row` | `th scope="col"`, `aria-sort` e ordenação por botão; uma só marcação no celular | Coluna sem texto leva `<span class="sr-only">`; caixa de seleção leva `aria-label` |
+| `x-ui.page-header` | O único `h1` da tela | Uma vez por tela; seções abaixo começam em `h2` |
+| `x-ui.card` | Só a moldura | Título da seção em `h2` |
+| `x-ui.alert` | `role` de aviso ou erro; sucesso e erro são anunciados uma vez só | Texto que se entenda sem a cor |
+| `x-ui.badge`, `x-ui.demo-badge` | Cores da paleta com contraste AA; o estado vem escrito | Cor própria: usar `getContrastColor` (trait `WithContrastColor`) |
+| `x-ui.photo-input` | Campo de arquivo rotulado, erros ligados, prévia com `alt` | `label` que diga que foto é |
+| `x-ui.evidence-photo` | Botão "Ampliar foto", alcançável pelo teclado | — |
+| `x-modal`, `x-confirm-modal` | `role="dialog"`, `aria-modal`, título `h2` ligado, foco preso, Esc fecha, foco volta a quem abriu; `x-confirm-modal` começa em Cancelar | Título; botão que abre seja alcançável pelo teclado |
+| `x-photo-lightbox` | Diálogo com foco preso, Esc, setas e botões nomeados | — |
+| `x-skip-link`, `x-live-region` | Primeiro Tab pula para `main#conteudo`; erros e avisos são lidos | Já estão nos layouts |
+| `x-application-logo` | Desenho | Sozinho, `role="img"` e `aria-label` |
+
+### Cor e título
+- Cinza, verde, amarelo, laranja e vermelho como **texto** são escurecidos em `tailwind.config.js` (`textColor`). Cinza claro (`text-gray-300`) só em enfeite.
+- Fundo colorido com texto branco: tom 700 para verde, amarelo e laranja.
+- Um `h1` por tela, antes de qualquer título, e sem pular nível. Nome de grupo de menu não é título.
+
+`tests/visual/acessibilidade.mjs` cobra isso com o axe (WCAG 2.1 AA) nas telas, a 1366 e 390 px; `teclado.mjs` e `cautela-teclado.mjs`, o uso sem mouse. Leitor de tela continua sendo teste humano.
+
+A paginação é a cópia em `resources/views/vendor/livewire/tailwind.blade.php`: ao atualizar o Livewire, compare com a original.

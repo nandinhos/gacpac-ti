@@ -144,10 +144,10 @@
                     <div class="flex items-center space-x-2">
                         @if($inventory->status !== 'Concluído')
                         @can('update', $inventory)
-                        <input type="checkbox" wire:model.live="selectAllPending" class="w-4 h-4 text-fab-blue border-gray-300 rounded focus:ring-fab-blue">
+                        <input type="checkbox" wire:model.live="selectAllPending" aria-label="Selecionar todos os pendentes" class="w-4 h-4 text-fab-blue border-gray-300 rounded focus:ring-fab-blue">
                         @endcan
                         @endif
-                        <h3 class="text-lg font-medium text-red-600">Pendentes ({{ $pendingAssets->count() }})</h3>
+                        <h2 class="text-lg font-medium text-red-600">Pendentes ({{ $pendingAssets->count() }})</h2>
                     </div>
                     @if($selectedPending && $inventory->status !== 'Concluído')
                     @can('update', $inventory)
@@ -188,10 +188,10 @@
                     <div class="flex items-center space-x-2">
                         @if($inventory->status !== 'Concluído')
                         @can('update', $inventory)
-                        <input type="checkbox" wire:model.live="selectAllFound" class="w-4 h-4 text-fab-blue border-gray-300 rounded focus:ring-fab-blue">
+                        <input type="checkbox" wire:model.live="selectAllFound" aria-label="Selecionar todos os conferidos" class="w-4 h-4 text-fab-blue border-gray-300 rounded focus:ring-fab-blue">
                         @endcan
                         @endif
-                        <h3 class="text-lg font-medium text-green-600">Conferidos ({{ $foundAssets->count() }})</h3>
+                        <h2 class="text-lg font-medium text-green-600">Conferidos ({{ $foundAssets->count() }})</h2>
                     </div>
                     @if($selectedFound && $inventory->status !== 'Concluído')
                     @can('update', $inventory)
@@ -229,7 +229,7 @@
             <!-- Não Catalogados -->
             <div class="flex flex-col bg-white shadow sm:rounded-lg">
                 <div class="p-4 border-b border-gray-200 bg-gray-50">
-                    <h3 class="text-lg font-medium text-gray-900">Não Catalogados ({{ $uncataloguedItems->count() }})</h3>
+                    <h2 class="text-lg font-medium text-gray-900">Não Catalogados ({{ $uncataloguedItems->count() }})</h2>
                 </div>
                 <div class="flex-1 overflow-y-auto max-h-[400px] p-2 md:p-0">
                     <x-ui.table>
@@ -329,7 +329,7 @@
     <x-confirm-modal id="finalize-modal" title="Confirmar Finalização de Inventário" message="Ao finalizar, este inventário será marcado como concluído e não poderá mais ser editado sem uma reabertura formal." cancelText="Continuar Conferência" confirmColor="green">
         <x-slot name="body">
             <div class="p-4 bg-gray-50 rounded-md border border-gray-200">
-                <h3 class="text-sm font-bold text-gray-700 uppercase mb-2">{{ __('Resumo da Conferência') }}</h3>
+                <h2 class="text-sm font-bold text-gray-700 uppercase mb-2">{{ __('Resumo da Conferência') }}</h2>
                 <div class="grid grid-cols-3 gap-4 text-center">
                     <div class="p-2">
                         <p class="text-xs text-gray-500">{{ __('Conferidos') }}</p>

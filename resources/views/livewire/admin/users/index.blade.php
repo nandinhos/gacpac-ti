@@ -24,8 +24,8 @@
 
         <div class="mb-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
             <div>
-                <x-input-label>Força</x-input-label>
-                <x-select wire:model.live="filterForce" class="mt-1 block w-full">
+                <x-input-label for="filterForce">Força</x-input-label>
+                <x-select id="filterForce" wire:model.live="filterForce" class="mt-1 block w-full">
                     <option value="">Todas</option>
                     @foreach($forces as $key => $label)
                         <option value="{{ $key }}">{{ $label }}</option>
@@ -33,8 +33,8 @@
                 </x-select>
             </div>
             <div>
-                <x-input-label>Organização</x-input-label>
-                <x-select wire:model.live="filterOrganization" class="mt-1 block w-full">
+                <x-input-label for="filterOrganization">Organização</x-input-label>
+                <x-select id="filterOrganization" wire:model.live="filterOrganization" class="mt-1 block w-full">
                     <option value="">Todas</option>
                     @foreach($organizations as $key => $label)
                         <option value="{{ $key }}">{{ $label }}</option>
@@ -42,8 +42,8 @@
                 </x-select>
             </div>
             <div>
-                <x-input-label>Função</x-input-label>
-                <x-select wire:model.live="filterRole" class="mt-1 block w-full">
+                <x-input-label for="filterRole">Função</x-input-label>
+                <x-select id="filterRole" wire:model.live="filterRole" class="mt-1 block w-full">
                     <option value="">Todas</option>
                     @foreach($roles as $role)
                         <option value="{{ $role->name }}">{{ \App\Models\User::roleLabel($role->name) }}</option>
@@ -51,8 +51,8 @@
                 </x-select>
             </div>
             <div>
-                <x-input-label>Setor</x-input-label>
-                <x-select wire:model.live="filterSector" class="mt-1 block w-full">
+                <x-input-label for="filterSector">Setor</x-input-label>
+                <x-select id="filterSector" wire:model.live="filterSector" class="mt-1 block w-full">
                     <option value="">Todos</option>
                     @foreach($sectors as $sector)
                         <option value="{{ $sector->id }}">{{ $sector->name }}</option>
@@ -60,8 +60,8 @@
                 </x-select>
             </div>
             <div>
-                <x-input-label>Status</x-input-label>
-                <x-select wire:model.live="filterStatus" class="mt-1 block w-full">
+                <x-input-label for="filterStatus">Status</x-input-label>
+                <x-select id="filterStatus" wire:model.live="filterStatus" class="mt-1 block w-full">
                     <option value="">Todos</option>
                     <option value="active">Ativo</option>
                     <option value="inactive">Inativo</option>

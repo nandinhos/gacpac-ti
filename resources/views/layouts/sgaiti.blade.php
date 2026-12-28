@@ -74,10 +74,10 @@
                     @foreach($navGroups as $groupName => $items)
                         <div class="space-y-1">
                             {{-- Group Header --}}
-                            <h3 class="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider"
+                            <p class="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider"
                                 x-show="!collapsed">
                                 {{ $groupName }}
-                            </h3>
+                            </p>
                             <div class="h-px bg-gray-200 mx-3 my-2" x-show="collapsed"></div> {{-- Separator for collapsed --}}
 
                             @foreach($items as $item)
@@ -159,7 +159,7 @@
                          {{-- Mobile Nav uses the same structure but flattened or grouped --}}
                          @foreach($navGroups as $groupName => $items)
                             <div class="pt-4 first:pt-0">
-                                <h3 class="px-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">{{ $groupName }}</h3>
+                                <p class="px-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">{{ $groupName }}</p>
                                 @foreach($items as $item)
                                     <a href="{{ Route::has($item['route']) ? route($item['route']) : '#' }}"
                                        @if(request()->routeIs($item['route'] . '*')) aria-current="page" @endif

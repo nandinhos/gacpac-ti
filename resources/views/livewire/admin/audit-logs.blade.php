@@ -8,7 +8,7 @@
                     <x-text-input wire:model.live.debounce.500ms="search" type="text" class="block w-full" placeholder="Buscar Conteúdo..." />
                 </div>
                 <div>
-                    <x-select wire:model.live="user_id" class="block w-full">
+                    <x-select wire:model.live="user_id" aria-label="Filtrar por usuário" class="block w-full">
                         <option value="">Todos os Usuários</option>
                         @foreach($users as $user)
                             <option value="{{ $user->id }}">{{ $user->name }}</option>
@@ -16,7 +16,7 @@
                     </x-select>
                 </div>
                 <div>
-                    <x-select wire:model.live="model_type" class="block w-full">
+                    <x-select wire:model.live="model_type" aria-label="Filtrar por objeto" class="block w-full">
                         <option value="">Todos os Objetos</option>
                         @foreach($models as $key => $label)
                             <option value="{{ $key }}">{{ $label }}</option>
@@ -24,7 +24,7 @@
                     </x-select>
                 </div>
                 <div>
-                    <x-select wire:model.live="event" class="block w-full">
+                    <x-select wire:model.live="event" aria-label="Filtrar por ação" class="block w-full">
                         <option value="">Todas as Ações</option>
                         @foreach($events as $evt)
                             <option value="{{ $evt }}">{{ $eventLabels[$evt][0] }}</option>
@@ -33,8 +33,8 @@
                 </div>
                 <div>
                      <div class="flex gap-2">
-                        <x-text-input wire:model.live="date_from" type="date" class="block w-full min-w-0" placeholder="De" />
-                        <x-text-input wire:model.live="date_to" type="date" class="block w-full min-w-0" placeholder="Até" />
+                        <x-text-input wire:model.live="date_from" aria-label="Data inicial" type="date" class="block w-full min-w-0" placeholder="De" />
+                        <x-text-input wire:model.live="date_to" aria-label="Data final" type="date" class="block w-full min-w-0" placeholder="Até" />
                      </div>
                 </div>
             </div>

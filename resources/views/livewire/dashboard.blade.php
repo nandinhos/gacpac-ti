@@ -86,7 +86,7 @@
                             </svg>
                         </div>
                         <div class="ml-3 flex-1">
-                            <h3 class="text-sm font-semibold text-red-800">{{ __('Manutenções Atrasadas') }} ({{ $overdueMaintenances->count() }})</h3>
+                            <h2 class="text-sm font-semibold text-red-800">{{ __('Manutenções Atrasadas') }} ({{ $overdueMaintenances->count() }})</h2>
                             <div class="mt-2 space-y-1">
                                 @foreach($overdueMaintenances->take(5) as $m)
                                 <div class="flex justify-between items-center gap-4 text-sm">
@@ -112,7 +112,7 @@
                             </svg>
                         </div>
                         <div class="ml-3 flex-1">
-                            <h3 class="text-sm font-semibold text-yellow-800">{{ __('Manutenções Próximas (30 dias)') }} ({{ $upcomingMaintenances->count() }})</h3>
+                            <h2 class="text-sm font-semibold text-yellow-800">{{ __('Manutenções Próximas (30 dias)') }} ({{ $upcomingMaintenances->count() }})</h2>
                             <div class="mt-2 space-y-1">
                                 @foreach($upcomingMaintenances->take(5) as $m)
                                 <div class="flex justify-between items-center gap-4 text-sm">
@@ -135,7 +135,7 @@
             @can('viewAny', \App\Models\CustodyLog::class)
             <!-- Recent Custodies Table -->
             <x-ui.card>
-                <h3 class="text-lg font-semibold text-gray-800 mb-4">{{ __('Cautelas Recentes') }}</h3>
+                <h2 class="text-lg font-semibold text-gray-800 mb-4">{{ __('Cautelas Recentes') }}</h2>
 
                 <x-ui.table>
                     <x-slot name="head">

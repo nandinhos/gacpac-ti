@@ -17,7 +17,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
                         </div>
-                        <h3 class="ml-3 text-lg font-medium text-gray-900">Relatório Geral de Ativos</h3>
+                        <h2 class="ml-3 text-lg font-medium text-gray-900">Relatório Geral de Ativos</h2>
                     </div>
                     <p class="text-gray-500 text-sm mb-4">
                         Listagem completa de ativos com opções de filtro por categoria e status.
@@ -25,8 +25,8 @@
                     
                     <form action="{{ route('reports.assets') }}" method="GET" target="_blank" class="space-y-4">
                         <div>
-                            <x-input-label>Categoria</x-input-label>
-                            <x-select name="category_id" wire:model="assetFilters.category_id" class="mt-1 block w-full">
+                            <x-input-label for="report_category">Categoria</x-input-label>
+                            <x-select id="report_category" name="category_id" wire:model="assetFilters.category_id" class="mt-1 block w-full">
                                 <option value="">Todas</option>
                                 @foreach($categories as $category)
                                     <option value="{{ $category->id }}">{{ $category->name }}</option>
@@ -34,8 +34,8 @@
                             </x-select>
                         </div>
                         <div>
-                            <x-input-label>Status</x-input-label>
-                            <x-select name="status" wire:model="assetFilters.status" class="mt-1 block w-full">
+                            <x-input-label for="report_status">Status</x-input-label>
+                            <x-select id="report_status" name="status" wire:model="assetFilters.status" class="mt-1 block w-full">
                                 <option value="">Na carga</option>
                                 <option value="{{ \App\Models\Asset::ANY_STATUS }}">Todos, com baixados</option>
                                 @foreach($statuses as $statusOption)
@@ -62,7 +62,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
                             </svg>
                         </div>
-                        <h3 class="ml-3 text-lg font-medium text-gray-900">Histórico de Manutenção</h3>
+                        <h2 class="ml-3 text-lg font-medium text-gray-900">Histórico de Manutenção</h2>
                     </div>
                     <p class="text-gray-500 text-sm mb-4">
                         Relatórios detalhados de manutenções preventivas e corretivas.
@@ -70,8 +70,8 @@
                     
                     <form action="{{ route('reports.maintenance') }}" method="GET" target="_blank" class="space-y-4">
                         <div>
-                            <x-input-label>Tipo</x-input-label>
-                            <x-select name="type" wire:model="maintenanceFilters.type" class="mt-1 block w-full">
+                            <x-input-label for="report_type">Tipo</x-input-label>
+                            <x-select id="report_type" name="type" wire:model="maintenanceFilters.type" class="mt-1 block w-full">
                                 <option value="">Todos</option>
                                 <option value="preventiva">Preventiva</option>
                                 <option value="corretiva">Corretiva</option>
@@ -79,12 +79,12 @@
                         </div>
                         <div class="grid grid-cols-2 gap-4">
                             <div>
-                                <x-input-label>De</x-input-label>
-                                <x-text-input type="date" name="start_date" wire:model="maintenanceFilters.start_date" class="mt-1 block w-full" />
+                                <x-input-label for="report_start">De</x-input-label>
+                                <x-text-input id="report_start" type="date" name="start_date" wire:model="maintenanceFilters.start_date" class="mt-1 block w-full" />
                             </div>
                             <div>
-                                <x-input-label>Até</x-input-label>
-                                <x-text-input type="date" name="end_date" wire:model="maintenanceFilters.end_date" class="mt-1 block w-full" />
+                                <x-input-label for="report_end">Até</x-input-label>
+                                <x-text-input id="report_end" type="date" name="end_date" wire:model="maintenanceFilters.end_date" class="mt-1 block w-full" />
                             </div>
                         </div>
                         <div class="pt-2">
@@ -106,7 +106,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
                         </div>
-                        <h3 class="ml-3 text-lg font-medium text-gray-900">Termo de Responsabilidade</h3>
+                        <h2 class="ml-3 text-lg font-medium text-gray-900">Termo de Responsabilidade</h2>
                     </div>
                      <p class="text-gray-500 text-sm mb-4">
                         Geração de termos de cautela e responsabilidade para assinatura.
@@ -114,8 +114,8 @@
                     
                     <form action="{{ route('reports.term') }}" method="GET" target="_blank" class="space-y-4">
                         <div>
-                            <x-input-label>Responsável</x-input-label>
-                            <x-select name="user_id" wire:model="termFilters.user_id" required class="mt-1 block w-full">
+                            <x-input-label for="report_user">Responsável</x-input-label>
+                            <x-select id="report_user" name="user_id" wire:model="termFilters.user_id" required class="mt-1 block w-full">
                                 <option value="">Selecione um responsável...</option>
                                 @foreach($users as $user)
                                     <option value="{{ $user->id }}">{{ $user->name }}</option>

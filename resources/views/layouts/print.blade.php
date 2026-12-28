@@ -99,7 +99,7 @@
                 display: inline-flex;
                 align-items: center;
                 padding: 10px 20px;
-                background: #3b82f6;
+                background: #2563eb;
                 color: white;
                 border: none;
                 border-radius: 6px;
@@ -110,7 +110,7 @@
             }
 
             .btn-print:hover {
-                background: #2563eb;
+                background: #1d4ed8;
             }
 
             .btn-back {
