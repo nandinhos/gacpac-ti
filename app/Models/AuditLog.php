@@ -80,7 +80,14 @@ class AuditLog extends Model
     /** Registros antigos guardam o valor anterior em UTC; a tela mostra tudo no fuso do sistema. */
     private static function displayDate(string $value): string
     {
-        $date = Carbon::parse($value)->setTimezone(config('app.timezone'));
+        $date = rescue(fn () => Carbon::parse($value), report: false);
+
+        // Texto livre com cara de data, mas impossível (31/02, 99:99), aparece como foi digitado.
+        if ($date?->format('Y-m-d H:i:s') !== str_replace('T', ' ', substr($value, 0, 19))) {
+            return $value;
+        }
+
+        $date = $date->setTimezone(config('app.timezone'));
 
         return $date->format($date->isStartOfDay() ? 'd/m/Y' : 'd/m/Y H:i:s');
     }

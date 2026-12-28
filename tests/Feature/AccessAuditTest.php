@@ -92,4 +92,20 @@ class AccessAuditTest extends TestCase
         $this->assertSame('22/12/2024', AuditLog::display('2024-12-22 00:00:00'));
         $this->assertSame('BMP 2024-12-22', AuditLog::display('BMP 2024-12-22'));
     }
+
+    public function test_text_that_only_looks_like_a_date_is_shown_as_typed(): void
+    {
+        $typed = ['9999-99-99 99:99:99', '2026-02-31 10:00:00', '2026-12-28 24:00:00', '2026-13-01T10:00:00.000000Z'];
+
+        foreach ($typed as $text) {
+            CustodyLog::factory()->create(['notes' => $text]);
+        }
+
+        $this->actingAs($this->adminUser());
+        $screen = Livewire::test(AuditLogs::class)->set('model_type', CustodyLog::class)->assertOk();
+
+        foreach ($typed as $text) {
+            $screen->assertSee($text);
+        }
+    }
 }
