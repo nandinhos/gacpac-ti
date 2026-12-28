@@ -133,6 +133,24 @@ grep -q '^CUSTODY_SEAL_KEY=.' .env || { sed -i '/^CUSTODY_SEAL_KEY=$/d' .env; pr
 - **Guarde uma cópia em lugar seguro, fora do banco:** a cópia do `pg_dump` não leva a chave.
 - **Ao levar o banco para outra máquina,** leve também esta chave.
 
+## Servidor de e-mail
+
+O sistema envia e-mail só para "esqueci a senha". Com `MAIL_MAILER=log` (padrão), nada é enviado: a mensagem vai para `storage/logs/laravel.log`. Para enviar de verdade, preencha no `.env`:
+
+```env
+MAIL_MAILER=smtp
+MAIL_SCHEME=null
+MAIL_HOST=endereço-do-servidor
+MAIL_PORT=587
+MAIL_USERNAME=conta-de-envio
+MAIL_PASSWORD="senha-da-conta"
+MAIL_FROM_ADDRESS=conta-de-envio@dominio
+```
+
+- **Porta:** 465 usa SSL; 587 e 25 usam STARTTLS quando o servidor oferece. `MAIL_SCHEME` pode ficar em `null`.
+- **Servidor sem autenticação:** deixe `MAIL_USERNAME` e `MAIL_PASSWORD` em `null`.
+- **Teste:** rode `docker compose exec laravel.test php artisan config:clear` e peça uma nova senha pela tela, com um usuário que tenha e-mail real. A tela responde sempre a mesma coisa; se o e-mail não chegar, o erro está em `storage/logs/laravel.log`.
+
 ## Renovar os segredos locais
 
 Cada máquina tem a sua `APP_KEY` e a sua senha de banco. Nenhuma das duas vai para o Git. A `CUSTODY_SEAL_KEY` não se renova.
