@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AssetLabelController;
 use App\Http\Controllers\InventoryReportController;
 use App\Http\Controllers\PrivateFileController;
 use App\Http\Controllers\ProfileController;
@@ -39,6 +40,8 @@ Route::group(['middleware' => ['auth', 'verified'], 'where' => $numericIds], fun
     Route::livewire('/assets/{asset}/edit', App\Livewire\Assets\Edit::class)->name('assets.edit');
 
     Route::get('/assets/{asset}/sheet', [ReportController::class, 'sheet'])->name('assets.sheet');
+    Route::get('/assets/{asset}/label', [AssetLabelController::class, 'show'])->name('assets.label');
+    Route::get('/assets/labels', [AssetLabelController::class, 'index'])->name('assets.labels');
 
     Route::livewire('/assets/{asset}/correction', Correction::class)->middleware('can:assets.correct')->name('assets.correction');
 

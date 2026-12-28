@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -121,6 +122,10 @@ class Asset extends Model
 
         $this->guardUniquePatrimony();
 
+        if (! $this->exists && blank($this->qr_code)) {
+            $this->qr_code = self::nextInternalCode();
+        }
+
         try {
             return parent::save($options);
         } catch (UniqueConstraintViolationException $e) {
@@ -148,6 +153,19 @@ class Asset extends Model
         }
 
         $correction->asset()->associate($this)->save();
+    }
+
+    /**
+     * Único lugar que gera o código interno. A sequência entrega números diferentes a cadastros
+     * simultâneos e nunca volta atrás; o laço só pula o que alguém já informou à mão.
+     */
+    private static function nextInternalCode(): string
+    {
+        do {
+            $code = sprintf('TI-%06d', DB::scalar("select nextval('asset_code_seq')"));
+        } while (static::withTrashed()->where('qr_code', $code)->exists());
+
+        return $code;
     }
 
     private function guardOfficialFields(): void
@@ -193,6 +211,14 @@ class Asset extends Model
     protected function patrimonyNumber(): Attribute
     {
         return Attribute::set(fn (?string $value) => Str::trim((string) $value) ?: null);
+    }
+
+    /**
+     * O que vai dentro do QR da etiqueta: o BMP ou, em item sem carga, o código interno. Só aqui se decide.
+     */
+    public function labelCode(): string
+    {
+        return $this->patrimony_number ?: $this->qr_code;
     }
 
     /** Descarregado: saiu da carga e só fica para consulta. */

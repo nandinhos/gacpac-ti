@@ -146,13 +146,20 @@ class AssetControllerTest extends TestCase
             ->assertJsonPath('data.qr_code', 'QR123');
     }
 
-    public function test_get_next_qr_code_returns_incremental_code()
+    public function test_new_asset_without_code_gets_incremental_code()
     {
-        $response = $this->getJson('/api/assets/utils/next-qr-code');
+        $body = [
+            'name' => 'Sem código', 'status' => 'DISPONIVEL',
+            'category_id' => Category::factory()->create()->id,
+            'sector_id' => Sector::factory()->create()->id,
+        ];
 
-        $response->assertStatus(200)
-            ->assertJsonStructure([
-                'qr_code',
-            ]);
+        $first = $this->postJson('/api/assets', $body)->assertCreated()->json('data.qr_code');
+        $second = $this->postJson('/api/assets', $body)->assertCreated()->json('data.qr_code');
+
+        $this->assertMatchesRegularExpression('/^TI-\d{6}$/', $first);
+        $this->assertSame((int) substr($first, 3) + 1, (int) substr($second, 3));
+        // A sugestão de código saiu: o número só nasce ao salvar.
+        $this->getJson('/api/assets/utils/next-qr-code')->assertNotFound();
     }
 }

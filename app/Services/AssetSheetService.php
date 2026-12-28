@@ -18,7 +18,10 @@ class AssetSheetService
 
     private const MAX_PIXELS = 50_000_000;
 
-    public function __construct(private readonly AssetConfigurationService $configurations) {}
+    public function __construct(
+        private readonly AssetConfigurationService $configurations,
+        private readonly AssetLabelService $labels,
+    ) {}
 
     /**
      * @return array<string, mixed>
@@ -42,6 +45,7 @@ class AssetSheetService
             'asset' => $asset->loadMissing(['sector', 'assetCategory']),
             'discharge' => $asset->isDischarged() ? $asset->discharge()->with('author')->first() : null,
             'components' => ConfigurationComponent::cases(),
+            'labelQr' => $this->labels->qr($asset),
             'state' => $asset->isComputer() ? $this->configurations->state($asset) : [],
             'upgrades' => $upgrades,
             'upgradeLines' => $lines,

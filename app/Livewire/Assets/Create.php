@@ -58,16 +58,9 @@ class Create extends Component
     /** Configuração de fábrica por componente; tudo opcional. */
     public array $factory = [];
 
-    public function generateQrCode()
-    {
-        $this->qr_code = 'ASSET-'.str_pad(mt_rand(1, 999999), 6, '0', STR_PAD_LEFT);
-    }
-
     public function mount()
     {
         $this->authorize('create', Asset::class);
-
-        $this->generateQrCode();
     }
 
     public function save(AssetService $service, AssetConfigurationService $configuration)
@@ -78,7 +71,8 @@ class Create extends Component
             'name' => ['required', 'string', 'max:255'],
             'brand' => ['nullable', 'string', 'max:255'],
             'model' => ['nullable', 'string', 'max:255'],
-            'qr_code' => ['bail', 'required', 'string', 'max:255', 'unique:assets'],
+            // Vazio, o código interno é gerado ao salvar.
+            'qr_code' => ['bail', 'nullable', 'string', 'max:255', 'unique:assets'],
 
             'serial_number' => ['bail', 'nullable', 'string', 'max:255', Rule::unique('assets')->withoutTrashed()],
             'patrimony_number' => ['nullable', 'string', 'max:255'],

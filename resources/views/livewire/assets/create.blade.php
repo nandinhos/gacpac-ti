@@ -13,12 +13,7 @@
 
                             <div>
                                 <x-input-label for="qr_code" :value="__('Código QR')" />
-                                <div class="flex gap-2">
-                                    <x-text-input wire:model="qr_code" id="qr_code" class="block mt-1 w-full bg-gray-50" type="text" readonly />
-                                    <x-secondary-button wire:click="generateQrCode" class="mt-1">
-                                        {{ __('Gerar') }}
-                                    </x-secondary-button>
-                                </div>
+                                <x-text-input wire:model="qr_code" id="qr_code" class="block mt-1 w-full bg-gray-50" type="text" placeholder="Gerado ao salvar" readonly />
                                 <x-input-error :messages="$errors->get('qr_code')" class="mt-2" />
                             </div>
 

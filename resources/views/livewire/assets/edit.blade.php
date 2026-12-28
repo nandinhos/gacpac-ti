@@ -20,6 +20,20 @@
 
     <div class="space-y-6">
 
+            @can('view', $asset)
+                <x-ui.card>
+                    <div class="flex flex-wrap items-center gap-4">
+                        <img id="qr-etiqueta" src="{{ $labelQr }}" alt="QR Code da etiqueta: {{ $asset->labelCode() }}" class="h-32 w-32 shrink-0">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm text-gray-500">{{ __('Etiqueta') }}</p>
+                            <p class="break-words text-gray-900">{{ $asset->name }}</p>
+                            <p class="break-all font-mono text-lg font-semibold text-gray-900">{{ $asset->labelCode() }}</p>
+                        </div>
+                        <x-secondary-button :href="route('assets.label', $asset)" target="_blank" rel="noopener">{{ __('Imprimir etiqueta') }}</x-secondary-button>
+                    </div>
+                </x-ui.card>
+            @endcan
+
             @if (session()->has('message'))
                 <div x-data="{ show: true }" x-show="show" @unless(str_contains(session('message'), 'reimprima')) x-init="setTimeout(() => show = false, 4000)" @endunless
                  x-transition:leave="transition ease-in duration-300"

@@ -94,17 +94,4 @@ class AssetService
             ]);
         }
     }
-
-    public function getNextQrCode(): string
-    {
-        $last = Asset::orderByDesc('qr_code')->value('qr_code');
-
-        if (! $last) {
-            return 'QR-00001';
-        }
-
-        $number = (int) str_replace('QR-', '', $last);
-
-        return 'QR-'.str_pad($number + 1, 5, '0', STR_PAD_LEFT);
-    }
 }

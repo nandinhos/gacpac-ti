@@ -9,6 +9,11 @@
         footer { bottom: -1.3cm; }
     </style>
 
+    <div style="text-align: right;">
+        <img src="{{ $labelQr }}" style="width: 2.5cm; height: 2.5cm;" alt="QR Code {{ $asset->labelCode() }}">
+        <div style="font-size: 8pt;">{{ $asset->labelCode() }}</div>
+    </div>
+
     <h3>Dados oficiais</h3>
     <table>
         <tbody>

@@ -39,7 +39,6 @@ Route::name('api.')->where($numericIds)->middleware(['auth:sanctum', 'throttle:a
     // Assets
     Route::apiResource('assets', AssetController::class);
     Route::get('assets/qr/{qrCode}', [AssetController::class, 'getByQrCode'])->name('assets.by-qr');
-    Route::get('assets/utils/next-qr-code', [AssetController::class, 'nextQrCode'])->name('assets.next-qr');
 
     // Sectors
     Route::apiResource('sectors', SectorController::class);

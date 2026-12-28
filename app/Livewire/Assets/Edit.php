@@ -8,6 +8,7 @@ use App\Models\AssetCorrection;
 use App\Models\AssetPhoto;
 use App\Models\Category;
 use App\Models\Sector;
+use App\Services\AssetLabelService;
 use App\Services\AssetPhotoService;
 use App\Services\AssetService;
 use App\Support\InputRules;
@@ -300,6 +301,7 @@ class Edit extends Component
             ->get();
 
         return view('livewire.assets.edit', [
+            'labelQr' => auth()->user()->can('view', $this->asset) ? app(AssetLabelService::class)->qr($this->asset) : null,
             'categories' => Category::orderBy('name')->get(),
             'sectors' => Sector::where('is_active', true)->orderBy('name')->get(),
             // O tipo gravado aparece mesmo fora da lista: sem isto a tela mostraria o primeiro dela.

@@ -28,6 +28,21 @@
             </x-select>
         </div>
 
+        <x-input-error :messages="$errors->get('ids')" class="mb-4" />
+
+        <div class="mb-4 flex flex-wrap items-center gap-3">
+            <x-secondary-button wire:click="selectPage({{ $assets->pluck('id') }})">{{ __('Selecionar esta página') }}</x-secondary-button>
+            <p role="status" class="text-sm text-gray-600">{{ count($selectedIds) }} {{ __('selecionado(s) para etiqueta') }}</p>
+            @if($selectedIds)
+                <x-secondary-button wire:click="clearSelection">{{ __('Limpar seleção') }}</x-secondary-button>
+                @if(count($selectedIds) <= $maxLabels)
+                    <x-primary-button :href="route('assets.labels', ['ids' => implode(',', $selectedIds)])" target="_blank" rel="noopener">{{ __('Imprimir etiquetas') }}</x-primary-button>
+                @else
+                    <p role="alert" class="text-sm text-red-700">{{ __('Imprima no máximo :max etiquetas por vez.', ['max' => $maxLabels]) }}</p>
+                @endif
+            @endif
+        </div>
+
         <x-ui.table>
             <x-slot name="head">
                 <x-ui.th sort="name">{{ __('Nome/Modelo') }}</x-ui.th>
@@ -41,16 +56,24 @@
             @forelse ($assets as $asset)
                 <tr wire:key="asset-{{ $asset->id }}">
                     <x-ui.td label="Nome/Modelo">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="font-medium text-gray-900">{{ $asset->name }}</span> <x-ui.demo-badge :record="$asset" />
-                            @if($asset->is_modified)
-                                <x-ui.badge color="orange" title="Máquina Modificada / Upgrade">Mod</x-ui.badge>
-                            @endif
+                        <div class="flex items-start gap-2">
+                            <label class="-m-2 inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center">
+                                <input type="checkbox" wire:model.live="selected" value="{{ $asset->id }}" aria-label="Selecionar {{ $asset->name }} para etiqueta"
+                                    class="h-5 w-5 rounded border-gray-300 text-fab-blue focus:ring-fab-blue">
+                            </label>
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-medium text-gray-900">{{ $asset->name }}</span> <x-ui.demo-badge :record="$asset" />
+                                    @if($asset->is_modified)
+                                        <x-ui.badge color="orange" title="Máquina Modificada / Upgrade">Mod</x-ui.badge>
+                                    @endif
+                                </div>
+                                <div class="text-xs">{{ $asset->brand }} {{ $asset->model }}</div>
+                                @if($asset->is_modified)
+                                    <div class="text-xs">Custo de upgrades: R$ {{ number_format((float) $asset->upgrade_cost, 2, ',', '.') }}</div>
+                                @endif
+                            </div>
                         </div>
-                        <div class="text-xs">{{ $asset->brand }} {{ $asset->model }}</div>
-                        @if($asset->is_modified)
-                            <div class="text-xs">Custo de upgrades: R$ {{ number_format((float) $asset->upgrade_cost, 2, ',', '.') }}</div>
-                        @endif
                     </x-ui.td>
                     <x-ui.td label="Ident.">
                         <div class="text-xs">SN: {{ $asset->serial_number ?? 'N/A' }}</div>

@@ -35,6 +35,27 @@ class Index extends Component
     #[Url(history: true)]
     public $modified = '';
 
+    /** Ids marcados para imprimir etiqueta; continuam marcados ao filtrar ou trocar de página. */
+    public array $selected = [];
+
+    public function selectPage(array $ids): void
+    {
+        $this->selected = $this->validIds([...$this->selected, ...$ids]);
+    }
+
+    public function clearSelection(): void
+    {
+        $this->selected = [];
+    }
+
+    /** O que vem do navegador pode ser qualquer coisa. */
+    private function validIds(array $values): array
+    {
+        $ids = array_filter($values, fn ($value) => is_scalar($value) && ctype_digit((string) $value));
+
+        return array_values(array_unique(array_map(strval(...), $ids)));
+    }
+
     protected function sortableFields(): array
     {
         return ['name', 'patrimony_number', 'type', 'sector_id', 'status', 'created_at'];
@@ -91,6 +112,8 @@ class Index extends Component
         $this->ignoreInvalidFilters();
 
         return view('livewire.assets.index', [
+            'selectedIds' => $this->validIds($this->selected),
+            'maxLabels' => config('labels.max_per_print'),
             'assets' => $this->applySort(Asset::with(['sector', 'assetCategory'])
                 // Vem na própria consulta da lista. Upgrade anulado fica fora do total.
                 ->withSum(['maintenanceRecords as upgrade_cost' => function ($query) {

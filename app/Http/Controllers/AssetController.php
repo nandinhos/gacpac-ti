@@ -7,7 +7,6 @@ use App\Http\Resources\AssetResource;
 use App\Models\Asset;
 use App\Services\AssetService;
 use App\Support\InputRules;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Validation\Rule;
@@ -31,7 +30,7 @@ class AssetController extends Controller
         $this->authorize('assets.create');
 
         $validated = $request->validate([
-            'qr_code' => ['bail', 'required', 'string', 'max:255', 'unique:assets,qr_code'],
+            'qr_code' => ['bail', 'nullable', 'string', 'max:255', 'unique:assets,qr_code'],
             'name' => ['required', 'string', 'max:255'],
             'model' => ['nullable', 'string', 'max:255'],
             'brand' => ['nullable', 'string', 'max:255'],
@@ -84,12 +83,5 @@ class AssetController extends Controller
         $this->authorize('assets.view');
 
         return new AssetResource($this->service->findByQrCode($qrCode));
-    }
-
-    public function nextQrCode(): JsonResponse
-    {
-        $this->authorize('assets.create');
-
-        return response()->json(['qr_code' => $this->service->getNextQrCode()]);
     }
 }

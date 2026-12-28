@@ -67,14 +67,14 @@ No corpo: chaves (`*_id`, `userId`, `assetIds`) são inteiros de registros exist
 | GET | `/api/assets` | `api.assets.index` |
 | POST | `/api/assets` | `api.assets.store` |
 | GET | `/api/assets/qr/{qrCode}` | `api.assets.by-qr` (busca por QR) |
-| GET | `/api/assets/utils/next-qr-code` | `api.assets.next-qr` |
 | GET | `/api/assets/{asset}` | `api.assets.show` |
 | PUT/PATCH | `/api/assets/{asset}` | `api.assets.update` |
 | DELETE | `/api/assets/{asset}` | `api.assets.destroy` |
 
 - Listagem: filtros `search` (nome), `sector_id`, `category_id`, `per_page` (15).
 - `patrimony_number` é o BMP (patrimônio): opcional, aceito na criação e na alteração e devolvido na resposta. É gravado sem espaços nas pontas (vazio vira nulo) e não se repete entre ativos não excluídos (422 em `errors.patrimony_number`, com o ativo que já tem o número). A descarga por cadastro indevido deixa o BMP e o `serial_number` livres para outro ativo.
-- Criação exige `qr_code`, `name`, `category_id`, `sector_id` e `status` (`DISPONIVEL`, `EM_USO`, `MANUTENCAO`, `EXTRAVIADO`). A coluna de texto `category` é preenchida a partir de `category_id`.
+- `qr_code` (código interno) é opcional na criação: sem ele, o servidor gera o próximo da sequência (`TI-000001`, `TI-000002`, ...) ao salvar, e a resposta o devolve. O número não é reutilizado, mesmo que o ativo seja excluído. A antiga rota `/api/assets/utils/next-qr-code` deixou de existir.
+- Criação exige `name`, `category_id`, `sector_id` e `status` (`DISPONIVEL`, `EM_USO`, `MANUTENCAO`, `EXTRAVIADO`). A coluna de texto `category` é preenchida a partir de `category_id`.
 - A resposta traz `category` como objeto (a categoria do ativo).
 - **Descarga só pela tela**: o ativo sai da carga (`BAIXADO`) com motivo, justificativa e documento. Criar ou alterar com `status` `BAIXADO`, tirar um ativo desse status e `DELETE` respondem 422. A listagem inclui os baixados: use o `status` de cada um.
 
