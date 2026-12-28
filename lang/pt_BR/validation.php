@@ -141,6 +141,7 @@ return [
         'notes' => 'observações',
         'patrimony_number' => 'BMP (patrimônio)',
         'serial_number' => 'número de série',
+        'military_id' => 'ID militar',
         'brand' => 'marca',
         'model' => 'modelo',
         'type' => 'tipo',

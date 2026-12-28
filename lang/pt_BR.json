@@ -7,5 +7,19 @@
     "Hello!": "Olá!",
     "Regards,": "Atenciosamente,",
     "If you're having trouble clicking the \":actionText\" button, copy and paste the URL below\ninto your web browser:": "Se o botão \":actionText\" não funcionar, copie e cole este endereço no navegador:",
-    "All rights reserved.": "Todos os direitos reservados."
+    "All rights reserved.": "Todos os direitos reservados.",
+    "Showing": "Mostrando",
+    "to": "a",
+    "of": "de",
+    "results": "registros",
+    "Go to page :page": "Ir para a página :page",
+    "Pagination Navigation": "Navegação entre páginas",
+    "Unauthorized": "Não autorizado",
+    "Payment Required": "Pagamento necessário",
+    "Forbidden": "Acesso negado",
+    "Not Found": "Página não encontrada",
+    "Page Expired": "A página expirou. Recarregue e tente de novo",
+    "Too Many Requests": "Muitas tentativas. Aguarde um momento",
+    "Server Error": "Erro no servidor",
+    "Service Unavailable": "Sistema em manutenção"
 }

@@ -43,7 +43,7 @@
                     @php
                         $navGroups = [
                             'Principal' => [
-                                ['name' => 'Dashboard', 'route' => 'dashboard', 'can' => ['system.access'], 'icon' => 'M3 13h1m-1-4h1m-1-4h1m4-4h14a1 1 0 011 1v14a1 1 0 01-1 1H7a1 1 0 01-1-1V5a1 1 0 011-1zm-4 4h14m-1 4h-4m-4 0h-4m-4 4h14'],
+                                ['name' => 'Painel', 'route' => 'dashboard', 'can' => ['system.access'], 'icon' => 'M3 13h1m-1-4h1m-1-4h1m4-4h14a1 1 0 011 1v14a1 1 0 01-1 1H7a1 1 0 01-1-1V5a1 1 0 011-1zm-4 4h14m-1 4h-4m-4 0h-4m-4 4h14'],
                             ],
                             'Gestão de Ativos' => [
                                 ['name' => 'Ativos', 'route' => 'assets.index', 'can' => ['viewAny', \App\Models\Asset::class], 'icon' => 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
