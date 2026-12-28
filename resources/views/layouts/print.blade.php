@@ -96,6 +96,7 @@
             }
 
             .btn-print {
+                min-height: 44px;
                 display: inline-flex;
                 align-items: center;
                 padding: 10px 20px;
@@ -114,6 +115,7 @@
             }
 
             .btn-back {
+                min-height: 44px;
                 display: inline-flex;
                 align-items: center;
                 padding: 10px 20px;

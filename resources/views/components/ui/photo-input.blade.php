@@ -5,8 +5,11 @@
 
 <div {{ $attributes }}>
     <x-input-label :for="$id" :value="$label" />
-    <input id="{{ $id }}" type="file" wire:model="{{ $model }}" @if($multiple) multiple @endif accept="image/jpeg,image/png,image/webp"
-        class="mt-1 block w-full text-sm text-gray-600 file:mr-3 file:rounded-md file:border-0 file:bg-fab-blue file:px-3 file:py-2 file:text-sm file:font-semibold file:text-white" />
+    {{-- Dois campos no mesmo modelo: "capture" abre a câmera; sem ele, o aparelho abre a galeria --}}
+    <div class="mt-1 flex flex-wrap gap-2">
+        <x-ui.file-button :id="$id.'_camera'" wire:model="{{ $model }}" :multiple="$multiple" accept="image/*" capture="environment">Tirar foto</x-ui.file-button>
+        <x-ui.file-button :id="$id" wire:model="{{ $model }}" :multiple="$multiple" accept="image/jpeg,image/png,image/webp">Escolher da galeria</x-ui.file-button>
+    </div>
     <p class="mt-1 text-xs text-gray-500">{{ $hint ? $hint.' ' : '' }}JPG, PNG ou WEBP, até 10 MB por foto.</p>
     <p wire:loading wire:target="{{ $model }}" class="mt-1 text-xs text-fab-blue">Enviando...</p>
     <x-input-error :messages="$errors->get($model)" class="mt-2" />

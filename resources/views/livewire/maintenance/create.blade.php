@@ -21,7 +21,7 @@
                 <x-ui.alert type="success" class="mb-6">
                     {{ session('custody-message') }}
                     @if(session('custody-receipt'))
-                        <a href="{{ route('custody.return-print', session('custody-receipt')) }}" target="_blank" class="font-medium underline">{{ __('Imprimir comprovante de devolução') }}</a>
+                        <a href="{{ route('custody.return-print', session('custody-receipt')) }}" target="_blank" class="inline-flex items-center max-md:min-h-11 font-medium underline">{{ __('Imprimir comprovante de devolução') }}</a>
                     @endif
                 </x-ui.alert>
             @endif
@@ -83,9 +83,9 @@
                         @if($asset->isComputer())
                         <div class="border-t pt-4 space-y-4">
                             <div class="flex items-start">
-                                <div class="flex items-center h-5">
+                                <label class="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center -ml-3 -mt-3">
                                     <input wire:model.live="is_upgrade" id="is_upgrade" type="checkbox" class="focus:ring-fab-blue h-4 w-4 text-fab-blue border-gray-300 rounded">
-                                </div>
+                                </label>
                                 <div class="ml-3 text-sm">
                                     <label for="is_upgrade" class="font-medium text-gray-700">É upgrade (troca de componente)?</label>
                                     <p class="text-gray-500 text-xs">O upgrade atualiza a configuração do computador e fica no histórico. Não se exclui: só se anula, com motivo.</p>
@@ -168,13 +168,13 @@
                         @php($returning = $others->whereIn('id', $returnIds)->count())
                         <p class="mt-3 text-sm font-medium text-gray-700">{{ __('Itens que serão devolvidos') }}</p>
                         <div class="mt-2 space-y-2 text-sm text-gray-700">
-                            <label class="flex items-start gap-2">
-                                <input type="checkbox" checked disabled class="mt-0.5 rounded border-gray-300 text-fab-blue opacity-60">
+                            <label class="flex min-h-11 items-center gap-2">
+                                <input type="checkbox" checked disabled class="rounded border-gray-300 text-fab-blue opacity-60">
                                 <span>{{ $asset->name }} ({{ $asset->qr_code }}): este ativo</span>
                             </label>
                             @foreach($others as $item)
-                                <label wire:key="devolve-{{ $item->id }}" class="flex items-start gap-2">
-                                    <input type="checkbox" wire:model.live="returnIds" value="{{ $item->id }}" class="mt-0.5 rounded border-gray-300 text-fab-blue shadow-sm focus:ring-fab-blue">
+                                <label wire:key="devolve-{{ $item->id }}" class="flex min-h-11 items-center gap-2">
+                                    <input type="checkbox" wire:model.live="returnIds" value="{{ $item->id }}" class="rounded border-gray-300 text-fab-blue shadow-sm focus:ring-fab-blue">
                                     <span>{{ $item->name }} ({{ $item->qr_code }})</span>
                                 </label>
                             @endforeach

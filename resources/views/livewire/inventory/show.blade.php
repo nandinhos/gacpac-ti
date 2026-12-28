@@ -144,7 +144,9 @@
                     <div class="flex items-center space-x-2">
                         @if($inventory->status !== 'Concluído')
                         @can('update', $inventory)
-                        <input type="checkbox" wire:model.live="selectAllPending" aria-label="Selecionar todos os pendentes" class="w-4 h-4 text-fab-blue border-gray-300 rounded focus:ring-fab-blue">
+                        <label class="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center">
+                            <input type="checkbox" wire:model.live="selectAllPending" aria-label="Selecionar todos os pendentes" class="w-4 h-4 text-fab-blue border-gray-300 rounded focus:ring-fab-blue">
+                        </label>
                         @endcan
                         @endif
                         <h2 class="text-lg font-medium text-red-600">Pendentes ({{ $pendingAssets->count() }})</h2>
@@ -162,7 +164,7 @@
                         @forelse($pendingAssets as $asset)
                         <tr wire:key="pending-{{ $asset->id }}" class="hover:bg-gray-50">
                             <x-ui.td>
-                                <label class="flex items-center space-x-3 cursor-pointer">
+                                <label class="flex min-h-11 items-center space-x-3 cursor-pointer">
                                     @if($inventory->status !== 'Concluído')
                                     @can('update', $inventory)
                                     <input type="checkbox" wire:model.live="selectedPending" value="{{ $asset->id }}" class="w-4 h-4 text-fab-blue border-gray-300 rounded focus:ring-fab-blue">
@@ -188,7 +190,9 @@
                     <div class="flex items-center space-x-2">
                         @if($inventory->status !== 'Concluído')
                         @can('update', $inventory)
-                        <input type="checkbox" wire:model.live="selectAllFound" aria-label="Selecionar todos os conferidos" class="w-4 h-4 text-fab-blue border-gray-300 rounded focus:ring-fab-blue">
+                        <label class="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center">
+                            <input type="checkbox" wire:model.live="selectAllFound" aria-label="Selecionar todos os conferidos" class="w-4 h-4 text-fab-blue border-gray-300 rounded focus:ring-fab-blue">
+                        </label>
                         @endcan
                         @endif
                         <h2 class="text-lg font-medium text-green-600">Conferidos ({{ $foundAssets->count() }})</h2>
@@ -206,7 +210,7 @@
                         @forelse($foundAssets as $asset)
                         <tr wire:key="found-{{ $asset->id }}" class="hover:bg-gray-50">
                             <x-ui.td>
-                                <label class="flex items-center space-x-3 cursor-pointer">
+                                <label class="flex min-h-11 items-center space-x-3 cursor-pointer">
                                     @if($inventory->status !== 'Concluído')
                                     @can('update', $inventory)
                                     <input type="checkbox" wire:model.live="selectedFound" value="{{ $asset->id }}" class="w-4 h-4 text-fab-blue border-gray-300 rounded focus:ring-fab-blue">

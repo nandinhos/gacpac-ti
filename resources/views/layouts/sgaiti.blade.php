@@ -208,7 +208,7 @@
                         <div class="relative ml-3">
                             <x-dropdown align="right" width="48">
                                 <x-slot name="trigger">
-                                    <button type="button" aria-haspopup="true" x-bind:aria-expanded="open" class="flex items-center max-w-xs text-sm bg-white rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-fab-blue transition-shadow hover:shadow-md">
+                                    <button type="button" aria-haspopup="true" x-bind:aria-expanded="open" class="flex items-center max-md:min-h-11 max-md:min-w-11 max-md:justify-center max-w-xs text-sm bg-white rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-fab-blue transition-shadow hover:shadow-md">
                                         <span class="sr-only">Menu do usuário</span>
                                         <div class="flex items-center justify-center w-8 h-8 font-medium text-white bg-fab-blue rounded-full text-sm shadow-sm">
                                             {{ substr(Auth::user()->name, 0, 1) }}

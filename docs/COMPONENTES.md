@@ -62,7 +62,8 @@ protected function defaultSort(): array { return ['name', 'asc']; }
 <x-ui.badge :status="$asset->status" />                             {{-- AssetStatus --}}
 <x-ui.badge color="green">Ativo</x-ui.badge>                        {{-- gray, blue, green, yellow, orange, red, purple --}}
 <x-ui.demo-badge :record="$asset" />                               {{-- selo "Exemplo" se is_demo --}}
-<x-ui.photo-input model="photos" label="Fotos" :files="$photos" />    {{-- envio de fotos com prévia (Livewire WithFileUploads) --}}
+<x-ui.photo-input model="photos" label="Fotos" :files="$photos" />    {{-- envio de fotos pela câmera ou galeria, com prévia (Livewire WithFileUploads) --}}
+<x-ui.file-button wire:model="photos">Tirar foto</x-ui.file-button>   {{-- botão de 44 px sobre um campo de arquivo escondido --}}
 <x-ui.evidence-photo :photo="$photo" :index="0" />                 {{-- miniatura de evidência; amplia no x-photo-lightbox --}}
 ```
 
@@ -107,6 +108,7 @@ Vale para o componente como está; o que aparece em "a tela faz" continua por co
 | `x-ui.alert` | `role` de aviso ou erro; sucesso e erro são anunciados uma vez só | Texto que se entenda sem a cor |
 | `x-ui.badge`, `x-ui.demo-badge` | Cores da paleta com contraste AA; o estado vem escrito | Cor própria: usar `getContrastColor` (trait `WithContrastColor`) |
 | `x-ui.photo-input` | Campo de arquivo rotulado, erros ligados, prévia com `alt` | `label` que diga que foto é |
+| `x-ui.file-button` | Campo de arquivo alcançável pelo teclado, com foco visível no botão | Texto do botão |
 | `x-ui.evidence-photo` | Botão "Ampliar foto", alcançável pelo teclado | — |
 | `x-modal`, `x-confirm-modal` | `role="dialog"`, `aria-modal`, título `h2` ligado, foco preso, Esc fecha, foco volta a quem abriu; `x-confirm-modal` começa em Cancelar | Título; botão que abre seja alcançável pelo teclado |
 | `x-photo-lightbox` | Diálogo com foco preso, Esc, setas e botões nomeados | — |

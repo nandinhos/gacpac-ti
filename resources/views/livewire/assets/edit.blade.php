@@ -339,6 +339,15 @@
                                             }
                                         }
                                         return true;
+                                    },
+                                    enviar(input) {
+                                        if (! this.validateFiles(input)) return;
+                                        this.uploading = true;
+                                        this.$wire.$uploadMultiple('uploadPhotos', [...input.files],
+                                            () => { this.uploading = false; this.progress = 0; },
+                                            () => { this.uploading = false; this.fileError = 'Falha no upload. Verifique o tamanho do arquivo e tente novamente.'; },
+                                            (event) => { this.progress = event.detail.progress; }
+                                        );
                                     }
                                 }"
                                 x-on:livewire-upload-start="uploading = true"
@@ -370,7 +379,7 @@
                                         </div>
                                         <div class="text-center">
                                             <p class="text-sm text-gray-600">
-                                                <span class="font-semibold text-fab-blue">Clique para selecionar</span>
+                                                <span class="font-semibold text-fab-blue">Escolher da galeria</span>
                                                 ou arraste arquivos aqui
                                             </p>
                                             <p class="text-xs text-gray-400 mt-1">JPG, JPEG, PNG ou WEBP &mdash; máx. 10 MB por arquivo</p>
@@ -394,17 +403,10 @@
 
                                     <input id="uploadPhotos" x-ref="arquivos" type="file" multiple
                                            accept="image/jpeg,image/png,image/webp" class="sr-only"
-                                           x-on:change="
-                                               if (validateFiles($el)) {
-                                                   uploading = true;
-                                                   $wire.$uploadMultiple('uploadPhotos', [...$el.files],
-                                                       () => { uploading = false; progress = 0; },
-                                                       () => { uploading = false; fileError = 'Falha no upload. Verifique o tamanho do arquivo e tente novamente.'; },
-                                                       (event) => { progress = event.detail.progress; }
-                                                   )
-                                               }
-                                           " />
+                                           x-on:change="enviar($el)" />
                                 </label>
+
+                                <x-ui.file-button id="uploadPhotos_camera" accept="image/*" capture="environment" multiple x-on:change="enviar($el)">Tirar foto</x-ui.file-button>
 
                                 {{-- Erro de pré-validação (JS) --}}
                                 <x-ui.alert type="error" x-show="fileError" x-cloak>

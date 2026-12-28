@@ -72,7 +72,7 @@
 
                 <!-- Comissão -->
                 <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
-                    <label class="flex items-center space-x-3 cursor-pointer mb-4">
+                    <label class="flex min-h-11 items-center space-x-3 cursor-pointer mb-4">
                         <input type="checkbox" wire:model.live="is_commission" class="w-5 h-5 text-fab-blue border-gray-300 rounded focus:ring-fab-blue">
                         <span class="font-medium text-gray-900">{{ __('Realizar Inventário em Comissão') }}</span>
                     </label>

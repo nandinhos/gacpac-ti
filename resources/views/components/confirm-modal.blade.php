@@ -54,10 +54,11 @@ $confirmClass = $confirmColors[$confirmColor] ?? $confirmColors['red'];
                 x-transition:leave="ease-in duration-200"
                 x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
                 x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                class="relative transform overflow-hidden rounded-lg bg-white text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg"
+                class="relative flex max-h-[calc(100dvh-2rem)] flex-col sm:max-h-[calc(100dvh-4rem)] transform overflow-hidden rounded-lg bg-white text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg"
                 @click.stop
             >
-                <div class="bg-white px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
+                {{-- Só o corpo rola: os botões ficam sempre à vista --}}
+                <div class="min-h-0 overflow-y-auto bg-white px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
                     <div class="sm:flex sm:items-start">
                         <!-- Icon -->
                         <div class="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full {{ $confirmColor === 'green' ? 'bg-green-100' : 'bg-red-100' }} sm:mx-0 sm:h-10 sm:w-10">
@@ -90,11 +91,11 @@ $confirmClass = $confirmColors[$confirmColor] ?? $confirmColors['red'];
                 </div>
                 <!-- Actions -->
                 {{-- Cancelar vem primeiro no HTML: sem campo no corpo, é nele que o foco começa e Enter não confirma sem querer --}}
-                <div class="bg-gray-50 px-4 py-3 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:px-6">
+                <div class="shrink-0 bg-gray-50 px-4 py-3 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:px-6">
                     <button
                         type="button"
                         @click="open = false"
-                        class="inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:w-auto"
+                        class="inline-flex w-full max-md:min-h-11 items-center justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:w-auto"
                     >
                         {{ $cancelText }}
                     </button>

@@ -58,7 +58,7 @@
 
         {{-- Close button --}}
         <button type="button" aria-label="Fechar" x-on:click="close()"
-                class="absolute top-4 right-4 z-10 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition">
+                class="absolute top-4 right-4 z-10 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -125,9 +125,9 @@
 
         {{-- Thumbnail strip --}}
         <div x-show="total > 1"
-             class="absolute bottom-4 left-1/2 -translate-x-1/2 z-10"
+             class="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 w-max max-w-[calc(100vw-1rem)]"
              x-on:click.stop>
-            <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 backdrop-blur-sm">
+            <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 backdrop-blur-sm overflow-x-auto">
                 <template x-for="(photo, index) in photos" :key="'thumb-' + index">
                     <button type="button" x-bind:aria-label="'Ver foto ' + (index + 1)" x-bind:aria-current="current === index"
                             x-on:click="current = index"

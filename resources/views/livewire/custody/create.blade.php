@@ -63,7 +63,9 @@
                         @forelse($this->availableAssets as $asset)
                             <tr wire:key="available-{{ $asset->id }}" class="hover:bg-gray-50 cursor-pointer" wire:click="toggleAsset({{ $asset->id }})">
                                 <x-ui.td label="Selecionar">
-                                    <input type="checkbox" x-on:click.stop wire:model.live="selectedAssets" value="{{ $asset->id }}" aria-label="Selecionar {{ $asset->name }}" class="rounded border-gray-300 text-fab-blue shadow-sm focus:ring-fab-blue">
+                                    <label x-on:click.stop class="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center">
+                                        <input type="checkbox" x-on:click.stop wire:model.live="selectedAssets" value="{{ $asset->id }}" aria-label="Selecionar {{ $asset->name }}" class="rounded border-gray-300 text-fab-blue shadow-sm focus:ring-fab-blue">
+                                    </label>
                                 </x-ui.td>
                                 <x-ui.td label="Ativo">
                                     <div class="font-medium text-gray-900">{{ $asset->name }}</div> <x-ui.demo-badge :record="$asset" />
