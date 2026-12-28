@@ -80,7 +80,7 @@ class Create extends Component
             'model' => ['nullable', 'string', 'max:255'],
             'qr_code' => ['bail', 'required', 'string', 'max:255', 'unique:assets'],
 
-            'serial_number' => ['bail', 'nullable', 'string', 'max:255', 'unique:assets'],
+            'serial_number' => ['bail', 'nullable', 'string', 'max:255', Rule::unique('assets')->withoutTrashed()],
             'patrimony_number' => ['nullable', 'string', 'max:255'],
 
             'type' => ['required', 'string', 'max:255'],

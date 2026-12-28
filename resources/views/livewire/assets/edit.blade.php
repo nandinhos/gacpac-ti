@@ -122,11 +122,12 @@
                                     'serial_number' => 'Número de Série',
                                     'patrimony_number' => 'BMP (patrimônio)',
                                 ] as $field => $label)
+                                    @php($readonly = filled($asset->{$field}) || ($asset->isDischarged() && in_array($field, \App\Models\Asset::UNIQUE_NUMBERS, true)))
                                     <div wire:key="official-{{ $field }}">
                                         <x-input-label :for="$field" :value="__($label)" />
                                         <x-text-input wire:model="{{ $field }}" :id="$field" type="text"
-                                            :readonly="filled($asset->{$field})"
-                                            @class(['block mt-1 w-full', 'bg-gray-50' => filled($asset->{$field})]) />
+                                            :readonly="$readonly"
+                                            @class(['block mt-1 w-full', 'bg-gray-50' => $readonly]) />
                                         <x-input-error :messages="$errors->get($field)" class="mt-2" />
                                     </div>
                                 @endforeach

@@ -88,7 +88,7 @@ class AssetCorrectionService
         Validator::make($values + ['justification' => $justification, 'document' => $document], [
             'name' => ['sometimes', 'required', 'string', 'max:255'],
             'qr_code' => ['bail', 'sometimes', 'required', 'string', 'max:255', Rule::unique('assets')->ignore($asset->id)],
-            'serial_number' => ['bail', ...$text, Rule::unique('assets')->ignore($asset->id)],
+            'serial_number' => ['bail', ...$text, Rule::unique('assets')->ignore($asset->id)->withoutTrashed()],
             'patrimony_number' => $text,
             'brand' => $text,
             'model' => $text,

@@ -281,6 +281,26 @@ class AssetDischargeTest extends TestCase
             ->assertHasErrors('serial_number');
     }
 
+    /** O excluído de antes da descarga não aparece em lista nenhuma: não pode segurar a série. */
+    public function test_serial_of_a_deleted_asset_is_free_on_the_screens_and_the_api(): void
+    {
+        foreach (['SN-A', 'SN-B', 'SN-C'] as $serial) {
+            $this->asset(['serial_number' => $serial])->delete();
+        }
+        $blank = $this->asset(['serial_number' => null]);
+
+        Livewire::test(Assets\Create::class)
+            ->set('name', 'Novo')->set('category_id', $blank->category_id)->set('serial_number', 'SN-A')->call('save')->assertHasNoErrors();
+        Livewire::test(Assets\Edit::class, ['asset' => $blank])->set('serial_number', 'SN-B')->call('save')->assertHasNoErrors();
+        Sanctum::actingAs($this->admin);
+        $this->postJson('/api/assets', [
+            'name' => 'Pela API', 'qr_code' => 'QR-SERIE', 'status' => 'DISPONIVEL', 'serial_number' => 'SN-C',
+            'category_id' => $blank->category_id, 'sector_id' => Sector::factory()->create()->id,
+        ])->assertCreated();
+
+        $this->assertSame(['SN-A', 'SN-B', 'SN-C'], Asset::orderBy('serial_number')->pluck('serial_number')->all());
+    }
+
     public function test_released_numbers_do_not_return_to_the_discharged_asset(): void
     {
         $wrong = $this->asset(['patrimony_number' => '700300', 'serial_number' => 'SN-702']);
@@ -289,7 +309,9 @@ class AssetDischargeTest extends TestCase
 
         $this->putJson("/api/assets/{$wrong->id}", ['patrimony_number' => '700300'])->assertUnprocessable()->assertJsonValidationErrors('patrimony_number');
         $this->putJson("/api/assets/{$wrong->id}", ['serial_number' => 'SN-702'])->assertUnprocessable()->assertJsonValidationErrors('serial_number');
-        Livewire::test(Assets\Edit::class, ['asset' => $wrong->fresh()])->set('notes', 'Observação')->call('save')->assertHasNoErrors();
+        Livewire::test(Assets\Edit::class, ['asset' => $wrong->fresh()])
+            ->assertSeeHtmlInOrder(['id="serial_number"', 'readonly', 'id="patrimony_number"', 'readonly'])
+            ->set('notes', 'Observação')->call('save')->assertHasNoErrors();
 
         $this->assertNull($wrong->fresh()->patrimony_number);
         $this->assertNull($wrong->fresh()->serial_number);
