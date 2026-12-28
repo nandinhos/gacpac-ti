@@ -208,14 +208,15 @@ class AssetCorrectionTest extends TestCase
         $corrected->update(['name' => 'Outro nome']);
     }
 
-    public function test_only_the_correction_service_passes_through_the_model_lock(): void
+    public function test_only_correction_and_discharge_pass_through_the_model_lock(): void
     {
         $callers = collect(File::allFiles(app_path()))
             ->filter(fn ($file) => str_contains($file->getContents(), '->saveCorrection('))
             ->map(fn ($file) => $file->getRelativePathname())
-            ->values()->all();
+            ->sort()->values()->all();
 
-        $this->assertSame(['Services/AssetCorrectionService.php'], $callers);
+        // A descarga por cadastro indevido também exige justificativa e documento.
+        $this->assertSame(['Services/AssetCorrectionService.php', 'Services/AssetDischargeService.php'], $callers);
     }
 
     public static function mutations(): array

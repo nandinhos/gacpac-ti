@@ -19,6 +19,9 @@ class Asset extends Model
     /** Vêm do sistema oficial (o código interno está na etiqueta colada): preenchidos, não mudam. */
     public const OFFICIAL_FIELDS = ['name', 'patrimony_number', 'serial_number', 'brand', 'model', 'qr_code'];
 
+    /** Pertencem a um equipamento só. */
+    public const UNIQUE_NUMBERS = ['patrimony_number', 'serial_number'];
+
     /** Os tipos que as telas oferecem. Registro antigo pode ter outro texto, que é mantido. */
     public const TYPES = ['COMPUTADOR', 'NOTEBOOK', 'SERVIDOR', 'MONITOR', 'IMPRESSORA', 'PERIFERICO', 'REDE', 'NOBREAK', 'OUTRO'];
 
@@ -27,7 +30,7 @@ class Asset extends Model
 
     private const LOCKED_FIELD = 'Este dado vem do sistema oficial e não pode ser alterado. Erro de digitação só o administrador corrige, na tela "Corrigir dado oficial" do ativo, com documento comprobatório.';
 
-    private const DUPLICATE_PATRIMONY = 'Este BMP (patrimônio) já está cadastrado em outro ativo.';
+    private const DUPLICATE_PATRIMONY = 'Este BMP (patrimônio) já está cadastrado em outro ativo';
 
     /** @var list<string> campos liberados só durante `saveCorrection` */
     private array $correcting = [];
@@ -126,13 +129,13 @@ class Asset extends Model
                 throw $e;
             }
 
-            throw ValidationException::withMessages(['patrimony_number' => self::DUPLICATE_PATRIMONY]);
+            throw ValidationException::withMessages(['patrimony_number' => self::DUPLICATE_PATRIMONY.'.']);
         }
     }
 
     /**
      * Única passagem pela trava: grava o ativo junto com o registro que prova a mudança.
-     * Só o `AssetCorrectionService` chama, dentro da transação dele.
+     * Só o `AssetCorrectionService` e a descarga por cadastro indevido chamam, dentro da transação deles.
      */
     public function saveCorrection(AssetCorrection $correction): void
     {
@@ -178,8 +181,11 @@ class Asset extends Model
             return;
         }
 
-        if (static::where('patrimony_number', $this->patrimony_number)->whereKeyNot($this->getKey())->exists()) {
-            throw ValidationException::withMessages(['patrimony_number' => self::DUPLICATE_PATRIMONY]);
+        if ($holder = static::where('patrimony_number', $this->patrimony_number)->whereKeyNot($this->getKey())->first()) {
+            // O descarregado não aparece na lista padrão: sem dizer qual é, ninguém o acharia.
+            throw ValidationException::withMessages([
+                'patrimony_number' => self::DUPLICATE_PATRIMONY.": {$holder->name} ({$holder->qr_code})".($holder->isDischarged() ? ', já descarregado.' : '.'),
+            ]);
         }
     }
 

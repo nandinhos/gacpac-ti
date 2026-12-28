@@ -36,13 +36,14 @@
         <h3>Descarga</h3>
         <table>
             <tbody>
-                @foreach([
+                @foreach(array_filter([
                     'Motivo' => $discharge->reason->label(),
                     'Data e autor' => $discharge->created_at->format('d/m/Y H:i').' · '.$discharge->author->name,
                     'Justificativa' => $discharge->justification,
+                    'Números liberados' => $discharge->releasedNumbers(),
                     'Documento' => $discharge->document_name,
                     'SHA-256 do documento' => $discharge->sha256,
-                ] as $label => $value)
+                ]) as $label => $value)
                     <tr>
                         <th style="width: 30%">{{ $label }}</th>
                         <td style="word-wrap: break-word;">{{ $value }}</td>

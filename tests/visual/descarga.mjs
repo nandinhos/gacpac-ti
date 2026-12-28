@@ -68,6 +68,38 @@ export default {
     confere(await linha.count() === 1, 'a lista de todos não traz o baixado');
     await foto('lista-de-todos');
 
+
+    // Cadastro indevido: o BMP preso no cadastro errado passa para o certo.
+    const bmp = `BMP-${Date.now()}`;
+    const errado = await novoAtivo(page, `Cadastro duplicado ${bmp}`);
+    const certo = await novoAtivo(page, `Cadastro certo ${bmp}`);
+    const usarBmp = async ativo => {
+      await page.goto(`/assets/${ativo}/edit`, { waitUntil: 'networkidle' });
+      await page.fill('#patrimony_number', bmp);
+      await page.getByRole('button', { name: 'Salvar', exact: true }).click();
+    };
+    await usarBmp(errado.id);
+    await page.getByText('Ativo atualizado com sucesso.').waitFor();
+    await usarBmp(certo.id);
+    await page.getByText(`já está cadastrado em outro ativo: ${errado.nome}`).waitFor();
+    await foto('bmp-preso-no-duplicado');
+
+    await page.goto(`/assets/${errado.id}/discharge`, { waitUntil: 'networkidle' });
+    await page.selectOption('#reason', 'CADASTRO_INDEVIDO');
+    await page.fill('#justification', 'Mesmo equipamento cadastrado duas vezes.');
+    await page.setInputFiles('#document', await imagem(page, 'conferencia.png', '#002776'));
+    await page.getByText('Enviando o arquivo...').waitFor({ state: 'hidden' });
+    await page.waitForLoadState('networkidle');
+    await foto('cadastro-indevido');
+    await registrar.click();
+    await page.getByText(`Números liberados: BMP (patrimônio): ${bmp}`).waitFor();
+    await page.waitForLoadState('networkidle');
+    await foto('bmp-liberado');
+    await usarBmp(certo.id);
+    await page.getByText('Ativo atualizado com sucesso.').waitFor();
+    confere(await page.inputValue('#patrimony_number') === bmp, 'o cadastro certo não ficou com o BMP');
+
+    await page.goto('/assets', { waitUntil: 'networkidle' });
     await page.setViewportSize({ width: 390, height: 844 });
     await foto('lista-celular');
     await page.goto(`/assets/${id}/edit`, { waitUntil: 'networkidle' });

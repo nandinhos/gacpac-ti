@@ -47,6 +47,16 @@ class AssetDischarge extends Model
         return hash_equals($this->sha256, CustodyDocument::fingerprint($this->document_path));
     }
 
+    /** Números que o cadastro indevido tinha e deixou livres; a correção guarda o mesmo documento. */
+    public function releasedNumbers(): ?string
+    {
+        $fields = AssetCorrection::where('asset_id', $this->asset_id)->where('document_path', $this->document_path)->first()?->corrected_fields;
+
+        return $fields
+            ? collect($fields)->map(fn (array $change, string $field) => AssetCorrection::LABELS[$field].': '.$change['old'])->implode(' · ')
+            : null;
+    }
+
     public function asset()
     {
         return $this->belongsTo(Asset::class)->withTrashed();

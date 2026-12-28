@@ -5,14 +5,17 @@ namespace Tests\Feature;
 use App\Enums\AssetStatus;
 use App\Enums\ConfigurationSource;
 use App\Enums\DischargeReason;
+use App\Enums\SealStatus;
 use App\Livewire\Assets;
 use App\Livewire\Dashboard;
 use App\Livewire\Inventory\Show as InventoryShow;
 use App\Models\Asset;
+use App\Models\AssetCorrection;
 use App\Models\AssetDischarge;
 use App\Models\AuditLog;
 use App\Models\Category;
 use App\Models\CustodyDocument;
+use App\Models\CustodyReturn;
 use App\Models\InventoryAsset;
 use App\Models\InventoryRecord;
 use App\Models\MaintenanceRecord;
@@ -226,6 +229,80 @@ class AssetDischargeTest extends TestCase
         $this->assertSame(DischargeReason::CADASTRO_INDEVIDO, $this->discharge($asset, ['reason' => 'CADASTRO_INDEVIDO'])->fresh()->reason);
     }
 
+    public function test_wrong_registration_releases_its_numbers_to_the_right_one(): void
+    {
+        $wrong = $this->asset(['name' => 'Cadastro errado', 'patrimony_number' => '700100', 'serial_number' => 'SN-700']);
+        $right = $this->asset(['name' => 'Cadastro certo', 'patrimony_number' => null, 'serial_number' => null]);
+        $custody = app(CustodyService::class)->create(['user_id' => $this->admin->id, 'checkout_date' => now()->toDateString()], [$wrong->id]);
+        app(CustodyService::class)->checkin($custody, 'Item trocado');
+
+        Livewire::test(Assets\Edit::class, ['asset' => $right])
+            ->set('patrimony_number', '700100')->set('serial_number', 'SN-700')->call('save')
+            ->assertHasErrors('serial_number');
+
+        $discharge = $this->discharge($wrong, ['reason' => 'CADASTRO_INDEVIDO']);
+
+        $wrong->refresh();
+        $this->assertSame([null, null, AssetStatus::BAIXADO], [$wrong->patrimony_number, $wrong->serial_number, $wrong->status]);
+        $correction = AssetCorrection::sole();
+        $this->assertEquals(['patrimony_number' => ['old' => '700100', 'new' => null], 'serial_number' => ['old' => 'SN-700', 'new' => null]], $correction->corrected_fields);
+        $this->assertSame([$wrong->id, $this->admin->id, self::JUSTIFICATION, $discharge->document_path],
+            [$correction->asset_id, $correction->user_id, $correction->justification, $correction->document_path]);
+
+        Livewire::test(Assets\Edit::class, ['asset' => $right->fresh()])
+            ->set('patrimony_number', '700100')->set('serial_number', 'SN-700')->call('save')->assertHasNoErrors();
+        $this->assertSame(['700100', 'SN-700'], [$right->fresh()->patrimony_number, $right->fresh()->serial_number]);
+
+        // O número antigo continua à vista em quem o perdeu, e a devolução selada continua valendo.
+        $this->get(route('assets.edit', $wrong))->assertOk()->assertSee('Números liberados')->assertSee('700100')->assertSee('SN-700');
+        $this->assertSame(SealStatus::AUTENTICO, CustodyReturn::sole()->status());
+        $sheet = null;
+        View::composer('reports.pdf.asset-sheet', function ($view) use (&$sheet) {
+            $sheet = $view->getData()['discharge']->releasedNumbers();
+        });
+        $this->get(route('assets.sheet', $wrong))->assertOk();
+        $this->assertSame('BMP (patrimônio): 700100 · Número de Série: SN-700', $sheet);
+    }
+
+    public function test_real_discharge_keeps_the_numbers_taken_and_the_message_says_by_whom(): void
+    {
+        $gone = $this->asset(['name' => 'Servidor antigo', 'patrimony_number' => '700200', 'serial_number' => 'SN-701']);
+        $this->discharge($gone, ['reason' => 'OBSOLETO']);
+
+        $this->assertSame(['700200', 'SN-701'], [$gone->fresh()->patrimony_number, $gone->fresh()->serial_number]);
+        $this->assertSame(0, AssetCorrection::count());
+        $this->assertNull(AssetDischarge::sole()->releasedNumbers());
+        Livewire::test(Assets\Create::class)
+            ->set('name', 'Novo')->set('category_id', $gone->category_id)->set('patrimony_number', '700200')->call('save')
+            ->assertHasErrors('patrimony_number')
+            ->assertSee('já está cadastrado em outro ativo')->assertSee('Servidor antigo')->assertSee($gone->qr_code)->assertSee('já descarregado');
+        Livewire::test(Assets\Create::class)
+            ->set('name', 'Novo')->set('category_id', $gone->category_id)->set('serial_number', 'SN-701')->call('save')
+            ->assertHasErrors('serial_number');
+    }
+
+    public function test_released_numbers_do_not_return_to_the_discharged_asset(): void
+    {
+        $wrong = $this->asset(['patrimony_number' => '700300', 'serial_number' => 'SN-702']);
+        $this->discharge($wrong, ['reason' => 'CADASTRO_INDEVIDO']);
+        Sanctum::actingAs($this->admin);
+
+        $this->putJson("/api/assets/{$wrong->id}", ['patrimony_number' => '700300'])->assertUnprocessable()->assertJsonValidationErrors('patrimony_number');
+        $this->putJson("/api/assets/{$wrong->id}", ['serial_number' => 'SN-702'])->assertUnprocessable()->assertJsonValidationErrors('serial_number');
+        Livewire::test(Assets\Edit::class, ['asset' => $wrong->fresh()])->set('notes', 'Observação')->call('save')->assertHasNoErrors();
+
+        $this->assertNull($wrong->fresh()->patrimony_number);
+        $this->assertNull($wrong->fresh()->serial_number);
+    }
+
+    public function test_wrong_registration_without_numbers_is_discharged_without_a_correction(): void
+    {
+        $this->discharge($this->asset(['patrimony_number' => null, 'serial_number' => null]), ['reason' => 'CADASTRO_INDEVIDO']);
+
+        $this->assertSame(0, AssetCorrection::count());
+        $this->assertSame(1, AssetDischarge::count());
+    }
+
     public function test_asset_under_maintenance_can_be_discharged_and_only_once(): void
     {
         $this->discharge($asset = $this->asset(['status' => AssetStatus::MANUTENCAO]));
@@ -239,14 +316,16 @@ class AssetDischargeTest extends TestCase
 
     public function test_failure_leaves_neither_file_nor_status(): void
     {
-        $asset = $this->asset();
+        $asset = $this->asset(['patrimony_number' => '700400']);
         AssetDischarge::creating(fn () => throw new RuntimeException('falha ao gravar'));
 
         try {
-            $this->discharge($asset);
+            $this->discharge($asset, ['reason' => 'CADASTRO_INDEVIDO']);
             $this->fail('a falha foi engolida');
         } catch (RuntimeException) {
             $this->assertStillInCharge($asset);
+            $this->assertSame('700400', $asset->fresh()->patrimony_number);
+            $this->assertSame(0, AssetCorrection::count());
         }
     }
 

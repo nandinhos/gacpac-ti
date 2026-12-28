@@ -42,6 +42,9 @@
                     @if($discharge)
                         <p class="mt-1">{{ $discharge->reason->label() }} · {{ $discharge->created_at->format('d/m/Y H:i') }} · {{ $discharge->author->name }}</p>
                         <p class="mt-1 break-words">{{ $discharge->justification }}</p>
+                        @if($released = $discharge->releasedNumbers())
+                            <p class="mt-1 break-words">{{ __('Números liberados:') }} {{ $released }}</p>
+                        @endif
                         <p class="mt-1">
                             {{ __('Documento:') }}
                             @if(auth()->user()->canAny(['assets.delete', 'audit.view']))

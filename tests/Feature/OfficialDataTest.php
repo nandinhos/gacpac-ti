@@ -146,7 +146,7 @@ class OfficialDataTest extends TestCase
             ->set('patrimony_number', ' 500 ')
             ->call('save')
             ->assertHasErrors('patrimony_number')
-            ->assertSee('Este BMP (patrimônio) já está cadastrado em outro ativo.');
+            ->assertSee('Este BMP (patrimônio) já está cadastrado em outro ativo');
 
         $blank = $this->asset(['patrimony_number' => null]);
         Livewire::test(Edit::class, ['asset' => $blank])

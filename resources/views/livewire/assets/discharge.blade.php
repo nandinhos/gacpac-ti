@@ -29,6 +29,7 @@
                             <option value="{{ $option->value }}">{{ $option->label() }}</option>
                         @endforeach
                     </x-select>
+                    <p class="mt-2 text-sm text-gray-500">{{ __('No cadastro indevido, o BMP e o número de série ficam livres para o cadastro certo. Os números antigos continuam no histórico deste ativo.') }}</p>
                     <x-input-error :messages="$errors->get('reason')" class="mt-2" />
                 </div>
 

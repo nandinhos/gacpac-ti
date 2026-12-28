@@ -143,7 +143,8 @@ class Edit extends Component
             'model' => ['nullable', 'string', 'max:255'],
             'qr_code' => ['bail', 'required', 'string', 'max:255', Rule::unique('assets')->ignore($this->asset->id)],
 
-            'serial_number' => ['nullable', 'string', 'max:255'],
+            // Preenchido ele não muda; a repetição só pode nascer no primeiro preenchimento.
+            'serial_number' => ['bail', 'nullable', 'string', 'max:255', ...(blank($this->asset->serial_number) ? [Rule::unique('assets')->ignore($this->asset->id)] : [])],
             'patrimony_number' => ['nullable', 'string', 'max:255'],
 
             // Ativo que nunca teve tipo pode continuar sem ele.

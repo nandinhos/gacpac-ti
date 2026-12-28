@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\AssetStatus;
 use App\Enums\DischargeReason;
 use App\Models\Asset;
+use App\Models\AssetCorrection;
 use App\Models\AssetDischarge;
 use App\Models\CustodyDocument;
 use App\Models\User;
@@ -66,18 +67,21 @@ class AssetDischargeService
                     $locked->forceFill(['upgrade_parts_checked_at' => now(), 'upgrade_parts_checked_by' => $author->id]);
                 }
 
-                $locked->status = AssetStatus::BAIXADO;
-                $locked->save();
-
-                return AssetDischarge::create($attributes + [
-                    'asset_id' => $locked->id,
+                $proof = $attributes + [
                     'user_id' => $author->id,
-                    'reason' => $reason,
                     'justification' => $justification,
                     'document_path' => $path,
                     // O nome vai no cabeçalho do download, que recusa barras.
                     'document_name' => mb_substr(str_replace(['/', '\\'], '-', $document->getClientOriginalName()), -200),
                     'document_mime' => $document->getMimeType(),
+                ];
+
+                $locked->status = AssetStatus::BAIXADO;
+                $this->saveReleasingNumbers($locked, $reason, $proof);
+
+                return AssetDischarge::create($proof + [
+                    'asset_id' => $locked->id,
+                    'reason' => $reason,
                     'sha256' => CustodyDocument::fingerprint($path),
                 ]);
             });
@@ -86,6 +90,30 @@ class AssetDischargeService
 
             throw $e;
         }
+    }
+
+    /**
+     * Cadastro indevido não é dono do BMP nem da série: eles ficam livres para o cadastro certo, e a
+     * correção guarda quais eram. Nos outros motivos o item existiu, e os números continuam sendo dele.
+     *
+     * @param  array<string, mixed>  $proof
+     */
+    private function saveReleasingNumbers(Asset $asset, string $reason, array $proof): void
+    {
+        $released = $reason === DischargeReason::CADASTRO_INDEVIDO->value
+            ? array_filter($asset->only(Asset::UNIQUE_NUMBERS), filled(...))
+            : [];
+
+        if (! $released) {
+            $asset->save();
+
+            return;
+        }
+
+        $asset->fill(array_fill_keys(array_keys($released), null));
+        $asset->saveCorrection(new AssetCorrection($proof + [
+            'corrected_fields' => array_map(fn (string $old) => ['old' => $old, 'new' => null], $released),
+        ]));
     }
 
     private function validate(?string $reason, string $justification, ?UploadedFile $document): void

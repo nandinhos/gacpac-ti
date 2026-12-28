@@ -63,6 +63,15 @@ class AssetService
                 }
             }
 
+            // Vazio, o número poderia ser preenchido uma vez: no descarregado ele pode já ser de outro ativo.
+            if ($wasDischarged) {
+                foreach (Asset::UNIQUE_NUMBERS as $field) {
+                    if (filled($locked->{$field}) && blank($locked->getRawOriginal($field))) {
+                        throw ValidationException::withMessages([$field => 'Este ativo foi descarregado e não recebe mais este número.']);
+                    }
+                }
+            }
+
             $locked->save();
 
             return $locked->fresh();
