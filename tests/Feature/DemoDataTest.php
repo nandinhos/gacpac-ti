@@ -261,7 +261,7 @@ class DemoDataTest extends TestCase
             'cautela de exemplo com ativo real' => ['custody_real_asset', 'contém o ativo real'],
             'ativo em setor' => ['asset_sector', 'está em um setor de exemplo'],
             'ativo em categoria' => ['asset_category', 'usa uma categoria de exemplo'],
-            'ativo excluído com usuário' => ['asset_custodian', 'está com um usuário de exemplo'],
+            'ativo excluído com usuário' => ['asset_custodian', '(registro já excluído)'],
             'ativo com peças conferidas' => ['asset_parts_checker', 'teve as peças conferidas'],
             'inventário de setor' => ['inventory_sector', 'é de um setor de exemplo'],
             'inventário com responsável' => ['inventory_responsible', 'tem um responsável de exemplo'],

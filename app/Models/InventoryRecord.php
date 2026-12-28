@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Traits\Auditable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -86,24 +87,37 @@ class InventoryRecord extends Model
         })->values();
     }
 
-    // Calcular itens pendentes (faltantes) = todos assets do setor - encontrados
+    /**
+     * O que falta conferir: ativos do setor (ou todos) fora dos encontrados. Inventário aberto só cobra o
+     * que está na carga. No concluído, o que foi descarregado depois continua como não encontrado.
+     */
+    public function pendingAssets(): Collection
+    {
+        $done = $this->status === 'Concluído' && $this->end_date;
+
+        $pending = Asset::query()
+            ->when(! $done, fn ($query) => $query->inCharge())
+            ->when($this->sector_id, fn ($query, $sectorId) => $query->where('sector_id', $sectorId))
+            ->whereNotIn('id', $this->inventoryAssets()->select('asset_id'))
+            ->get();
+
+        $discharged = $pending->filter->isDischarged();
+
+        if ($discharged->isEmpty()) {
+            return $pending;
+        }
+
+        // A conclusão guarda só o dia: descarga do mesmo dia fica na lista, que é o lado seguro.
+        $before = AssetDischarge::whereIn('asset_id', $discharged->modelKeys())
+            ->where('created_at', '<', $this->end_date->startOfDay())
+            ->pluck('asset_id');
+
+        return $pending->except($before->all())->values();
+    }
+
     public function getPendingItemsAttribute()
     {
-        $foundAssetIds = $this->inventoryAssets()->pluck('asset_id')->toArray();
-
-        $query = Asset::inCharge();
-
-        // Se tem setor específico, filtrar por setor, senão pegar todos
-        if ($this->sector_id) {
-            $query->where('sector_id', $this->sector_id);
-        }
-
-        // Excluir os já encontrados
-        if (! empty($foundAssetIds)) {
-            $query->whereNotIn('id', $foundAssetIds);
-        }
-
-        return $query->get();
+        return $this->pendingAssets();
     }
 
     // Resumo do inventário

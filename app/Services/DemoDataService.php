@@ -382,7 +382,7 @@ class DemoDataService
                 ->get()
                 ->each(function (object $row) use (&$conflicts, $key, $message) {
                     // O excluído não aparece em tela nenhuma: sem o aviso, ninguém o acharia.
-                    $conflicts[] = sprintf($message, $row->id, $row->{$key}).(($row->deleted_at ?? null) ? ' Ele já foi excluído.' : '');
+                    $conflicts[] = sprintf($message, $row->id, $row->{$key}).(($row->deleted_at ?? null) ? ' (registro já excluído)' : '');
                 });
         }
 

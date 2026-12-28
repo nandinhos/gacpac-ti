@@ -21,6 +21,7 @@ use App\Models\User;
 use App\Services\AssetConfigurationService;
 use App\Services\AssetDischargeService;
 use App\Services\CustodyService;
+use App\Services\InventoryService;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -360,5 +361,37 @@ class AssetDischargeTest extends TestCase
 
         $this->get(route('custody.show', $custody))->assertOk()->assertSee('Item conferido');
         $this->get(route('assets.sheet', $found))->assertOk();
+    }
+
+    /** O inventário concluído é prova de que o item faltou: descarregar depois não apaga isso. */
+    public function test_later_discharge_does_not_rewrite_a_concluded_inventory(): void
+    {
+        $sector = Sector::factory()->create();
+        $inventory = fn () => InventoryRecord::factory()->create(['sector_id' => $sector->id, 'status' => 'Em Andamento', 'responsible_user_id' => $this->admin->id]);
+        $gone = $this->asset(['name' => 'Já descarregado', 'sector_id' => $sector->id]);
+        $missing = $this->asset(['name' => 'Não encontrado', 'sector_id' => $sector->id]);
+
+        $this->discharge($gone);
+        $this->travel(2)->days();
+        $done = app(InventoryService::class)->complete($inventory());
+        $this->discharge($missing);
+
+        $report = null;
+        View::composer('inventory.pdf', function ($view) use (&$report) {
+            $report = $view->getData()['pendingAssets']->modelKeys();
+        });
+
+        foreach (['no mesmo dia', 'dias depois'] as $moment) {
+            $this->assertSame(['total' => 1, 'found' => 0, 'pending' => 1, 'uncatalogued' => 0], $done->fresh()->summary, $moment);
+            $this->get(route('inventory.pdf', $done))->assertOk();
+            $this->assertSame([$missing->id], $report, $moment);
+            Livewire::test(InventoryShow::class, ['inventory' => $done->fresh()])
+                ->assertSee('Não encontrado')->assertDontSee('Já descarregado');
+            $this->travel(5)->days();
+        }
+
+        // Aberto ou reaberto cobra só o que está na carga hoje.
+        $this->assertCount(0, $inventory()->pending_items);
+        $this->assertCount(0, app(InventoryService::class)->reopen($done->fresh(), 'Recontagem do setor')->pending_items);
     }
 }

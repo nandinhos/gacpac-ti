@@ -73,14 +73,7 @@ class Show extends Component
     public function updatedSelectAllPending($value)
     {
         if ($value) {
-            $foundAssetIds = InventoryAsset::where('inventory_id', $this->inventory->id)->pluck('asset_id');
-
-            $query = Asset::inCharge();
-            if ($this->inventory->sector_id) {
-                $query->where('sector_id', $this->inventory->sector_id);
-            }
-
-            $this->selectedPending = $query->whereNotIn('id', $foundAssetIds)
+            $this->selectedPending = $this->inventory->pendingAssets()
                 ->pluck('id')
                 ->map(fn ($id) => (string) $id)
                 ->toArray();
@@ -332,11 +325,7 @@ class Show extends Component
 
         $foundAssets = Asset::with(['assetCategory', 'sector'])->whereIn('id', $foundAssetIds)->get();
 
-        $query = Asset::inCharge()->with(['assetCategory', 'sector']);
-        if ($this->inventory->sector_id) {
-            $query->where('sector_id', $this->inventory->sector_id);
-        }
-        $pendingAssets = $query->whereNotIn('id', $foundAssetIds)->get();
+        $pendingAssets = $this->inventory->pendingAssets()->load(['assetCategory', 'sector']);
 
         $uncataloguedItems = UncataloguedItem::with(['createdBy'])->where('inventory_id', $this->inventory->id)->get();
 
