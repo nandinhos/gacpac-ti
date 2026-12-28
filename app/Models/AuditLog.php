@@ -27,6 +27,7 @@ class AuditLog extends Model
         AssetPhoto::class => 'Foto do ativo',
         AssetConfigurationChange::class => 'Configuração do ativo',
         AssetCorrection::class => 'Correção de dado oficial',
+        AssetDischarge::class => 'Descarga do ativo',
         Category::class => 'Categoria',
         CustodyLog::class => 'Cautela',
         CustodyReturn::class => 'Devolução',

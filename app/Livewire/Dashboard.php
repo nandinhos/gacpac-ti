@@ -30,7 +30,7 @@ class Dashboard extends Component
             ->get();
 
         return view('livewire.dashboard', [
-            'totalAssets' => Asset::count(),
+            'totalAssets' => Asset::inCharge()->count(),
             'assetsInUse' => Asset::where('status', AssetStatus::EM_USO)->count(),
             'activeCustodies' => CustodyLog::open()->count(),
             'totalMilUsers' => User::count(),

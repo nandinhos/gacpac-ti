@@ -36,7 +36,7 @@
                         <div>
                             <x-input-label>Status</x-input-label>
                             <x-select name="status" wire:model="assetFilters.status" class="mt-1 block w-full">
-                                <option value="">Todos</option>
+                                <option value="">Na carga</option>
                                 @foreach($statuses as $statusOption)
                                     <option value="{{ $statusOption->value }}">{{ $statusOption->label() }}</option>
                                 @endforeach

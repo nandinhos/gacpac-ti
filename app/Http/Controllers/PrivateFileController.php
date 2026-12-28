@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AssetCorrection;
+use App\Models\AssetDischarge;
 use App\Models\AssetPhoto;
 use App\Models\CustodyLog;
 use Illuminate\Support\Facades\Gate;
@@ -34,6 +35,13 @@ class PrivateFileController extends Controller
         abort_unless(Gate::any(['assets.correct', 'audit.view']), 403);
 
         return $this->serve($assetCorrection->document_path, $assetCorrection->document_name);
+    }
+
+    public function dischargeDocument(AssetDischarge $assetDischarge): StreamedResponse
+    {
+        abort_unless(Gate::any(['assets.delete', 'audit.view']), 403);
+
+        return $this->serve($assetDischarge->document_path, $assetDischarge->document_name);
     }
 
     private function serve(?string $path, ?string $name = null): StreamedResponse

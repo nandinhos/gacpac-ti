@@ -65,13 +65,13 @@ class AssetStatusTest extends TestCase
         $asset = Asset::factory()->create(['status' => AssetStatus::EXTRAVIADO]);
 
         Livewire::test(Create::class)
-            ->assertViewHas('statuses', AssetStatus::cases())
+            ->assertViewHas('statuses', AssetStatus::selectable())
             ->set('status', 'Em Uso')
             ->call('save')
             ->assertHasErrors('status');
 
         Livewire::test(Edit::class, ['asset' => $asset])
-            ->assertViewHas('statuses', AssetStatus::cases())
+            ->assertViewHas('statuses', AssetStatus::selectable())
             ->assertSet('status', 'EXTRAVIADO')
             ->assertSee('Extraviado')
             ->set('status', 'Baixado')
@@ -139,8 +139,9 @@ class AssetStatusTest extends TestCase
         Asset::factory()->create(['status' => AssetStatus::BAIXADO]);
 
         Livewire::test(AssetsIndex::class)
-            ->assertSee(['Em Uso', 'Baixado'])
             ->assertSeeHtml(AssetStatus::EM_USO->color())
+            ->assertDontSeeHtml(AssetStatus::BAIXADO->color())
+            ->set('status', 'BAIXADO')
             ->assertSeeHtml(AssetStatus::BAIXADO->color());
     }
 

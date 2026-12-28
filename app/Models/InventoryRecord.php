@@ -91,7 +91,7 @@ class InventoryRecord extends Model
     {
         $foundAssetIds = $this->inventoryAssets()->pluck('asset_id')->toArray();
 
-        $query = Asset::query();
+        $query = Asset::inCharge();
 
         // Se tem setor específico, filtrar por setor, senão pegar todos
         if ($this->sector_id) {
@@ -112,17 +112,11 @@ class InventoryRecord extends Model
         $foundCount = $this->inventoryAssets()->count();
         $uncataloguedCount = $this->uncataloguedItems()->count();
 
-        // Calcular total de assets do setor
-        $totalQuery = Asset::query();
-        if ($this->sector_id) {
-            $totalQuery->where('sector_id', $this->sector_id);
-        }
-        $totalCount = $totalQuery->count();
-
-        $pendingCount = $totalCount - $foundCount;
+        // Contado direto: um item conferido pode ter mudado de setor ou sido descarregado depois.
+        $pendingCount = $this->pending_items->count();
 
         return [
-            'total' => $totalCount,
+            'total' => $foundCount + $pendingCount,
             'found' => $foundCount,
             'pending' => $pendingCount,
             'uncatalogued' => $uncataloguedCount,

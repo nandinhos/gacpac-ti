@@ -4,10 +4,12 @@ namespace App\Services;
 
 use App\Enums\AssetStatus;
 use App\Enums\ConfigurationSource;
+use App\Enums\DischargeReason;
 use App\Enums\PhotoMoment;
 use App\Models\Asset;
 use App\Models\AssetConfigurationChange;
 use App\Models\AssetCorrection;
+use App\Models\AssetDischarge;
 use App\Models\AssetPhoto;
 use App\Models\Category;
 use App\Models\CustodyDocument;
@@ -42,6 +44,7 @@ class DemoDataService
         private InventoryService $inventories,
         private MaintenanceService $maintenances,
         private AssetCorrectionService $corrections,
+        private AssetDischargeService $discharges,
         private AssetConfigurationService $configurations,
     ) {}
 
@@ -77,7 +80,7 @@ class DemoDataService
 
         $conflicts = DB::transaction(function () use (&$files) {
             // Ninguém grava entre a conferência e a exclusão: a cascata não alcança dado novo.
-            DB::statement('lock table sectors, categories, users, assets, custody_logs, custody_assets, custody_returns, custody_documents, inventory_records, inventory_assets, inventory_commission_members, reopen_history, maintenance_records, uncatalogued_items, asset_photos, asset_corrections, asset_configuration_changes in share row exclusive mode');
+            DB::statement('lock table sectors, categories, users, assets, custody_logs, custody_assets, custody_returns, custody_documents, inventory_records, inventory_assets, inventory_commission_members, reopen_history, maintenance_records, uncatalogued_items, asset_photos, asset_corrections, asset_discharges, asset_configuration_changes in share row exclusive mode');
 
             $conflicts = $this->conflicts();
 
@@ -259,6 +262,30 @@ class DemoDataService
                 $users['beatriz'],
                 $demo,
             );
+
+            // Ativo que já saiu da carga, com o documento que autorizou.
+            $this->discharges->discharge(
+                $this->assets->create($demo + [
+                    'qr_code' => 'EXEMPLO-0010',
+                    'patrimony_number' => 'EX-PAT-0010',
+                    'serial_number' => 'EX-SN-0010',
+                    'name' => 'Monitor CRT Samsung SyncMaster 17"',
+                    'category_id' => $categories['Monitores']->id,
+                    'category' => $categories['Monitores']->name,
+                    'sector_id' => $sectors['ALM']->id,
+                    'type' => 'MONITOR',
+                    'brand' => 'Samsung',
+                    'condition' => 'SUCATA',
+                    'status' => AssetStatus::DISPONIVEL,
+                    'acquisition_date' => now()->subYears(18),
+                ]),
+                DischargeReason::OBSOLETO->value,
+                'Tecnologia fora de uso, sem peça de reposição no mercado.',
+                new UploadedFile($document, 'termo-de-descarga-de-exemplo.pdf', 'application/pdf', test: true),
+                false,
+                $users['beatriz'],
+                $demo,
+            );
         } finally {
             unlink($document);
         }
@@ -352,9 +379,10 @@ class DemoDataService
 
         foreach ($references as [$table, $key, $target, $message]) {
             DB::table($table)->where('is_demo', false)->whereIn($key, $this->demoIds($target))->orderBy('id')
-                ->get(['id', $key])
+                ->get()
                 ->each(function (object $row) use (&$conflicts, $key, $message) {
-                    $conflicts[] = sprintf($message, $row->id, $row->{$key});
+                    // O excluído não aparece em tela nenhuma: sem o aviso, ninguém o acharia.
+                    $conflicts[] = sprintf($message, $row->id, $row->{$key}).(($row->deleted_at ?? null) ? ' Ele já foi excluído.' : '');
                 });
         }
 
@@ -366,6 +394,16 @@ class DemoDataService
             ->get(['id', 'user_id'])
             ->each(function (object $row) use (&$conflicts) {
                 $conflicts[] = "Correção #{$row->id} foi feita por um usuário de exemplo (#{$row->user_id}).";
+            });
+
+        // Descarga segue a mesma regra.
+        DB::table('asset_discharges')
+            ->whereIn('user_id', $this->demoIds('users'))
+            ->whereNotIn('asset_id', $this->demoIds('assets'))
+            ->orderBy('id')
+            ->get(['id', 'user_id'])
+            ->each(function (object $row) use (&$conflicts) {
+                $conflicts[] = "Descarga #{$row->id} foi feita por um usuário de exemplo (#{$row->user_id}).";
             });
 
         // Configuração segue a regra da correção: a do ativo de exemplo sai junto com ele.
@@ -480,7 +518,8 @@ class DemoDataService
         $signedTerms = CustodyLog::withTrashed()->where('is_demo', true)->get()->map->signedTermPath()->filter()
             ->merge(DB::table('custody_documents')->whereIn('custody_log_id', $this->demoIds('custody_logs'))->pluck('path'))->unique();
 
-        $documents = AssetCorrection::whereIn('asset_id', $this->demoIds('assets'))->pluck('document_path');
+        $documents = AssetCorrection::whereIn('asset_id', $this->demoIds('assets'))->pluck('document_path')
+            ->merge(AssetDischarge::whereIn('asset_id', $this->demoIds('assets'))->pluck('document_path'));
 
         return [
             'local' => AssetPhoto::withTrashed()->where('is_demo', true)->orWhereIn('asset_id', $this->demoIds('assets'))->pluck('url')->merge($signedTerms)->merge($documents)->values()->all(),
@@ -498,6 +537,7 @@ class DemoDataService
         // Antes da configuração e da manutenção: a foto aponta para as duas.
         DB::table('asset_photos')->where('is_demo', true)->orWhereIn('asset_id', $this->demoIds('assets'))->delete();
         DB::table('asset_corrections')->whereIn('asset_id', $this->demoIds('assets'))->delete();
+        DB::table('asset_discharges')->whereIn('asset_id', $this->demoIds('assets'))->delete();
         DB::table('asset_configuration_changes')->whereIn('asset_id', $this->demoIds('assets'))->delete();
 
         // A ordem respeita as chaves: quem aponta sai antes. As tabelas de ligação saem em cascata.
@@ -546,6 +586,7 @@ class DemoDataService
         foreach ([
             AssetPhoto::class => ['asset_id', 'assets'],
             AssetCorrection::class => ['asset_id', 'assets'],
+            AssetDischarge::class => ['asset_id', 'assets'],
             AssetConfigurationChange::class => ['asset_id', 'assets'],
             CustodyReturn::class => ['custody_log_id', 'custody_logs'],
             CustodyDocument::class => ['custody_log_id', 'custody_logs'],

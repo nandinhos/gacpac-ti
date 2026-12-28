@@ -39,7 +39,8 @@ class AssetFactory extends Factory
                 'COMPUTACAO', 'PERIFERICOS', 'REDE', 'COMUNICACAO',
                 'AUDIOVISUAL', 'ARMAZENAMENTO', 'OUTROS',
             ]),
-            'status' => $this->faker->randomElement(AssetStatus::cases()),
+            // Baixado só pela descarga: quem precisa dele pede.
+            'status' => $this->faker->randomElement(AssetStatus::selectable()),
             'condition' => $this->faker->randomElement([
                 'NOVO', 'BOM', 'REGULAR', 'RUIM', 'INSERVIVEL',
             ]),

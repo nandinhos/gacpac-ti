@@ -107,16 +107,14 @@ class AuthorizationTest extends TestCase
     }
 
     #[DataProvider('roles')]
-    public function test_delete_asset_is_admin_only(?string $role): void
+    public function test_discharge_asset_is_admin_only(?string $role): void
     {
         $asset = Asset::factory()->create();
 
-        $this->callAs($role, Assets\Index::class, [], fn ($test) => $test
-            ->set('confirmingDelete', $asset->id)
-            ->call('delete'))
+        $this->callAs($role, Assets\Discharge::class, ['asset' => $asset], fn ($test) => $test->call('save'))
             ->assertForbidden();
 
-        $this->assertNotNull(Asset::find($asset->id));
+        $this->assertFalse($asset->fresh()->isDischarged());
     }
 
     #[DataProvider('roles')]
@@ -392,19 +390,19 @@ class AuthorizationTest extends TestCase
             ->assertDontSee(route('reports.index'))
             ->assertDontSee(route('admin.users.index'))
             ->assertDontSee(route('assets.create'))
-            ->assertDontSee('confirmDelete(');
+            ->assertDontSee('Descarregar');
 
         $this->actingAs($this->userWithRole('operator'))
             ->get(route('assets.index'))
             ->assertSee(route('custody.index'))
             ->assertSee(route('assets.create'))
             ->assertDontSee(route('sectors.index'))
-            ->assertDontSee('confirmDelete(');
+            ->assertDontSee('Descarregar');
 
         $this->actingAs($this->userWithRole('admin'))
             ->get(route('assets.index'))
             ->assertSee(route('admin.users.index'))
-            ->assertSee('confirmDelete(');
+            ->assertSee('Descarregar');
     }
 
     #[DataProvider('roles')]

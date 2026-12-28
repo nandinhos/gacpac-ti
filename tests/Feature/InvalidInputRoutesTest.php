@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Asset;
 use App\Models\AssetCorrection;
+use App\Models\AssetDischarge;
 use App\Models\Category;
 use App\Models\CustodyLog;
 use App\Models\CustodyReturn;
@@ -82,6 +83,7 @@ class InvalidInputRoutesTest extends TestCase
             'inventoryRecord' => $inventory->id,
             'inventory' => $inventory->id,
             'assetCorrection' => AssetCorrection::factory()->create(['asset_id' => $asset->id, 'user_id' => $this->admin->id])->id,
+            'assetDischarge' => AssetDischarge::factory()->create(['user_id' => $this->admin->id])->id,
             'assetPhoto' => 1,
             'id' => $this->admin->notifications()->value('id'),
             'hash' => 'abc',

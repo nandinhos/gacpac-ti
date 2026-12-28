@@ -122,7 +122,7 @@ class Create extends Component
             'types' => Asset::TYPES,
             'components' => ConfigurationComponent::cases(),
             'isComputer' => in_array($this->type, Asset::COMPUTER_TYPES, true),
-            'statuses' => AssetStatus::cases(),
+            'statuses' => AssetStatus::selectable(),
             'conditions' => ['NOVO', 'BOM', 'REGULAR', 'RUIM', 'SUCATA'],
         ])->layout('layouts.sgaiti');
     }

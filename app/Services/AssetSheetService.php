@@ -40,6 +40,7 @@ class AssetSheetService
 
         return [
             'asset' => $asset->loadMissing(['sector', 'assetCategory']),
+            'discharge' => $asset->isDischarged() ? $asset->discharge()->with('author')->first() : null,
             'components' => ConfigurationComponent::cases(),
             'state' => $asset->isComputer() ? $this->configurations->state($asset) : [],
             'upgrades' => $upgrades,

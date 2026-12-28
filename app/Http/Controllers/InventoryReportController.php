@@ -17,7 +17,7 @@ class InventoryReportController extends Controller
         $foundAssetIds = InventoryAsset::where('inventory_id', $inventory->id)->pluck('asset_id');
         $foundAssets = Asset::whereIn('id', $foundAssetIds)->get();
 
-        $query = Asset::query();
+        $query = Asset::inCharge();
         if ($inventory->sector_id) {
             $query->where('sector_id', $inventory->sector_id);
         }

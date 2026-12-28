@@ -189,6 +189,22 @@ class Asset extends Model
         return Attribute::set(fn (?string $value) => Str::trim((string) $value) ?: null);
     }
 
+    /** Descarregado: saiu da carga e só fica para consulta. */
+    public function isDischarged(): bool
+    {
+        return $this->status === AssetStatus::BAIXADO;
+    }
+
+    public function scopeInCharge($query)
+    {
+        return $query->where('status', '!=', AssetStatus::BAIXADO);
+    }
+
+    public function discharge()
+    {
+        return $this->hasOne(AssetDischarge::class);
+    }
+
     public function isComputer(): bool
     {
         return in_array($this->type, self::COMPUTER_TYPES, true);

@@ -316,8 +316,8 @@ class CustodyRulesTest extends TestCase
         $this->assertHeld($asset);
 
         app(CustodyService::class)->checkin($custody);
-        $this->putJson("/api/assets/{$asset->id}", ['status' => 'BAIXADO'])->assertOk();
-        $this->assertSame(AssetStatus::BAIXADO, $asset->fresh()->status);
+        $this->putJson("/api/assets/{$asset->id}", ['status' => 'EXTRAVIADO'])->assertOk();
+        $this->assertSame(AssetStatus::EXTRAVIADO, $asset->fresh()->status);
     }
 
     public function test_edit_form_opened_before_the_custody_does_not_free_the_asset(): void
@@ -329,25 +329,6 @@ class CustodyRulesTest extends TestCase
         $form->set('location', 'Outra sala')->call('save')->assertHasErrors('status');
 
         $this->assertHeld($asset);
-    }
-
-    public function test_asset_in_open_custody_cannot_be_deleted_on_screen_or_api(): void
-    {
-        $custody = $this->open($asset = $this->available());
-
-        Livewire::test(Assets\Index::class)
-            ->call('confirmDelete', $asset->id)
-            ->call('delete')
-            ->assertDispatched('close-confirm-delete-modal')
-            ->assertSee('Este ativo está em uma cautela aberta.');
-        $this->deleteJson("/api/assets/{$asset->id}")->assertUnprocessable()->assertJsonValidationErrors('asset');
-
-        $this->assertNotSoftDeleted($asset);
-        $this->assertHeld($asset);
-
-        app(CustodyService::class)->checkin($custody);
-        $this->deleteJson("/api/assets/{$asset->id}")->assertOk();
-        $this->assertSoftDeleted($asset);
     }
 
     public function test_api_does_not_change_the_signed_term(): void

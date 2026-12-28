@@ -2,10 +2,8 @@
 
 namespace App\Services;
 
-use App\Enums\AssetStatus;
 use App\Models\Asset;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -33,53 +31,41 @@ class AssetService
 
     public function create(array $data): Asset
     {
-        return Asset::create($data);
+        $asset = new Asset($data);
+
+        if ($asset->isDischarged()) {
+            throw ValidationException::withMessages(['status' => self::ONLY_BY_DISCHARGE]);
+        }
+
+        $asset->save();
+
+        return $asset;
     }
 
-    public const PARTS_NOT_CHECKED = 'Este ativo foi modificado. Confira as peças e confirme a conferência antes de dar baixa.';
+    public const ONLY_BY_DISCHARGE = 'O ativo só sai da carga pela tela "Descarregar", com motivo, justificativa e documento.';
 
-    /**
-     * `upgrade_parts_checked` não é coluna: é a confirmação exigida para baixar um ativo modificado.
-     */
+    public const ALREADY_DISCHARGED = 'Este ativo foi descarregado e não volta para a carga.';
+
     public function update(Asset $asset, array $data): Asset
     {
-        $partsChecked = filter_var(Arr::pull($data, 'upgrade_parts_checked'), FILTER_VALIDATE_BOOL);
-
-        return DB::transaction(function () use ($asset, $data, $partsChecked) {
+        return DB::transaction(function () use ($asset, $data) {
             $locked = $this->lock($asset);
+            $wasDischarged = $locked->isDischarged();
             $locked->fill($data);
 
             if ($locked->isDirty('status')) {
                 $this->ensureNotInOpenCustody($locked, 'status', 'mudar o status');
 
-                // Conferido com o ativo travado: um upgrade pode ter entrado depois que a tela abriu.
-                if ($locked->status === AssetStatus::BAIXADO && $locked->is_modified) {
-                    $this->recordPartsCheck($locked, $partsChecked);
+                if ($wasDischarged || $locked->isDischarged()) {
+                    throw ValidationException::withMessages([
+                        'status' => $wasDischarged ? self::ALREADY_DISCHARGED : self::ONLY_BY_DISCHARGE,
+                    ]);
                 }
             }
 
             $locked->save();
 
             return $locked->fresh();
-        });
-    }
-
-    private function recordPartsCheck(Asset $asset, bool $checked): void
-    {
-        if (! $checked) {
-            throw ValidationException::withMessages(['upgrade_parts_checked' => self::PARTS_NOT_CHECKED]);
-        }
-
-        $asset->forceFill(['upgrade_parts_checked_at' => now(), 'upgrade_parts_checked_by' => auth()->id()]);
-    }
-
-    public function delete(Asset $asset): void
-    {
-        DB::transaction(function () use ($asset) {
-            $locked = $this->lock($asset);
-            $this->ensureNotInOpenCustody($locked, 'asset', 'excluir');
-
-            $locked->delete();
         });
     }
 
@@ -91,7 +77,7 @@ class AssetService
         return Asset::lockForUpdate()->findOrFail($asset->id);
     }
 
-    private function ensureNotInOpenCustody(Asset $asset, string $field, string $action): void
+    public function ensureNotInOpenCustody(Asset $asset, string $field, string $action): void
     {
         if ($asset->openCustodies()->exists()) {
             throw ValidationException::withMessages([

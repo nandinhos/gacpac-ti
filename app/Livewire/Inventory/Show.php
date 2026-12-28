@@ -75,7 +75,7 @@ class Show extends Component
         if ($value) {
             $foundAssetIds = InventoryAsset::where('inventory_id', $this->inventory->id)->pluck('asset_id');
 
-            $query = Asset::query();
+            $query = Asset::inCharge();
             if ($this->inventory->sector_id) {
                 $query->where('sector_id', $this->inventory->sector_id);
             }
@@ -124,6 +124,12 @@ class Show extends Component
 
         if (! $asset) {
             $this->addError('qrCodeInput', 'Ativo não encontrado.');
+
+            return;
+        }
+
+        if ($asset->isDischarged()) {
+            $this->addError('qrCodeInput', 'Este ativo foi descarregado e não faz mais parte da carga.');
 
             return;
         }
@@ -250,7 +256,7 @@ class Show extends Component
             ->pluck('asset_id')
             ->toArray();
 
-        $newAssets = Asset::whereIn('id', $this->selectedPending)
+        $newAssets = Asset::inCharge()->whereIn('id', $this->selectedPending)
             ->when($this->inventory->sector_id, fn ($query, $sectorId) => $query->where('sector_id', $sectorId))
             ->whereNotIn('id', $existingIds)
             ->pluck('id')
@@ -326,7 +332,7 @@ class Show extends Component
 
         $foundAssets = Asset::with(['assetCategory', 'sector'])->whereIn('id', $foundAssetIds)->get();
 
-        $query = Asset::with(['assetCategory', 'sector']);
+        $query = Asset::inCharge()->with(['assetCategory', 'sector']);
         if ($this->inventory->sector_id) {
             $query->where('sector_id', $this->inventory->sector_id);
         }

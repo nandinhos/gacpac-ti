@@ -10,6 +10,12 @@ enum AssetStatus: string
     case BAIXADO = 'BAIXADO';
     case EXTRAVIADO = 'EXTRAVIADO';
 
+    /** O que o formulário e a API gravam. `BAIXADO` só a descarga põe, e nada tira. */
+    public static function selectable(): array
+    {
+        return array_values(array_filter(self::cases(), fn (self $status) => $status !== self::BAIXADO));
+    }
+
     public function label(): string
     {
         return match ($this) {

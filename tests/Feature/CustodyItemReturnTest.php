@@ -170,8 +170,8 @@ class CustodyItemReturnTest extends TestCase
     {
         $this->giveBack($this->notebook);
 
-        $this->deleteJson("/api/assets/{$this->monitor->id}")->assertUnprocessable();
-        $this->deleteJson("/api/assets/{$this->notebook->id}")->assertSuccessful();
+        $this->putJson("/api/assets/{$this->monitor->id}", ['status' => 'EXTRAVIADO'])->assertUnprocessable();
+        $this->putJson("/api/assets/{$this->notebook->id}", ['status' => 'EXTRAVIADO'])->assertSuccessful();
     }
 
     public function test_screens_term_and_api_tell_the_returned_item_apart(): void

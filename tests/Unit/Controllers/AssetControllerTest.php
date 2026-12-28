@@ -130,20 +130,6 @@ class AssetControllerTest extends TestCase
         ]);
     }
 
-    public function test_destroy_deletes_asset()
-    {
-        $category = Category::factory()->create();
-        $sector = Sector::factory()->create();
-        $asset = Asset::factory()->create(['sector_id' => $sector->id, 'category_id' => $category->id]);
-
-        $response = $this->deleteJson("/api/assets/{$asset->id}");
-
-        $response->assertStatus(200)
-            ->assertJson(['message' => 'Ativo removido com sucesso.']);
-
-        $this->assertSoftDeleted('assets', ['id' => $asset->id]);
-    }
-
     public function test_get_by_qr_code_returns_asset()
     {
         $category = Category::factory()->create();

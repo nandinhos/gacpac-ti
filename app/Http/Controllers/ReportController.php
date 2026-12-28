@@ -34,9 +34,8 @@ class ReportController extends Controller
             $query->where('category_id', $filters['category_id']);
         }
 
-        if (! empty($filters['status'])) {
-            $query->where('status', $filters['status']);
-        }
+        // Sem filtro, só o que está na carga.
+        empty($filters['status']) ? $query->inCharge() : $query->where('status', $filters['status']);
 
         // Ordenação padrão
         $assets = $query->orderBy('name')->get();

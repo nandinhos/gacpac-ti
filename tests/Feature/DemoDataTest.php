@@ -6,6 +6,7 @@ use App\Enums\AssetStatus;
 use App\Models\Asset;
 use App\Models\AssetConfigurationChange;
 use App\Models\AssetCorrection;
+use App\Models\AssetDischarge;
 use App\Models\AssetPhoto;
 use App\Models\Category;
 use App\Models\CustodyLog;
@@ -31,7 +32,7 @@ class DemoDataTest extends TestCase
 
     private const DEMO_TABLES = [
         'sectors', 'categories', 'users', 'assets', 'custody_logs', 'inventory_records',
-        'maintenance_records', 'uncatalogued_items', 'asset_photos', 'asset_corrections',
+        'maintenance_records', 'uncatalogued_items', 'asset_photos', 'asset_corrections', 'asset_discharges',
         'asset_configuration_changes',
     ];
 
@@ -66,7 +67,7 @@ class DemoDataTest extends TestCase
     {
         $models = [
             Sector::class, Category::class, User::class, Asset::class, CustodyLog::class,
-            InventoryRecord::class, MaintenanceRecord::class, UncataloguedItem::class, AssetPhoto::class, AssetCorrection::class,
+            InventoryRecord::class, MaintenanceRecord::class, UncataloguedItem::class, AssetPhoto::class, AssetCorrection::class, AssetDischarge::class,
             AssetConfigurationChange::class,
         ];
 
@@ -128,6 +129,10 @@ class DemoDataTest extends TestCase
         $correction = AssetCorrection::sole();
         $this->assertSame($correction->corrected_fields['name']['new'], $correction->asset->name);
         Storage::disk('local')->assertExists($correction->document_path);
+
+        $discharge = AssetDischarge::sole();
+        $this->assertTrue($discharge->asset->isDischarged());
+        $this->assertTrue($discharge->isIntact());
     }
 
     public function test_loading_twice_does_not_duplicate(): void
@@ -268,6 +273,7 @@ class DemoDataTest extends TestCase
             'manutenção' => ['maintenance', 'é de um ativo de exemplo'],
             'foto' => ['photo', 'Foto #'],
             'correção' => ['correction', 'foi feita por um usuário de exemplo'],
+            'descarga' => ['discharge', 'Descarga #'],
             'configuração com autor' => ['configuration_author', 'foi registrada ou anulada'],
             'configuração anulada' => ['configuration_annuller', 'foi registrada ou anulada'],
             'subcategoria' => ['subcategory', 'Subcategoria #'],
@@ -314,6 +320,7 @@ class DemoDataTest extends TestCase
             'maintenance' => MaintenanceRecord::factory()->create(['asset_id' => $asset->id]),
             'photo' => AssetPhoto::factory()->create(['asset_id' => $asset->id]),
             'correction' => AssetCorrection::factory()->create(['asset_id' => $realAsset()->id, 'user_id' => $user->id]),
+            'discharge' => AssetDischarge::factory()->create(['asset_id' => $realAsset()->id, 'user_id' => $user->id]),
             'configuration_author' => AssetConfigurationChange::factory()->create(['asset_id' => $realAsset()->id, 'user_id' => $user->id]),
             'configuration_annuller' => AssetConfigurationChange::factory()->create(['asset_id' => $realAsset()->id, 'user_id' => User::factory()])->annul($user, 'engano'),
             'subcategory' => Category::factory()->create(['parent_id' => $category->id]),
@@ -395,6 +402,7 @@ class DemoDataTest extends TestCase
         Storage::disk('local')->put('asset-photos/real.png', 'x');
         AssetPhoto::factory()->create(['asset_id' => $asset->id, 'url' => 'asset-photos/real.png']);
         AssetCorrection::factory()->create(['asset_id' => $asset->id, 'user_id' => $admin->id]);
+        AssetDischarge::factory()->create(['asset_id' => $asset->id, 'user_id' => $admin->id]);
         AssetConfigurationChange::factory()->create(['asset_id' => $asset->id, 'user_id' => $admin->id]);
         $admin->createToken('real');
         $admin->notify(new InventoryAssignedNotification($inventory));

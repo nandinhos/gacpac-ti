@@ -8,7 +8,6 @@ use App\Models\AssetCorrection;
 use App\Models\AssetPhoto;
 use App\Models\Category;
 use App\Models\Sector;
-use App\Services\AssetConfigurationService;
 use App\Services\AssetPhotoService;
 use App\Services\AssetService;
 use App\Support\InputRules;
@@ -71,9 +70,6 @@ class Edit extends Component
 
     public ?string $notes = null;
 
-    /** Caixa da confirmação de baixa de um ativo modificado. */
-    public bool $upgrade_parts_checked = false;
-
     // Photos
     public $uploadPhotos = [];
 
@@ -131,40 +127,7 @@ class Edit extends Component
     {
         $this->authorize('update', $this->asset);
 
-        $validated = $this->validatedData();
-
-        // A baixa de um ativo modificado pede a conferência das peças antes de gravar.
-        if ($this->isModifiedWriteOff()) {
-            $this->reset('upgrade_parts_checked');
-            $this->dispatch('open-confirm-write-off');
-
-            return;
-        }
-
-        return $this->persist($service, $validated);
-    }
-
-    public function confirmWriteOff(AssetService $service)
-    {
-        $this->authorize('update', $this->asset);
-
-        return $this->persist($service, $this->validatedData() + ['upgrade_parts_checked' => $this->upgrade_parts_checked]);
-    }
-
-    private function isModifiedWriteOff(): bool
-    {
-        $current = $this->asset->fresh();
-
-        return $this->status === AssetStatus::BAIXADO->value
-            && $current->status !== AssetStatus::BAIXADO
-            && $current->is_modified
-            // Em cautela aberta a baixa é recusada: não adianta pedir a conferência.
-            && ! $current->openCustodies()->exists();
-    }
-
-    private function persist(AssetService $service, array $data)
-    {
-        $service->update($this->asset, $data);
+        $service->update($this->asset, $this->validatedData());
 
         session()->flash('message', 'Ativo atualizado com sucesso.');
 
@@ -340,7 +303,8 @@ class Edit extends Component
             'sectors' => Sector::where('is_active', true)->orderBy('name')->get(),
             // O tipo gravado aparece mesmo fora da lista: sem isto a tela mostraria o primeiro dela.
             'types' => collect(Asset::TYPES)->push($this->asset->type)->filter()->unique()->values(),
-            'statuses' => AssetStatus::cases(),
+            'statuses' => $this->asset->isDischarged() ? [AssetStatus::BAIXADO] : AssetStatus::selectable(),
+            'discharge' => $this->asset->isDischarged() ? $this->asset->discharge()->with('author')->first() : null,
             'conditions' => ['NOVO', 'BOM', 'REGULAR', 'RUIM', 'SUCATA'],
             'assetPhotos' => $assetPhotos,
             'needsReplacement' => $this->annullingPhotoId
@@ -349,9 +313,6 @@ class Edit extends Component
             'corrections' => $this->asset->corrections()->with('author')->latest('id')->paginate(15, pageName: 'correcoes'),
             'correctionLabels' => AssetCorrection::LABELS,
             'maintenanceCount' => $this->asset->maintenanceRecords()->count(),
-            'partsToCheck' => $this->asset->is_modified
-                ? app(AssetConfigurationService::class)->partsToCheck($this->asset)
-                : [],
         ])->layout('layouts.sgaiti');
     }
 }

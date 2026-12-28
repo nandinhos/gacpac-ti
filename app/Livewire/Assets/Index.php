@@ -5,7 +5,6 @@ namespace App\Livewire\Assets;
 use App\Enums\AssetStatus;
 use App\Models\Asset;
 use App\Models\Sector;
-use App\Services\AssetService;
 use App\Support\InputRules;
 use App\Traits\IgnoresInvalidFilters;
 use App\Traits\WithSorting;
@@ -71,33 +70,6 @@ class Index extends Component
         $this->resetPage();
     }
 
-    public $confirmingDelete = null;
-
-    public function confirmDelete($id)
-    {
-        $this->confirmingDelete = $id;
-        $this->dispatch('open-confirm-delete-modal');
-    }
-
-    public function delete(AssetService $service)
-    {
-        // Fecha antes: se a exclusão for recusada, o aviso aparece na lista
-        $this->dispatch('close-confirm-delete-modal');
-
-        if ($this->confirmingDelete) {
-            $asset = Asset::findOrFail($this->confirmingDelete);
-            $this->authorize('delete', $asset);
-            $this->confirmingDelete = null;
-            $service->delete($asset);
-        }
-    }
-
-    public function cancelDelete()
-    {
-        $this->confirmingDelete = null;
-        $this->dispatch('close-confirm-delete-modal');
-    }
-
     public function mount()
     {
         $this->authorize('viewAny', Asset::class);
@@ -136,9 +108,8 @@ class Index extends Component
                 ->when($this->sector_id, function ($query) {
                     $query->where('sector_id', $this->sector_id);
                 })
-                ->when($this->status, function ($query) {
-                    $query->where('status', $this->status);
-                })
+                // Sem filtro, só o que está na carga: descarregado aparece quando pedido.
+                ->when($this->status, fn ($query) => $query->where('status', $this->status), fn ($query) => $query->inCharge())
                 ->when($this->type, function ($query) {
                     $query->where('type', $this->type);
                 }))

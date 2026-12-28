@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\AssetStatus;
 use App\Traits\Auditable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -86,6 +87,8 @@ class MaintenanceRecord extends Model
     public function scopeUpcoming($query, $days = 30)
     {
         return $query->whereNull('annulled_at')
+            // Ativo descarregado não tem mais manutenção a fazer.
+            ->whereDoesntHave('asset', fn ($asset) => $asset->where('status', AssetStatus::BAIXADO))
             ->whereNotNull('next_maintenance_date')
             ->whereBetween('next_maintenance_date', [now(), now()->addDays($days)]);
     }
@@ -93,6 +96,8 @@ class MaintenanceRecord extends Model
     public function scopeOverdue($query)
     {
         return $query->whereNull('annulled_at')
+            // Ativo descarregado não tem mais manutenção a fazer.
+            ->whereDoesntHave('asset', fn ($asset) => $asset->where('status', AssetStatus::BAIXADO))
             ->whereNotNull('next_maintenance_date')
             ->where('next_maintenance_date', '<', now());
     }

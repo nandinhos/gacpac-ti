@@ -131,7 +131,7 @@ class AssetControllerTest extends TestCase
         ]);
     }
 
-    public function test_can_delete_asset()
+    public function test_asset_is_not_deleted()
     {
         // Arrange
         $category = Category::factory()->create();
@@ -145,8 +145,8 @@ class AssetControllerTest extends TestCase
         $response = $this->deleteJson("/api/assets/{$asset->id}");
 
         // Assert
-        $response->assertStatus(200);
-        $this->assertSoftDeleted('assets', ['id' => $asset->id]);
+        $response->assertUnprocessable()->assertJsonValidationErrors('asset');
+        $this->assertNotSoftDeleted($asset);
     }
 
     public function test_can_filter_assets_by_category()

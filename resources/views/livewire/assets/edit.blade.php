@@ -10,6 +10,9 @@
             @can('assets.correct')
                 <x-secondary-button :href="route('assets.correction', $asset)">{{ __('Corrigir dado oficial') }}</x-secondary-button>
             @endcan
+            @if(! $asset->isDischarged() && auth()->user()->can('delete', $asset))
+                <x-secondary-button :href="route('assets.discharge', $asset)">{{ __('Descarregar') }}</x-secondary-button>
+            @endif
             <x-secondary-button href="javascript:history.back()">{{ __('Voltar') }}</x-secondary-button>
         </x-slot>
     </x-ui.page-header>
@@ -31,6 +34,27 @@
                     </x-ui.icon-button>
                 </x-ui.alert>
             </div>
+            @endif
+
+            @if($asset->isDischarged())
+                <x-ui.alert type="warning">
+                    <p class="font-semibold">{{ __('Ativo descarregado') }} <x-ui.demo-badge :record="$discharge ?? $asset" /></p>
+                    @if($discharge)
+                        <p class="mt-1">{{ $discharge->reason->label() }} · {{ $discharge->created_at->format('d/m/Y H:i') }} · {{ $discharge->author->name }}</p>
+                        <p class="mt-1 break-words">{{ $discharge->justification }}</p>
+                        <p class="mt-1">
+                            {{ __('Documento:') }}
+                            @if(auth()->user()->canAny(['assets.delete', 'audit.view']))
+                                <a href="{{ route('asset-discharges.document', $discharge) }}" target="_blank" rel="noopener" class="break-all font-medium underline">{{ $discharge->document_name }}</a>
+                            @else
+                                {{ __('anexado') }}
+                            @endif
+                        </p>
+                        @include('livewire.custody.partials.document-hash', ['document' => $discharge])
+                    @else
+                        <p class="mt-1">{{ __('Baixado antes de a descarga exigir motivo, justificativa e documento.') }}</p>
+                    @endif
+                </x-ui.alert>
             @endif
 
             <!-- Tabs Navigation -->
@@ -205,27 +229,6 @@
                             <x-primary-button>{{ __('Salvar') }}</x-primary-button>
                         </div>
                     </form>
-
-                    @if($asset->is_modified)
-                        <x-confirm-modal id="write-off" title="Baixar ativo modificado" message="Confira as peças abaixo antes de dar baixa neste ativo.">
-                            <x-slot name="body">
-                                <ul class="list-disc pl-5 text-sm text-gray-700 space-y-1 break-words">
-                                    @foreach($partsToCheck as $part)
-                                        <li>{{ $part }}</li>
-                                    @endforeach
-                                </ul>
-                                <label for="upgrade_parts_checked" class="mt-4 flex items-start gap-2 text-sm text-gray-900">
-                                    <input wire:model="upgrade_parts_checked" id="upgrade_parts_checked" type="checkbox" class="mt-0.5 rounded border-gray-300 text-fab-blue focus:ring-fab-blue">
-                                    <span>{{ __('Conferi as peças listadas') }}</span>
-                                </label>
-                                <x-input-error :messages="$errors->get('upgrade_parts_checked')" class="mt-2" />
-                            </x-slot>
-
-                            <x-danger-button type="button" wire:click="confirmWriteOff" class="w-full justify-center sm:ml-3 sm:w-auto">
-                                {{ __('Confirmar baixa') }}
-                            </x-danger-button>
-                        </x-confirm-modal>
-                    @endif
 
                     @if($corrections->total() > 0)
                         <section class="mt-8 border-t pt-4">

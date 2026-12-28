@@ -32,6 +32,26 @@
         </tbody>
     </table>
 
+    @if($discharge)
+        <h3>Descarga</h3>
+        <table>
+            <tbody>
+                @foreach([
+                    'Motivo' => $discharge->reason->label(),
+                    'Data e autor' => $discharge->created_at->format('d/m/Y H:i').' · '.$discharge->author->name,
+                    'Justificativa' => $discharge->justification,
+                    'Documento' => $discharge->document_name,
+                    'SHA-256 do documento' => $discharge->sha256,
+                ] as $label => $value)
+                    <tr>
+                        <th style="width: 30%">{{ $label }}</th>
+                        <td style="word-wrap: break-word;">{{ $value }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    @endif
+
     @if($asset->isComputer())
         <h3>Configuração</h3>
         <table>

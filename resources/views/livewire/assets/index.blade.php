@@ -12,13 +12,15 @@
         @endcan
     </x-ui.page-header>
 
-    @error('asset')
-        <x-ui.alert type="error" class="mb-6">{{ $message }}</x-ui.alert>
-    @enderror
-
     <x-ui.card>
         <div class="mb-6 flex flex-wrap items-center gap-4">
             <x-text-input wire:model.live.debounce.300ms="search" type="text" placeholder="Buscar ativos..." class="w-full md:flex-1" />
+            <x-select wire:model.live="status" id="status" aria-label="Filtrar por status" class="w-full md:w-auto">
+                <option value="">{{ __('Na carga') }}</option>
+                @foreach($statuses as $statusOption)
+                    <option value="{{ $statusOption->value }}">{{ $statusOption->label() }}</option>
+                @endforeach
+            </x-select>
             <x-select wire:model.live="modified" id="modified" aria-label="Filtrar por modificação" class="w-full md:w-auto">
                 <option value="">{{ __('Todos os ativos') }}</option>
                 <option value="1">{{ __('Somente modificados') }}</option>
@@ -83,13 +85,13 @@
                                 </svg>
                             </x-ui.icon-button>
                         @endif
-                        @can('delete', $asset)
-                            <x-ui.icon-button label="Excluir" danger wire:click="confirmDelete({{ $asset->id }})">
+                        @if(! $asset->isDischarged() && auth()->user()->can('delete', $asset))
+                            <x-ui.icon-button label="Descarregar" danger :href="route('assets.discharge', $asset)">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-7 3v6m0 0l-3-3m3 3l3-3" />
                                 </svg>
                             </x-ui.icon-button>
-                        @endcan
+                        @endif
                     </x-ui.td>
                 </tr>
             @empty
@@ -101,18 +103,4 @@
             {{ $assets->links() }}
         </div>
     </x-ui.card>
-
-    <!-- Modal de Confirmação -->
-    <x-confirm-modal
-        id="delete-modal"
-        title="Excluir Ativo"
-        message="Tem certeza que deseja excluir este ativo? Esta ação não pode ser desfeita."
-        confirmText="Excluir"
-        cancelText="Cancelar"
-        confirmColor="red"
-    >
-        <x-danger-button type="button" wire:click="delete" class="w-full justify-center sm:ml-3 sm:w-auto">
-            Excluir
-        </x-danger-button>
-    </x-confirm-modal>
 </div>

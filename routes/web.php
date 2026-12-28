@@ -6,6 +6,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use App\Livewire\Admin\AuditLogs;
 use App\Livewire\Assets\Correction;
+use App\Livewire\Assets\Discharge;
 use App\Livewire\Custody\PrintCautela;
 use App\Livewire\Custody\PrintReturn;
 use App\Livewire\Dashboard;
@@ -41,6 +42,8 @@ Route::group(['middleware' => ['auth', 'verified'], 'where' => $numericIds], fun
 
     Route::livewire('/assets/{asset}/correction', Correction::class)->middleware('can:assets.correct')->name('assets.correction');
 
+    Route::livewire('/assets/{asset}/discharge', Discharge::class)->middleware('can:assets.delete')->name('assets.discharge');
+
     Route::livewire('/custody', App\Livewire\Custody\Index::class)->name('custody.index');
     Route::livewire('/custody/create', App\Livewire\Custody\Create::class)->name('custody.create');
     Route::livewire('/custody/{custodyLog}', App\Livewire\Custody\Show::class)->name('custody.show');
@@ -52,6 +55,7 @@ Route::group(['middleware' => ['auth', 'verified'], 'where' => $numericIds], fun
     Route::get('/custody/{custodyLog}/signed-document', [PrivateFileController::class, 'signedDocument'])->name('custody.signed-document');
     Route::get('/asset-photos/{assetPhoto}', [PrivateFileController::class, 'assetPhoto'])->name('asset-photos.show');
     Route::get('/asset-corrections/{assetCorrection}/document', [PrivateFileController::class, 'correctionDocument'])->name('asset-corrections.document');
+    Route::get('/asset-discharges/{assetDischarge}/document', [PrivateFileController::class, 'dischargeDocument'])->name('asset-discharges.document');
 
     Route::livewire('/inventory', App\Livewire\Inventory\Index::class)->name('inventory.index');
     Route::livewire('/inventory/create', App\Livewire\Inventory\Create::class)->name('inventory.create');

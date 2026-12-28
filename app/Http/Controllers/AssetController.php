@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class AssetController extends Controller
 {
@@ -65,19 +66,17 @@ class AssetController extends Controller
             'category_id' => ['bail', 'sometimes', 'integer', Rule::exists('categories', 'id')->withoutTrashed()],
             'sector_id' => ['bail', 'sometimes', 'integer', 'exists:sectors,id'],
             'status' => ['sometimes', Rule::enum(AssetStatus::class)],
-            'upgrade_parts_checked' => ['sometimes', 'boolean'],
         ]);
 
         return new AssetResource($this->service->update($asset, $validated));
     }
 
-    public function destroy(Asset $asset): JsonResponse
+    public function destroy(Asset $asset): never
     {
         $this->authorize('assets.delete');
 
-        $this->service->delete($asset);
-
-        return response()->json(['message' => 'Ativo removido com sucesso.']);
+        // Ativo não se exclui: descarrega-se, e a API não recebe o documento.
+        throw ValidationException::withMessages(['asset' => AssetService::ONLY_BY_DISCHARGE]);
     }
 
     public function getByQrCode(string $qrCode): AssetResource
