@@ -69,12 +69,6 @@
     }
 }
 
-/* A biblioteca de leitura de código cria os próprios botões */
-#reader button,
-#reader select {
-    min-height: 2.75rem;
-}
-
 /* Foco visível em tudo que se opera pelo teclado. Fora das camadas, para valer mesmo onde há focus:outline-none */
 :focus-visible {
     outline: 2px solid theme('colors.fab.blue') !important;

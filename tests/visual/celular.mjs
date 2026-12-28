@@ -150,7 +150,7 @@ export default {
       await abre(inventario);
       await modal('leitor-de-codigo', async () => {
         await clica('Câmera')();
-        await page.locator('#reader button').first().waitFor();
+        await page.getByRole('button', { name: 'Permitir câmera' }).waitFor();
       }, altura);
       await modal('finalizar-inventario', clica('Finalizar Inventário'), altura);
       await abre(`/assets/${ativo.id}/maintenance/create`);

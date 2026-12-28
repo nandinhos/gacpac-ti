@@ -13,7 +13,7 @@ export default {
     await page.waitForLoadState('networkidle');
     const endereco = new URL(page.url()).pathname;
 
-    const codigo = page.getByPlaceholder('Escanear ou digitar QR Code / Serial Number...');
+    const codigo = page.getByLabel('Código do ativo');
     const conferido = page.locator(`tr[wire\\:key="found-${ativo.id}"]`);
     await codigo.fill(ativo.codigo);
     await page.getByRole('button', { name: 'Encontrar' }).click();

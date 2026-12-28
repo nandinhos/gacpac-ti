@@ -3,8 +3,12 @@
 namespace App\Services;
 
 use App\Models\Asset;
+use App\Support\InputRules;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class AssetService
@@ -24,9 +28,36 @@ class AssetService
             ->paginate($filters['per_page'] ?? 15);
     }
 
-    public function findByQrCode(string $qrCode): Asset
+    /**
+     * O que se lê na etiqueta ou se digita: BMP, código interno ou número de série. A mesma busca da
+     * tela e da API. Servindo a mais de um ativo, não escolhe nenhum.
+     */
+    public function findByQrCode(string $code): Asset
     {
-        return Asset::where('qr_code', $qrCode)->firstOrFail();
+        $code = Str::trim($code);
+
+        // Um QR qualquer pode trazer o que o banco recusa.
+        $matches = $code === '' || ! InputRules::isText($code)
+            ? new Collection
+            : Asset::where(fn ($query) => $query->where('patrimony_number', $code)
+                ->orWhere('qr_code', $code)
+                ->orWhere('serial_number', $code))
+                ->orderBy('id')
+                ->get();
+
+        if ($matches->isEmpty()) {
+            throw (new ModelNotFoundException)->setModel(Asset::class);
+        }
+
+        if ($matches->count() > 1) {
+            $names = $matches->map(fn (Asset $asset) => "{$asset->name} ({$asset->qr_code})")->join(', ', ' e ');
+
+            throw ValidationException::withMessages([
+                'code' => "O código {$code} serve a mais de um ativo: {$names}. Confira pelo código interno.",
+            ]);
+        }
+
+        return $matches->first();
     }
 
     public function create(array $data): Asset

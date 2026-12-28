@@ -108,7 +108,8 @@ export default {
     const leitor = page.getByRole('dialog', { name: 'Escanear QR Code' });
     await leitor.waitFor();
     await focoDentro('leitor de QR');
-    await page.locator('#reader *').first().waitFor({ state: 'attached' });
+    const permitir = leitor.getByRole('button', { name: 'Permitir câmera' });
+    await permitir.waitFor();
     await foto('leitor-de-qr');
     await circula('leitor de QR');
     await page.keyboard.press('Escape');
@@ -118,8 +119,8 @@ export default {
 
     // Reabrir depois de fechar tem de montar o leitor de novo
     await page.keyboard.press('Enter');
-    await page.locator('#reader *').first().waitFor({ state: 'attached' });
-    await leitor.getByRole('button', { name: 'Cancelar' }).click();
+    await permitir.waitFor();
+    await leitor.getByRole('button', { name: 'Fechar', exact: true }).click();
     await leitor.waitFor({ state: 'hidden' });
   },
 };

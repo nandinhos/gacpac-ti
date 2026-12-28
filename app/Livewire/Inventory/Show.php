@@ -6,8 +6,13 @@ use App\Models\Asset;
 use App\Models\InventoryAsset;
 use App\Models\InventoryRecord;
 use App\Models\UncataloguedItem;
+use App\Services\AssetService;
 use App\Services\InventoryService;
+use App\Support\InputRules;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class Show extends Component
@@ -15,6 +20,13 @@ class Show extends Component
     public InventoryRecord $inventory;
 
     public $qrCodeInput = '';
+
+    /** Resultado da última leitura: um aviso por vez. */
+    #[Locked]
+    public ?array $scanNotice = null;
+
+    #[Locked]
+    public int $readings = 0;
 
     public $uncataloguedDescription = '';
 
@@ -102,49 +114,63 @@ class Show extends Component
         $this->notes = $inventory->notes;
     }
 
-    public function findAsset()
+    /**
+     * A câmera entrega o código direto na chamada; a digitação usa o campo.
+     */
+    public function findAsset($code = null)
     {
         $this->authorize('update', $this->inventory);
 
         if ($this->inventory->status === 'Concluído') {
             return;
         }
-        $this->validate(['qrCodeInput' => 'required|string']);
 
-        $asset = Asset::where('qr_code', $this->qrCodeInput)
-            ->orWhere('serial_number', $this->qrCodeInput)
-            ->first();
-
-        if (! $asset) {
-            $this->addError('qrCodeInput', 'Ativo não encontrado.');
-
-            return;
+        if ($code !== null) {
+            $this->qrCodeInput = $code;
         }
+
+        $this->scanNotice = null;
+        $this->resetErrorBag('qrCodeInput');
+        $this->validate(
+            ['qrCodeInput' => 'required|string|max:255'],
+            attributes: ['qrCodeInput' => 'código'],
+        );
+
+        try {
+            $asset = app(AssetService::class)->findByQrCode($this->qrCodeInput);
+        } catch (ModelNotFoundException) {
+            $code = InputRules::isText($this->qrCodeInput) ? ': '.trim($this->qrCodeInput) : '';
+
+            return $this->refuse("Ativo não encontrado{$code}.");
+        } catch (ValidationException $e) {
+            return $this->refuse($e->getMessage());
+        }
+
+        $label = "{$asset->name} ({$asset->qr_code})";
 
         if ($asset->isDischarged()) {
-            $this->addError('qrCodeInput', 'Este ativo foi descarregado e não faz mais parte da carga.');
-
-            return;
+            return $this->refuse("Este ativo foi descarregado e não faz mais parte da carga: {$label}.");
         }
 
-        // Check if already in inventory
-        $exists = InventoryAsset::where('inventory_id', $this->inventory->id)
-            ->where('asset_id', $asset->id)
-            ->exists();
-
-        if ($exists) {
-            $this->addError('qrCodeInput', 'Este ativo já foi registrado neste inventário.');
-
-            return;
+        if (! app(InventoryService::class)->register($this->inventory, $asset)) {
+            return $this->notify('warning', "Este ativo já foi registrado neste inventário: {$label}.");
         }
-
-        InventoryAsset::create([
-            'inventory_id' => $this->inventory->id,
-            'asset_id' => $asset->id,
-        ]);
 
         $this->qrCodeInput = '';
+        $this->notify('success', "Conferido: {$label}");
         $this->dispatch('asset-found');
+    }
+
+    private function refuse(string $message): void
+    {
+        $this->addError('qrCodeInput', $message);
+        $this->notify('error', $message);
+    }
+
+    // O número muda a cada leitura: o aviso é um elemento novo e é anunciado mesmo com texto repetido.
+    private function notify(string $type, string $text): void
+    {
+        $this->scanNotice = ['type' => $type, 'text' => $text, 'number' => ++$this->readings];
     }
 
     public function addUncatalogued()
@@ -285,6 +311,7 @@ class Show extends Component
 
         $this->selectedFound = [];
         $this->selectAllFound = false;
+        $this->scanNotice = null;
     }
 
     // Grava as observações sem concluir a conferência.

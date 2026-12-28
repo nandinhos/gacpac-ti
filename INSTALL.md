@@ -103,6 +103,15 @@ cp .mcp.json.example .mcp.json
 
 Servidores padrão: `laravel-boost` (via Sail), `context7` (docs oficiais), `basic-memory` (memória entre sessões), `context-mode` (economia de contexto e sandbox). Nunca commite chaves reais — o template versionado só aponta para a variável de ambiente.
 
+## Câmera para ler etiquetas (exige HTTPS)
+
+O navegador só libera a câmera em endereço seguro. No próprio computador do sistema, `http://localhost:8900` basta. De qualquer outro aparelho (celular ou outro computador), o acesso precisa ser por **HTTPS**; por `http://` a leitura mostra a causa na tela e resta digitar o código.
+
+- Publique o sistema atrás de um servidor web ou proxy com HTTPS e ajuste `APP_URL` para o endereço `https://`.
+- O sistema ainda não confia em cabeçalhos de proxy (`X-Forwarded-Proto`). Um proxy que só repassa a requisição por `http` faz as telas saírem com endereços `http://`, que o navegador bloqueia (tela sem estilo, botões sem resposta). Ou o servidor entrega a requisição ao PHP já marcada como HTTPS, ou a configuração de proxies confiáveis do Laravel precisa ser feita antes.
+- Com certificado próprio (rede sem domínio público), instale o certificado da autoridade em cada aparelho e marque-o como confiável. Só aceitar o aviso do navegador não basta no iPhone: instale o perfil e ative a confiança em Ajustes → Geral → Sobre → Ajustes de Confiança de Certificado.
+- Sem HTTPS, "Ler de uma imagem" (foto da etiqueta) e a digitação continuam funcionando.
+
 ## Atualizar uma instalação existente
 
 Algumas migrations do ciclo 3 não têm volta: faça a cópia do banco antes.

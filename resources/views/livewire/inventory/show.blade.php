@@ -18,29 +18,35 @@
         </x-slot>
     </x-ui.page-header>
 
-    <div x-data="inventoryScanner()" x-on:modal-closed.window="$event.detail === 'qr-scanner' && stopScan()">
+    <div x-data="inventoryScanner()" x-on:modal-closed.window="$event.detail === 'qr-scanner' && stopScan()" x-on:pagehide.window="stopScan()">
         <!-- Scanner Area -->
         @if($inventory->status !== 'Concluído')
         <div class="mb-6 bg-white shadow sm:rounded-lg">
             <div class="p-6">
                 @can('update', $inventory)
+                <div x-show="! scanning" class="mb-4 empty:hidden">
+                    @include('livewire.inventory.partials.scan-notice', ['place' => 'tela'])
+                </div>
                 <form wire:submit.prevent="findAsset" class="flex flex-col md:flex-row items-center gap-4">
                     <div class="flex-1 w-full relative">
                         <x-text-input 
                             wire:model="qrCodeInput" 
                             type="text" 
                             class="w-full pl-12" 
-                            placeholder="Escanear ou digitar QR Code / Serial Number..." 
+                            placeholder="BMP, código ou nº de série" 
                             id="codigo-inventario"
                             aria-label="Código do ativo"
-                            x-on:asset-found.window="$el.focus()"
+                            x-on:asset-found.window="scanning || $el.focus()"
                         />
                         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                             <svg class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 16h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
                             </svg>
                         </div>
-                        <x-input-error :messages="$errors->get('qrCodeInput')" class="mt-2" />
+                        {{-- A recusa de uma leitura já aparece no aviso acima --}}
+                        @unless($scanNotice)
+                            <x-input-error :messages="$errors->get('qrCodeInput')" class="mt-2" />
+                        @endunless
                     </div>
                     
                     <div class="flex gap-2 w-full md:w-auto">
@@ -64,75 +70,184 @@
 
         <!-- Scanner Modal -->
         <x-modal name="qr-scanner" title="Escanear QR Code" maxWidth="lg">
-            <div class="p-6">
-                <div wire:ignore id="reader" class="w-full"></div>
-                <p class="mt-2 text-center text-sm text-gray-500">Aponte a câmera para o código do ativo.</p>
-                <div class="mt-4 flex justify-end">
-                    <x-secondary-button x-on:click="$dispatch('close')">Cancelar</x-secondary-button>
+            <div class="space-y-4 p-6">
+                <div x-show="scanning" class="empty:hidden">
+                    @include('livewire.inventory.partials.scan-notice', ['place' => 'leitor'])
+                </div>
+
+                <div x-show="erro" style="display: none">
+                    <x-ui.alert type="error"><span x-text="erro"></span></x-ui.alert>
+                </div>
+
+                <div wire:ignore id="reader" class="w-full overflow-hidden rounded-md"></div>
+                <div wire:ignore id="reader-arquivo" class="hidden"></div>
+
+                <p x-show="ligada" style="display: none" class="text-center text-sm text-gray-600">{{ __('Câmera ligada: aponte para a etiqueta. Ela continua pronta para o próximo item.') }}</p>
+
+                <div class="flex flex-wrap justify-center gap-3">
+                    <div x-show="! ligada">
+                        <x-primary-button type="button" x-on:click="ligar" x-bind:disabled="ligando">{{ __('Permitir câmera') }}</x-primary-button>
+                    </div>
+                    <x-ui.file-button accept="image/*" x-on:change="lerImagem($event)">{{ __('Ler de uma imagem') }}</x-ui.file-button>
+                    <x-secondary-button x-on:click="$dispatch('close')">{{ __('Fechar') }}</x-secondary-button>
                 </div>
             </div>
         </x-modal>
 
         <script>
             function inventoryScanner() {
+                // Fora do estado do Alpine: o leitor não pode virar objeto reativo
+                let leitor = null;
+                let ultimo = null;
+                let vistoEm = 0;
+                let registrando = false;
+
+                const semBiblioteca = 'O leitor não carregou. Confira a conexão ou digite o código no campo.';
+                const causa = (falha) => {
+                    if (/NotAllowedError|SecurityError/.test(falha)) return 'A câmera foi bloqueada. Libere o acesso nas permissões do navegador ou digite o código no campo.';
+                    if (/NotFoundError|OverconstrainedError/.test(falha)) return 'Nenhuma câmera encontrada neste aparelho. Digite o código no campo.';
+                    if (/NotReadableError|AbortError/.test(falha)) return 'A câmera está em uso por outro programa. Feche-o e tente de novo ou digite o código no campo.';
+
+                    return 'Não foi possível ligar a câmera. Tente de novo ou digite o código no campo.';
+                };
+
                 return {
                     scanning: false,
-                    html5QrcodeScanner: null,
-                    
+                    ligando: false,
+                    ligada: false,
+                    erro: '',
+
                     startScan() {
                         this.scanning = true;
+                        this.erro = '';
+                        ultimo = null;
                         this.$dispatch('open-modal', 'qr-scanner');
-                        this.$nextTick(async () => {
-                            let Html5QrcodeScanner;
+                    },
 
-                            try {
-                                ({ Html5QrcodeScanner } = await window.loadQrScanner());
-                            } catch (error) {
-                                console.error("Html5QrcodeScanner not loaded", error);
-                                alert("Erro: Biblioteca de scanner não carregada. Verifique sua conexão.");
-                                this.$dispatch('close-modal', 'qr-scanner');
-                                return;
-                            }
+                    async ligar() {
+                        if (this.ligando || this.ligada) return;
+                        this.erro = '';
 
+                        if (! window.isSecureContext) {
+                            this.erro = 'A câmera só funciona em endereço seguro (HTTPS). Abra o sistema por https ou digite o código no campo.';
+                            return;
+                        }
+
+                        if (! navigator.mediaDevices?.getUserMedia) {
+                            this.erro = 'Este navegador não dá acesso à câmera. Digite o código no campo.';
+                            return;
+                        }
+
+                        this.ligando = true;
+                        let Html5Qrcode;
+
+                        try {
+                            ({ Html5Qrcode } = await window.loadQrScanner());
+                        } catch {
+                            this.erro = semBiblioteca;
+                            this.ligando = false;
+                            return;
+                        }
+
+                        const novo = new Html5Qrcode('reader');
+
+                        try {
                             // O modal pode ter sido fechado enquanto a biblioteca carregava
                             if (! this.scanning) return;
 
-                            if (this.html5QrcodeScanner === null) {
-                                this.html5QrcodeScanner = new Html5QrcodeScanner(
-                                    "reader", 
-                                    { fps: 10, qrbox: { width: 250, height: 250 } },
-                                    /* verbose= */ false
-                                );
+                            const quadrado = (largura, altura) => {
+                                const lado = Math.max(50, Math.floor(Math.min(largura, altura) * 0.8));
+
+                                return { width: lado, height: lado };
+                            };
+
+                            await novo.start({ facingMode: 'environment' }, { fps: 10, qrbox: quadrado }, (codigo) => this.lido(codigo), () => {});
+
+                            // ...ou enquanto o navegador pedia a permissão
+                            if (! this.scanning) {
+                                await novo.stop();
+                                return;
                             }
-                            this.html5QrcodeScanner.render(this.onScanSuccess.bind(this), this.onScanFailure);
-                        });
+
+                            leitor = novo;
+                            this.ligada = true;
+                        } catch (falha) {
+                            this.erro = causa(String(falha));
+                        } finally {
+                            this.ligando = false;
+                        }
+                    },
+
+                    // A etiqueta parada na frente da câmera é lida várias vezes por segundo: só conta de
+                    // novo a que saiu do quadro e voltou.
+                    lido(codigo) {
+                        const agora = Date.now();
+
+                        if (codigo === ultimo && agora - vistoEm < 3000) {
+                            vistoEm = agora;
+                            return;
+                        }
+
+                        if (registrando) return;
+
+                        ultimo = codigo;
+                        vistoEm = agora;
+                        this.registrar(codigo);
+                    },
+
+                    async registrar(codigo) {
+                        registrando = true;
+                        this.erro = '';
+
+                        try {
+                            await this.$wire.findAsset(codigo);
+                        } catch {
+                            ultimo = null;
+                            this.erro = 'A leitura não foi registrada. Confira a conexão e leia de novo.';
+                        } finally {
+                            registrando = false;
+                        }
+                    },
+
+                    async lerImagem(evento) {
+                        const arquivo = evento.target.files[0];
+                        // Sem isto, escolher o mesmo arquivo outra vez não faz nada
+                        evento.target.value = '';
+                        if (! arquivo) return;
+
+                        this.erro = '';
+                        let Html5Qrcode;
+
+                        try {
+                            ({ Html5Qrcode } = await window.loadQrScanner());
+                        } catch {
+                            this.erro = semBiblioteca;
+                            return;
+                        }
+
+                        let codigo;
+
+                        try {
+                            codigo = await new Html5Qrcode('reader-arquivo').scanFile(arquivo, false);
+                        } catch {
+                            this.erro = 'Não foi encontrado um código nesta imagem. Use uma foto nítida da etiqueta ou digite o código no campo.';
+                            return;
+                        }
+
+                        await this.registrar(codigo);
                     },
 
                     stopScan() {
                         this.scanning = false;
-                        this.html5QrcodeScanner?.clear().catch(error => console.error("Failed to clear scanner", error));
-                        this.html5QrcodeScanner = null;
+                        this.ligada = false;
+                        const atual = leitor;
+                        leitor = null;
+                        atual?.stop().then(() => atual.clear()).catch((falha) => console.warn('Leitor não desligou', falha));
                     },
 
-                    onScanSuccess(decodedText, decodedResult) {
-                        // Play beep sound (optional)
-                        // new Audio('/beep.mp3').play().catch(e => {}); 
-
-                        this.$dispatch('close-modal', 'qr-scanner');
-                        
-                        // Set Livewire property and submit
-                        @this.set('qrCodeInput', decodedText);
-                        
-                        // Small delay to ensure property is set before submitting
-                        setTimeout(() => {
-                            @this.findAsset();
-                        }, 200);
+                    destroy() {
+                        this.stopScan();
                     },
-
-                    onScanFailure(error) {
-                        // handle scan failure, usually better to ignore and keep scanning.
-                        // console.warn(`Code scan error = ${error}`);
-                    }
                 }
             }
         </script>

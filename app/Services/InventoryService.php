@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\Asset;
+use App\Models\InventoryAsset;
 use App\Models\InventoryRecord;
 use App\Models\User;
 use App\Notifications\InventoryAssignedNotification;
@@ -71,6 +73,24 @@ class InventoryService
         $this->ensureOpen($record, 'Inventários concluídos não podem ser excluídos.');
 
         $record->delete();
+    }
+
+    /**
+     * Marca o ativo como conferido uma única vez: a trava no inventário segura duas leituras simultâneas.
+     *
+     * @return bool falso se ele já estava conferido
+     */
+    public function register(InventoryRecord $record, Asset $asset): bool
+    {
+        return DB::transaction(function () use ($record, $asset) {
+            $this->ensureOpen(
+                InventoryRecord::lockForUpdate()->findOrFail($record->id),
+                'Inventários concluídos não podem ser alterados.',
+            );
+
+            return InventoryAsset::firstOrCreate(['inventory_id' => $record->id, 'asset_id' => $asset->id])
+                ->wasRecentlyCreated;
+        });
     }
 
     public function complete(InventoryRecord $record, array $data = []): InventoryRecord
