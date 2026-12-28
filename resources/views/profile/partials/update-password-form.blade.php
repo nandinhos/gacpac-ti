@@ -40,6 +40,7 @@
                     x-show="show"
                     x-transition
                     x-init="setTimeout(() => show = false, 2000)"
+                    data-aviso="success"
                     class="text-sm text-gray-600"
                 >{{ __('Salvo.') }}</p>
             @endif

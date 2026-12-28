@@ -68,3 +68,31 @@
         }
     }
 }
+
+/* Foco visível em tudo que se opera pelo teclado. Fora das camadas, para valer mesmo onde há focus:outline-none */
+:focus-visible {
+    outline: 2px solid theme('colors.fab.blue') !important;
+    outline-offset: 2px !important;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline-offset: 0 !important;
+}
+
+/* Fundo escuro: login e visualizador de fotos */
+.foco-claro :focus-visible {
+    outline-color: white !important;
+}
+
+/* Sem deslocar para fora, onde a borda da tela cortaria */
+main:focus-visible {
+    outline-offset: -2px !important;
+}
+
+/* O campo de arquivo fica escondido; o contorno vai na área que o representa */
+label:has(input[type='file'].sr-only:focus-visible) {
+    outline: 2px solid theme('colors.fab.blue');
+    outline-offset: 2px;
+}

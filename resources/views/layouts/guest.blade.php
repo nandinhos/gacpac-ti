@@ -11,6 +11,10 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans text-gray-900 antialiased">
-        {{ $slot }}
+        <x-skip-link />
+        <x-live-region />
+        <main id="conteudo" tabindex="-1">
+            {{ $slot }}
+        </main>
     </body>
 </html>

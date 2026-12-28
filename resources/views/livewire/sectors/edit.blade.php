@@ -5,7 +5,7 @@
                 <form wire:submit="save" class="space-y-6">
                         <div>
                             <x-input-label for="name" :value="__('Nome')" />
-                            <x-text-input wire:model="name" id="name" class="block mt-1 w-full" type="text" name="name" required autofocus autocomplete="name" />
+                            <x-text-input wire:model="name" id="name" class="block mt-1 w-full" type="text" name="name" required autocomplete="name" />
                             <x-input-error :messages="$errors->get('name')" class="mt-2" />
                         </div>
 

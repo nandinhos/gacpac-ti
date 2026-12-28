@@ -21,11 +21,9 @@
         openAt(index) {
             this.current = index;
             this.open = true;
-            document.body.style.overflow = 'hidden';
         },
         close() {
             this.open = false;
-            document.body.style.overflow = '';
         },
         next() {
             this.current = (this.current + 1) % this.total;
@@ -43,17 +41,23 @@
     <div
         x-show="open"
         x-cloak
+        x-trap.noscroll="open"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="lightbox-title"
         x-transition:enter="transition ease-out duration-200"
         x-transition:enter-start="opacity-0"
         x-transition:enter-end="opacity-100"
         x-transition:leave="transition ease-in duration-150"
         x-transition:leave-start="opacity-100"
         x-transition:leave-end="opacity-0"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm"
+        class="foco-claro fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm"
         x-on:click.self="close()"
     >
+        <h2 id="lightbox-title" class="sr-only">Fotos ampliadas</h2>
+
         {{-- Close button --}}
-        <button x-on:click="close()"
+        <button type="button" aria-label="Fechar" x-on:click="close()"
                 class="absolute top-4 right-4 z-10 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -67,7 +71,7 @@
         </div>
 
         {{-- Prev button --}}
-        <button x-show="total > 1"
+        <button type="button" aria-label="Foto anterior" x-show="total > 1"
                 x-on:click.stop="prev()"
                 class="absolute left-3 z-10 p-3 rounded-full bg-white/10 hover:bg-white/20 text-white transition group">
             <svg class="w-6 h-6 transition-transform group-hover:-translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -76,7 +80,7 @@
         </button>
 
         {{-- Next button --}}
-        <button x-show="total > 1"
+        <button type="button" aria-label="Próxima foto" x-show="total > 1"
                 x-on:click.stop="next()"
                 class="absolute right-3 z-10 p-3 rounded-full bg-white/10 hover:bg-white/20 text-white transition group">
             <svg class="w-6 h-6 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -125,7 +129,8 @@
              x-on:click.stop>
             <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 backdrop-blur-sm">
                 <template x-for="(photo, index) in photos" :key="'thumb-' + index">
-                    <button x-on:click="current = index"
+                    <button type="button" x-bind:aria-label="'Ver foto ' + (index + 1)" x-bind:aria-current="current === index"
+                            x-on:click="current = index"
                             :class="current === index ? 'ring-2 ring-white scale-110' : 'opacity-50 hover:opacity-80'"
                             class="w-12 h-12 rounded-lg overflow-hidden transition-all duration-200 shrink-0">
                         <img :src="photo.url"

@@ -8,7 +8,7 @@
             <!-- Email Address -->
             <div class="group">
                 <x-auth.label for="email">{{ __('Identidade Militar / E-mail') }}</x-auth.label>
-                <x-auth.input id="email" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" placeholder="usuario@fab.mil.br" />
+                <x-auth.input id="email" type="email" name="email" :value="old('email')" required autocomplete="username" placeholder="usuario@fab.mil.br" />
                 <x-input-error :messages="$errors->get('email')" class="mt-2 !text-red-300 text-xs" />
             </div>
 

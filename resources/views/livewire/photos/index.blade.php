@@ -24,7 +24,7 @@
                             x-on:livewire-upload-progress="progress = $event.detail.progress"
                         >
                             <div class="flex items-center justify-center w-full">
-                                <label for="photos" class="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
+                                <label for="photos" class="relative flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
                                     <div class="flex flex-col items-center justify-center pt-5 pb-6">
                                         <svg class="w-8 h-8 mb-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -32,7 +32,7 @@
                                         <p class="mb-1 text-sm text-gray-500"><span class="font-semibold">Clique para selecionar</span> ou arraste arquivos</p>
                                         <p class="text-xs text-gray-500">JPG, JPEG, PNG ou WEBP (máx. 10 MB cada)</p>
                                     </div>
-                                    <input id="photos" type="file" wire:model="photos" multiple accept="image/jpeg,image/png,image/webp" class="hidden" />
+                                    <input id="photos" type="file" wire:model="photos" multiple accept="image/jpeg,image/png,image/webp" class="sr-only" />
                                 </label>
                             </div>
 
@@ -83,7 +83,7 @@
                         <div class="relative group rounded-lg overflow-hidden border {{ $photo->is_primary ? 'ring-2 ring-fab-blue' : '' }}">
                             <a href="{{ $photo->storage_url }}" target="_blank">
                                 <img src="{{ $photo->storage_url }}"
-                                     alt="{{ $photo->caption }}"
+                                     alt="{{ $photo->caption ?: 'Abrir foto' }}"
                                      class="w-full h-48 object-cover transition-transform group-hover:scale-105" />
                             </a>
 
@@ -101,7 +101,7 @@
                             </div>
 
                             <!-- Overlay com ações -->
-                            <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-40 transition-all flex items-end justify-center md:opacity-0 md:group-hover:opacity-100">
+                            <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-40 transition-all flex items-end justify-center md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100">
                                 <div class="flex gap-2 p-3">
                                     @if(! $photo->is_primary && ! $photo->annulled_at)
                                     <x-secondary-button wire:click="setPrimary({{ $photo->id }})" title="Definir como principal">

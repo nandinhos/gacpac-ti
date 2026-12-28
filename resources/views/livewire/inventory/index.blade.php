@@ -12,7 +12,7 @@
 
     <x-ui.card>
         @if (session()->has('message'))
-            <x-ui.alert type="info" class="mb-6">{{ session('message') }}</x-ui.alert>
+            <x-ui.alert type="info" data-aviso="success" aria-live="off" class="mb-6">{{ session('message') }}</x-ui.alert>
         @endif
 
         <div class="mb-6 flex flex-wrap items-center gap-4">

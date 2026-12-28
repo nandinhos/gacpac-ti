@@ -10,7 +10,7 @@
 
         <div>
             <x-auth.label for="email">{{ __('E-mail') }}</x-auth.label>
-            <x-auth.input id="email" type="email" name="email" :value="old('email')" required autofocus />
+            <x-auth.input id="email" type="email" name="email" :value="old('email')" required />
             <x-input-error :messages="$errors->get('email')" class="mt-2 !text-red-300" />
         </div>
 

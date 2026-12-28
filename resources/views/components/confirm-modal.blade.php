@@ -21,10 +21,12 @@ $confirmClass = $confirmColors[$confirmColor] ?? $confirmColors['red'];
     x-on:open-confirm-{{ $id }}.window="open = true"
     x-on:close-confirm-{{ $id }}.window="open = false"
     x-on:keydown.escape.window="open = false"
+    x-trap.noscroll="open"
     x-show="open"
     x-cloak
     class="fixed inset-0 z-50 overflow-y-auto"
     aria-labelledby="{{ $id }}-title"
+    aria-describedby="{{ $id }}-message"
     role="dialog"
     aria-modal="true"
 >
@@ -75,27 +77,28 @@ $confirmClass = $confirmColors[$confirmColor] ?? $confirmColors['red'];
                                 {{ $title }}
                             </h3>
                             <div class="mt-2">
-                                <p class="text-sm text-gray-500">
+                                <p id="{{ $id }}-message" class="text-sm text-gray-500">
                                     {{ $message }}
                                 </p>
                             </div>
                             {{-- Campos ou resumo que acompanham a confirmação --}}
                             @isset($body)
-                                <div class="mt-4 text-left">{{ $body }}</div>
+                                <div class="mt-4 text-left" data-corpo>{{ $body }}</div>
                             @endisset
                         </div>
                     </div>
                 </div>
                 <!-- Actions -->
-                <div class="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6 gap-2">
-                    {{ $slot }}
+                {{-- Cancelar vem primeiro no HTML: sem campo no corpo, é nele que o foco começa e Enter não confirma sem querer --}}
+                <div class="bg-gray-50 px-4 py-3 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:px-6">
                     <button
                         type="button"
                         @click="open = false"
-                        class="mt-3 inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto"
+                        class="inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:w-auto"
                     >
                         {{ $cancelText }}
                     </button>
+                    {{ $slot }}
                 </div>
             </div>
         </div>

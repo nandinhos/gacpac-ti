@@ -63,9 +63,10 @@
             <!-- Tabs Navigation -->
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="border-b border-gray-200">
-                    <nav class="flex flex-wrap -mb-px">
+                    <nav aria-label="Seções do ativo" class="flex flex-wrap -mb-px">
                         @can('update', $asset)
-                        <button wire:click="$set('activeTab', 'dados')"
+                        <button type="button" wire:click="$set('activeTab', 'dados')"
+                                @if($activeTab === 'dados') aria-current="page" @endif
                                 class="px-6 py-3 border-b-2 font-medium text-sm transition-colors duration-200 {{ $activeTab === 'dados' ? 'border-fab-blue text-fab-blue' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
                             <svg class="w-4 h-4 inline-block mr-1 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -73,7 +74,8 @@
                             {{ __('Dados do Ativo') }}
                         </button>
 
-                        <button wire:click="$set('activeTab', 'fotos')"
+                        <button type="button" wire:click="$set('activeTab', 'fotos')"
+                                @if($activeTab === 'fotos') aria-current="page" @endif
                                 class="px-6 py-3 border-b-2 font-medium text-sm transition-colors duration-200 {{ $activeTab === 'fotos' ? 'border-fab-blue text-fab-blue' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
                             <svg class="w-4 h-4 inline-block mr-1 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -83,7 +85,8 @@
                         </button>
 
                         @can('viewAny', \App\Models\MaintenanceRecord::class)
-                        <button wire:click="$set('activeTab', 'manutencao')"
+                        <button type="button" wire:click="$set('activeTab', 'manutencao')"
+                                @if($activeTab === 'manutencao') aria-current="page" @endif
                                 class="px-6 py-3 border-b-2 font-medium text-sm transition-colors duration-200 {{ $activeTab === 'manutencao' ? 'border-fab-blue text-fab-blue' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
                             <svg class="w-4 h-4 inline-block mr-1 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -96,7 +99,8 @@
                         @endcan
 
                         @if($asset->isComputer())
-                        <button wire:click="$set('activeTab', 'configuracao')"
+                        <button type="button" wire:click="$set('activeTab', 'configuracao')"
+                                @if($activeTab === 'configuracao') aria-current="page" @endif
                                 class="px-6 py-3 border-b-2 font-medium text-sm transition-colors duration-200 {{ $activeTab === 'configuracao' ? 'border-fab-blue text-fab-blue' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
                             {{ __('Configuração') }}
                         </button>
@@ -389,7 +393,7 @@
                                     </div>
 
                                     <input id="uploadPhotos" x-ref="arquivos" type="file" multiple
-                                           accept="image/jpeg,image/png,image/webp" class="hidden"
+                                           accept="image/jpeg,image/png,image/webp" class="sr-only"
                                            x-on:change="
                                                if (validateFiles($el)) {
                                                    uploading = true;
@@ -426,7 +430,7 @@
                                             <div class="relative group" wire:key="preview-{{ $idx }}">
                                                 <img src="{{ $photo->temporaryUrl() }}"
                                                      class="h-24 w-24 object-cover rounded-lg border-2 border-white shadow-sm" />
-                                                <x-ui.icon-button label="Remover" danger wire:click="removePhoto({{ $idx }})" class="absolute -top-3 -right-3 bg-white shadow-md md:opacity-0 md:group-hover:opacity-100">
+                                                <x-ui.icon-button label="Remover" danger wire:click="removePhoto({{ $idx }})" class="absolute -top-3 -right-3 bg-white shadow-md md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100">
                                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                                                     </svg>
@@ -480,11 +484,10 @@
                                         {{ $photo->is_primary ? 'ring-2 ring-fab-blue ring-offset-2' : '' }}">
 
                                 {{-- Image (click abre lightbox) --}}
-                                <div class="relative aspect-square overflow-hidden cursor-pointer"
-                                     onclick="window.dispatchEvent(new CustomEvent('open-lightbox', { detail: { index: {{ $loop->index }} } }))">
+                                <div class="group relative aspect-square overflow-hidden">
                                     <img src="{{ $photo->storage_url }}"
                                          alt="{{ $photo->caption ?: 'Foto do ativo' }}"
-                                         class="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                                          loading="lazy" />
 
                                     {{-- Primary Badge --}}
@@ -509,6 +512,10 @@
                                             </svg>
                                         </span>
                                     </div>
+
+                                    <x-ui.icon-button :label="'Ampliar foto'.($photo->caption ? ': '.$photo->caption : '')"
+                                        class="absolute inset-0 !h-full !w-full hover:!bg-transparent"
+                                        onclick="window.dispatchEvent(new CustomEvent('open-lightbox', { detail: { index: {{ $loop->index }} } }))" />
                                 </div>
 
                                 {{-- Footer: legenda + meta + ações --}}

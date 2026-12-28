@@ -2,7 +2,7 @@
 
 {{-- Moldura das telas de acesso: login e senha --}}
 <x-guest-layout>
-    <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-gradient-to-br from-[#001a4d] via-[#002776] to-black relative overflow-hidden">
+    <div class="foco-claro min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-gradient-to-br from-[#001a4d] via-[#002776] to-black relative overflow-hidden">
         <!-- Decorative elements for glass effect -->
         <div class="absolute top-[-10%] left-[-10%] w-80 h-80 bg-fab-blue/20 rounded-full blur-3xl animate-pulse"></div>
         <div class="absolute bottom-[-10%] right-[-10%] w-96 h-96 bg-white/5 rounded-full blur-3xl"></div>

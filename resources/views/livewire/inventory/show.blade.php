@@ -18,7 +18,7 @@
         </x-slot>
     </x-ui.page-header>
 
-    <div x-data="inventoryScanner()">
+    <div x-data="inventoryScanner()" x-on:modal-closed.window="$event.detail === 'qr-scanner' && stopScan()">
         <!-- Scanner Area -->
         @if($inventory->status !== 'Concluído')
         <div class="mb-6 bg-white shadow sm:rounded-lg">
@@ -31,7 +31,9 @@
                             type="text" 
                             class="w-full pl-12" 
                             placeholder="Escanear ou digitar QR Code / Serial Number..." 
-                            autofocus 
+                            id="codigo-inventario"
+                            aria-label="Código do ativo"
+                            x-on:asset-found.window="$el.focus()"
                         />
                         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                             <svg class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -42,7 +44,7 @@
                     </div>
                     
                     <div class="flex gap-2 w-full md:w-auto">
-                        <x-secondary-button @click="startScan" class="justify-center w-full md:w-auto">
+                        <x-secondary-button x-on:click="startScan" class="justify-center w-full md:w-auto">
                             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -61,34 +63,15 @@
         @endif
 
         <!-- Scanner Modal -->
-        <div x-show="scanning" class="fixed inset-0 z-50 overflow-y-auto" style="display: none;">
-            <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-                <div class="fixed inset-0 transition-opacity" aria-hidden="true" @click="stopScan">
-                    <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
-                </div>
-
-                <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-
-                <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
-                    <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-                        <div class="sm:flex sm:items-start justify-center">
-                            <div class="mt-3 text-center sm:mt-0 sm:text-left w-full">
-                                <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4 text-center">
-                                    Escanear QR Code
-                                </h3>
-                                <div id="reader" class="w-full"></div>
-                                <p class="text-sm text-gray-500 mt-2 text-center">Aponte a câmera para o código do ativo.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-                        <x-secondary-button @click="stopScan" class="w-full justify-center sm:w-auto">
-                            Cancelar
-                        </x-secondary-button>
-                    </div>
+        <x-modal name="qr-scanner" title="Escanear QR Code" maxWidth="lg">
+            <div class="p-6">
+                <div wire:ignore id="reader" class="w-full"></div>
+                <p class="mt-2 text-center text-sm text-gray-500">Aponte a câmera para o código do ativo.</p>
+                <div class="mt-4 flex justify-end">
+                    <x-secondary-button x-on:click="$dispatch('close')">Cancelar</x-secondary-button>
                 </div>
             </div>
-        </div>
+        </x-modal>
 
         <script>
             function inventoryScanner() {
@@ -98,6 +81,7 @@
                     
                     startScan() {
                         this.scanning = true;
+                        this.$dispatch('open-modal', 'qr-scanner');
                         this.$nextTick(async () => {
                             let Html5QrcodeScanner;
 
@@ -106,9 +90,12 @@
                             } catch (error) {
                                 console.error("Html5QrcodeScanner not loaded", error);
                                 alert("Erro: Biblioteca de scanner não carregada. Verifique sua conexão.");
-                                this.scanning = false;
+                                this.$dispatch('close-modal', 'qr-scanner');
                                 return;
                             }
+
+                            // O modal pode ter sido fechado enquanto a biblioteca carregava
+                            if (! this.scanning) return;
 
                             if (this.html5QrcodeScanner === null) {
                                 this.html5QrcodeScanner = new Html5QrcodeScanner(
@@ -122,23 +109,16 @@
                     },
 
                     stopScan() {
-                        if (this.html5QrcodeScanner) {
-                            this.html5QrcodeScanner.clear().then(() => {
-                                this.scanning = false;
-                            }).catch(error => {
-                                console.error("Failed to clear scanner", error);
-                                this.scanning = false;
-                            });
-                        } else {
-                            this.scanning = false;
-                        }
+                        this.scanning = false;
+                        this.html5QrcodeScanner?.clear().catch(error => console.error("Failed to clear scanner", error));
+                        this.html5QrcodeScanner = null;
                     },
 
                     onScanSuccess(decodedText, decodedResult) {
                         // Play beep sound (optional)
                         // new Audio('/beep.mp3').play().catch(e => {}); 
 
-                        this.stopScan();
+                        this.$dispatch('close-modal', 'qr-scanner');
                         
                         // Set Livewire property and submit
                         @this.set('qrCodeInput', decodedText);

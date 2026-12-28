@@ -2,4 +2,6 @@
 // Do not import Alpine manually to avoid duplicate instances
 
 // Leitor de QR empacotado: o trecho só é baixado quando a tela de inventário o pede
+import './acessibilidade';
+
 window.loadQrScanner = () => import('html5-qrcode');

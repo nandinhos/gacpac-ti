@@ -11,6 +11,11 @@ $types = [
 
 <div {{ $attributes->merge([
     'role' => in_array($type, ['error', 'warning']) ? 'alert' : 'status',
+] + (in_array($type, ['success', 'error']) ? [
+    // Quem anuncia é o x-live-region; sem isto o leitor de tela falaria duas vezes
+    'aria-live' => 'off',
+    'data-aviso' => $type,
+] : []) + [
     'class' => 'rounded-md border px-4 py-3 text-sm '.($types[$type] ?? $types['info']).($dismissible ? ' flex items-center justify-between gap-2' : ''),
 ]) }}
     @if ($dismissible || $timeout) x-data="{ show: true }" x-show="show" x-transition.duration.300ms @endif

@@ -14,7 +14,7 @@
                     <form wire:submit="save" class="space-y-6">
                         <div>
                             <x-input-label for="name" :value="__('Nome da Categoria')" />
-                            <x-text-input id="name" type="text" class="mt-1 block w-full" wire:model="name" required autofocus />
+                            <x-text-input id="name" type="text" class="mt-1 block w-full" wire:model="name" required />
                             <x-input-error :messages="$errors->get('name')" class="mt-2" />
                         </div>
 

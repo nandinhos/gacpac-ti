@@ -237,10 +237,8 @@
     </div>
 
 {{-- Envio do documento --}}
-<x-modal name="upload-modal" :show="$showUploadModal" maxWidth="lg">
+<x-modal name="upload-modal" :title="$uploadReturnId ? __('Enviar Comprovante de Devolução Assinado') : __('Enviar Documento Assinado')" :show="$showUploadModal" maxWidth="lg">
     <form wire:submit="uploadSignedDocument" class="p-6">
-        <h3 class="text-lg font-medium text-gray-900 mb-4">{{ $uploadReturnId ? __('Enviar Comprovante de Devolução Assinado') : __('Enviar Documento Assinado') }}</h3>
-
         <div class="mb-4">
             <x-input-label for="signedDocument" :value="__('Arquivo').' (PDF, JPG, PNG - máx. 10MB)'" class="mb-2" />
             <input type="file" id="signedDocument" wire:model="signedDocument" accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-fab-blue hover:file:bg-blue-100">

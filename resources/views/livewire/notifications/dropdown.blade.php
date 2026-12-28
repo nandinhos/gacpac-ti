@@ -1,6 +1,6 @@
-<div class="relative ms-3" x-data="{ open: false }">
+<div class="relative ms-3" x-data="{ open: false }" x-on:keydown.escape="open = false; $el.querySelector('button').focus()">
     <div>
-        <x-ui.icon-button label="Ver notificações" class="relative !text-gray-400 hover:!text-gray-500" @click="open = !open">
+        <x-ui.icon-button :label="'Ver notificações'.($this->unreadCount > 0 ? ' ('.$this->unreadCount.' não lidas)' : '')" class="relative !text-gray-400 hover:!text-gray-500" x-bind:aria-expanded="open" @click="open = !open">
             <svg class="h-6 w-6 transform transition-transform duration-300 hover:scale-110" 
                  :class="{{ $this->unreadCount > 0 ? "'text-fab-blue animate-pulse'" : "''" }}"
                  fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -16,7 +16,7 @@
     </div>
 
     <!-- Dropdown Panel -->
-    <div x-show="open" 
+    <div x-show="open" role="region" aria-label="Notificações"
          @click.away="open = false"
          x-transition:enter="transition ease-out duration-100"
          x-transition:enter-start="transform opacity-0 scale-95"
@@ -36,7 +36,7 @@
 
         <div class="max-h-96 overflow-y-auto">
             @forelse($this->unreadNotifications as $notification)
-                <div wire:click="markAsRead('{{ $notification->id }}')" 
+                <div role="button" tabindex="0" x-on:keydown.enter.self="$el.click()" x-on:keydown.space.self.prevent="$el.click()" wire:key="aviso-{{ $notification->id }}" wire:click="markAsRead('{{ $notification->id }}')" 
                      class="px-4 py-3 hover:bg-gray-50 cursor-pointer border-b border-gray-50 last:border-0 transition duration-150 ease-in-out">
                     <div class="flex items-start">
                         <div class="flex-1">

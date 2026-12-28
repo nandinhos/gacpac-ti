@@ -23,6 +23,8 @@
               localStorage.setItem('sidebarCollapsed', this.collapsed);
           }
       }">
+    <x-skip-link />
+    <x-live-region />
     <div class="flex min-h-screen">
         <!-- Sidebar para Desktop -->
         <div class="hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-gray-200 shadow-sm z-30"
@@ -39,7 +41,7 @@
 
             <!-- Nav Items -->
             <div class="flex flex-col flex-grow overflow-y-auto overflow-x-hidden">
-                <nav class="flex-1 px-3 py-4 space-y-6">
+                <nav aria-label="Menu principal" class="flex-1 px-3 py-4 space-y-6">
                     @php
                         $navGroups = [
                             'Principal' => [
@@ -79,7 +81,8 @@
                             <div class="h-px bg-gray-200 mx-3 my-2" x-show="collapsed"></div> {{-- Separator for collapsed --}}
 
                             @foreach($items as $item)
-                                <a href="{{ Route::has($item['route']) ? route($item['route']) : '#' }}" 
+                                <a href="{{ Route::has($item['route']) ? route($item['route']) : '#' }}"
+                                   @if(request()->routeIs($item['route'] . '*')) aria-current="page" @endif
                                    class="group flex items-center px-3 py-2 text-sm font-medium rounded-md 
                                           {{ request()->routeIs($item['route'] . '*') 
                                               ? 'bg-fab-blue text-white shadow-md' 
@@ -119,7 +122,9 @@
         </div>
 
         <!-- Mobile sidebar -->
-        <div x-show="sidebarOpen" class="fixed inset-0 z-40 flex lg:hidden" style="display: none;" x-cloak>
+        <div x-show="sidebarOpen" x-trap.noscroll="sidebarOpen" x-on:keydown.escape.window="sidebarOpen = false"
+             role="dialog" aria-modal="true" aria-label="Menu principal"
+             class="fixed inset-0 z-40 flex lg:hidden" style="display: none;" x-cloak>
             <div x-show="sidebarOpen" 
                  x-transition:enter="transition-opacity ease-linear duration-300" 
                  x-transition:enter-start="opacity-0" 
@@ -138,7 +143,7 @@
                  x-transition:leave-start="translate-x-0" 
                  x-transition:leave-end="-translate-x-full" 
                  class="relative flex flex-col flex-1 w-full max-w-xs bg-white">
-                <div class="absolute top-0 right-0 pt-2 -mr-12">
+                <div class="foco-claro absolute top-0 right-0 pt-2 -mr-12">
                     <x-ui.icon-button label="Fechar menu" class="ml-1 !text-white hover:!bg-white/10" @click="sidebarOpen = false">
                         <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -150,13 +155,14 @@
                         <x-application-logo class="w-auto h-8 text-fab-blue" />
                         <span class="ml-2 text-lg font-semibold text-gray-900">SGTI-GAC</span>
                     </div>
-                    <nav class="mt-5 px-2 space-y-1">
+                    <nav aria-label="Menu principal" class="mt-5 px-2 space-y-1">
                          {{-- Mobile Nav uses the same structure but flattened or grouped --}}
                          @foreach($navGroups as $groupName => $items)
                             <div class="pt-4 first:pt-0">
                                 <h3 class="px-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">{{ $groupName }}</h3>
                                 @foreach($items as $item)
-                                    <a href="{{ Route::has($item['route']) ? route($item['route']) : '#' }}" 
+                                    <a href="{{ Route::has($item['route']) ? route($item['route']) : '#' }}"
+                                       @if(request()->routeIs($item['route'] . '*')) aria-current="page" @endif
                                        class="flex items-center px-2 py-2 text-base font-medium rounded-md 
                                               {{ request()->routeIs($item['route'] . '*') 
                                                   ? 'bg-fab-blue text-white' 
@@ -202,7 +208,7 @@
                         <div class="relative ml-3">
                             <x-dropdown align="right" width="48">
                                 <x-slot name="trigger">
-                                    <button type="button" class="flex items-center max-w-xs text-sm bg-white rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-fab-blue transition-shadow hover:shadow-md">
+                                    <button type="button" aria-haspopup="true" x-bind:aria-expanded="open" class="flex items-center max-w-xs text-sm bg-white rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-fab-blue transition-shadow hover:shadow-md">
                                         <span class="sr-only">Menu do usuário</span>
                                         <div class="flex items-center justify-center w-8 h-8 font-medium text-white bg-fab-blue rounded-full text-sm shadow-sm">
                                             {{ substr(Auth::user()->name, 0, 1) }}
@@ -215,7 +221,8 @@
                                 </x-slot>
 
                                 <x-slot name="content">
-                                    <x-dropdown-link :href="route('profile.edit')">
+                                    <nav aria-label="Menu do usuário">
+                                    <x-dropdown-link :href="route('profile.edit')" :aria-current="request()->routeIs('profile.edit') ? 'page' : false">
                                         {{ __('Perfil') }}
                                     </x-dropdown-link>
 
@@ -228,6 +235,7 @@
                                             {{ __('Sair') }}
                                         </x-dropdown-link>
                                     </form>
+                                    </nav>
                                 </x-slot>
                             </x-dropdown>
                         </div>
@@ -236,7 +244,7 @@
             </div>
 
             <!-- Main content -->
-            <main class="flex-1 overflow-y-auto bg-gray-50">
+            <main id="conteudo" tabindex="-1" class="flex-1 overflow-y-auto bg-gray-50">
                 <div class="py-6">
                     <div class="px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
                         {{ $slot }}

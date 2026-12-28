@@ -7,7 +7,7 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
                                 <x-input-label for="name" :value="__('Nome do Ativo / Descrição')" />
-                                <x-text-input wire:model="name" id="name" class="block mt-1 w-full" type="text" required autofocus />
+                                <x-text-input wire:model="name" id="name" class="block mt-1 w-full" type="text" required />
                                 <x-input-error :messages="$errors->get('name')" class="mt-2" />
                             </div>
 

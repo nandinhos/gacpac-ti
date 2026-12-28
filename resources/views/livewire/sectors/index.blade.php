@@ -29,7 +29,8 @@
             @forelse ($sectors as $sector)
                 <tr wire:key="sector-{{ $sector->id }}" class="cursor-pointer hover:bg-gray-50" x-on:click="activeSector = (activeSector === {{ $sector->id }} ? null : {{ $sector->id }})" x-bind:aria-expanded="activeSector === {{ $sector->id }}">
                     <x-ui.td label="Nome">
-                        <div class="flex items-center">
+                        {{-- O clique sobe até a linha; isto existe para o teclado alcançar --}}
+                        <div role="button" tabindex="0" x-on:keydown.enter.self="$el.click()" x-on:keydown.space.self.prevent="$el.click()" class="flex items-center rounded-md" x-bind:aria-expanded="activeSector === {{ $sector->id }}">
                             <svg class="w-4 h-4 mr-2 shrink-0 text-gray-400 transition-transform" x-bind:class="{ 'rotate-90': activeSector === {{ $sector->id }} }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                             </svg>

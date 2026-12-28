@@ -81,7 +81,9 @@ protected function defaultSort(): array { return ['name', 'asc']; }
     <x-slot name="body">Campos ou resumo (opcional)</x-slot>
     <x-danger-button wire:click="delete">Excluir</x-danger-button>
 </x-confirm-modal>
-<x-modal name="reopen-modal" :show="$showReopenModal">Conteúdo</x-modal>
+<x-modal name="reopen-modal" title="Reabrir" :show="$showReopenModal">Conteúdo</x-modal>
 <x-photo-lightbox :photos="$assetPhotos" />
 <x-application-logo class="h-8 text-fab-blue" />
+<x-skip-link />                                    {{-- primeiro item do body; leva a main#conteudo (já está nos layouts) --}}
+<x-live-region />                                  {{-- regiões aria-live; anunciam erros e x-ui.alert (já está nos layouts) --}}
 ```
