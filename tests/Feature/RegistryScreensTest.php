@@ -139,7 +139,7 @@ class RegistryScreensTest extends TestCase
             ->assertDispatched('close-confirm-delete-maintenance');
 
         $this->assertSoftDeleted($category);
-        $this->assertModelMissing($record);
+        $this->assertSoftDeleted($record);
     }
 
     #[Test]

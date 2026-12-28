@@ -152,9 +152,9 @@ class CustodyInventoryScreensTest extends TestCase
             ->call('delete', $inventory->id)
             ->assertDispatched('close-confirm-delete-modal');
 
-        $this->assertModelMissing($custody);
-        $this->assertModelMissing($item);
-        $this->assertModelMissing($inventory);
+        $this->assertSoftDeleted($custody);
+        $this->assertSoftDeleted($item);
+        $this->assertSoftDeleted($inventory);
     }
 
     #[Test]

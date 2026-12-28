@@ -182,6 +182,8 @@ class DemoDataTest extends TestCase
         $demoCustody->documents()->create(['path' => 'signed-documents/trocado.pdf', 'uploaded_by' => $real->id]);
         $demoPhotos = AssetPhoto::where('is_demo', true)->pluck('url')->all();
         $this->assertCount(3, $demoPhotos);
+        AssetPhoto::where('is_demo', true)->whereNull('moment')->firstOrFail()->delete();
+        InventoryRecord::where('is_demo', true)->where('status', 'Em Andamento')->firstOrFail()->delete();
         $demoAsset->delete(); // excluído logicamente também sai
         // Correção feita na tela sobre um ativo de exemplo não trava a limpeza.
         $extra = AssetCorrection::factory()->create(['asset_id' => $demoAsset->id, 'user_id' => $real->id]);

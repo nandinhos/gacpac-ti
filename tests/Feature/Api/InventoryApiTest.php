@@ -147,7 +147,7 @@ class InventoryApiTest extends TestCase
 
         $this->deleteJson("/api/inventory/{$record->id}")->assertOk();
 
-        $this->assertDatabaseMissing('inventory_records', ['id' => $record->id]);
+        $this->assertSoftDeleted($record);
     }
 
     public function test_reopen_and_delete_keep_the_screen_permissions(): void

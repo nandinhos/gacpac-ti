@@ -15,6 +15,7 @@ use App\Models\CustodyLog;
 use App\Models\CustodyReturn;
 use App\Models\InventoryAsset;
 use App\Models\InventoryRecord;
+use App\Models\Notification;
 use App\Models\User;
 use App\Services\AssetPhotoService;
 use App\Services\CustodyService;
@@ -51,7 +52,7 @@ class AuditCoverageTest extends TestCase
     {
         $models = collect(File::files(app_path('Models')))
             ->map(fn ($file) => 'App\\Models\\'.$file->getFilenameWithoutExtension())
-            ->reject(fn (string $model) => $model === AuditLog::class);
+            ->reject(fn (string $model) => in_array($model, [AuditLog::class, Notification::class], true)); // o aviso é auditado no usuário
 
         foreach ($models as $model) {
             $this->assertContains(Auditable::class, class_uses_recursive($model), "{$model} não é auditado");

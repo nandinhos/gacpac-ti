@@ -144,7 +144,7 @@ class CustodyRulesTest extends TestCase
 
         $this->deleteJson("/api/custody/{$custody->id}")->assertOk();
 
-        $this->assertModelMissing($custody);
+        $this->assertSoftDeleted($custody);
         $this->assertModelExists($other);
         $this->assertFree($asset);
         $this->assertHeld($otherAsset);
@@ -243,7 +243,7 @@ class CustodyRulesTest extends TestCase
 
         Livewire::test(Custody\Index::class)->call('delete', $custody->id);
 
-        $this->assertModelMissing($custody);
+        $this->assertSoftDeleted($custody);
         $this->assertFree($asset);
     }
 

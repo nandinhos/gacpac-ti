@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Traits\NeverDeleted;
 use Illuminate\Database\Eloquent\Model;
 
 class AuditLog extends Model
 {
+    use NeverDeleted;
+
     /**
      * Rótulo e cor de tela por evento; o valor gravado não muda.
      */

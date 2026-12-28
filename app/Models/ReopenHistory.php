@@ -3,11 +3,12 @@
 namespace App\Models;
 
 use App\Traits\Auditable;
+use App\Traits\NeverDeleted;
 use Illuminate\Database\Eloquent\Model;
 
 class ReopenHistory extends Model
 {
-    use Auditable;
+    use Auditable, NeverDeleted;
 
     protected $table = 'reopen_history';
 

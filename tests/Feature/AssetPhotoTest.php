@@ -173,8 +173,8 @@ class AssetPhotoTest extends TestCase
             ->test(Edit::class, ['asset' => $asset])
             ->call('deletePhoto', $photo->id);
 
-        $this->assertDatabaseMissing('asset_photos', ['id' => $photo->id]);
-        Storage::disk('local')->assertMissing($path);
+        $this->assertSoftDeleted($photo);
+        Storage::disk('local')->assertExists($path);
     }
 
     #[Test]

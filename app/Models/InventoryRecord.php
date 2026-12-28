@@ -5,10 +5,11 @@ namespace App\Models;
 use App\Traits\Auditable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class InventoryRecord extends Model
 {
-    use Auditable, HasFactory;
+    use Auditable, HasFactory, SoftDeletes;
 
     protected $table = 'inventory_records';
 
@@ -48,7 +49,7 @@ class InventoryRecord extends Model
 
     public function assets()
     {
-        return $this->belongsToMany(Asset::class, 'inventory_assets', 'inventory_id', 'asset_id');
+        return $this->belongsToMany(Asset::class, 'inventory_assets', 'inventory_id', 'asset_id')->wherePivotNull('deleted_at');
     }
 
     public function uncataloguedItems()

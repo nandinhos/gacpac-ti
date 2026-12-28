@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Traits\Auditable;
+use App\Traits\NeverDeleted;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -16,7 +17,7 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use Auditable, HasApiTokens, HasFactory, HasRoles, Notifiable;
+    use Auditable, HasApiTokens, HasFactory, HasRoles, NeverDeleted, Notifiable;
 
     /**
      * Spatie guard pinned to web: Auth::shouldUse('sanctum') rewrites
@@ -130,6 +131,12 @@ class User extends Authenticatable
     public function inventoryRecords()
     {
         return $this->hasMany(InventoryRecord::class, 'responsible_user_id');
+    }
+
+    /** Troca o modelo do pacote pelo que tem exclusão lógica. */
+    public function notifications()
+    {
+        return $this->morphMany(Notification::class, 'notifiable')->latest();
     }
 
     public function custodyLogs()

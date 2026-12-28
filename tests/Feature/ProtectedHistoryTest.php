@@ -130,11 +130,10 @@ class ProtectedHistoryTest extends TestCase
     {
         $user = User::factory()->create();
         $user->update(['password' => 'outra-senha-123', 'name' => 'Nome Novo']);
-        $user->delete();
 
         $logs = AuditLog::where('auditable_type', User::class)->where('auditable_id', $user->id)->get();
 
-        $this->assertCount(3, $logs);
+        $this->assertCount(2, $logs);
         foreach ($logs as $log) {
             foreach (['password', 'remember_token'] as $attribute) {
                 $this->assertArrayNotHasKey($attribute, $log->old_values ?? []);

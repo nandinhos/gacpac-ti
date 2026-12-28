@@ -260,7 +260,7 @@ class AssetCorrectionTest extends TestCase
         $correction = AssetCorrection::factory()->create();
 
         try {
-            \DB::transaction(fn () => $correction->author->delete());
+            \DB::transaction(fn () => \DB::table('users')->where('id', $correction->user_id)->delete());
         } catch (QueryException) {
             // O banco recusa excluir quem assinou uma correção.
         }

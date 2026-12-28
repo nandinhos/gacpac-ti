@@ -349,7 +349,7 @@ class CustodyReturnSealTest extends TestCase
             ->call('delete')
             ->assertHasNoErrors();
 
-        $this->assertModelMissing($this->custody);
+        $this->assertSoftDeleted($this->custody);
         $this->assertSame(AssetStatus::DISPONIVEL, $this->monitor->fresh()->status);
     }
 }

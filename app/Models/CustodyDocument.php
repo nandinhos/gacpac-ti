@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Traits\Auditable;
+use App\Traits\NeverDeleted;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 
@@ -12,7 +13,7 @@ use Illuminate\Support\Facades\Storage;
  */
 class CustodyDocument extends Model
 {
-    use Auditable;
+    use Auditable, NeverDeleted;
 
     public $timestamps = false;
 

@@ -196,7 +196,7 @@ class MaintenanceTest extends TestCase
             ->test(Index::class, ['asset' => $asset])
             ->call('delete', $record->id);
 
-        $this->assertDatabaseMissing('maintenance_records', ['id' => $record->id]);
+        $this->assertSoftDeleted($record);
     }
 
     #[Test]

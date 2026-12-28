@@ -182,7 +182,8 @@ class CustodyService
             }
 
             $custody->heldAssets()->orderBy('assets.id')->lockForUpdate()->get()->each($this->release(...));
-            $this->auditItems($custody, fn () => $custody->assets()->detach());
+            // Os itens continuam ligados à cautela excluída: é o que diz o que ela continha.
+            $custody->auditList('itens', $this->heldLabels($custody), []);
             $custody->delete();
         });
     }
@@ -194,7 +195,8 @@ class CustodyService
     {
         $suffix = '/GAC-PAC/'.now()->year;
 
-        $last = CustodyLog::where('cautela_number', 'like', '%'.$suffix)
+        // Número de cautela excluída não volta: o termo dela pode ter sido impresso.
+        $last = CustodyLog::withTrashed()->where('cautela_number', 'like', '%'.$suffix)
             ->pluck('cautela_number')
             ->max(fn (string $number) => (int) $number);
 
@@ -253,11 +255,15 @@ class CustodyService
     /** A ligação cautela-ativo não gera evento: registra quais itens estavam e quais ficaram com o militar. */
     private function auditItems(CustodyLog $custody, Closure $change): void
     {
-        $held = fn () => $custody->heldAssets()->get()->map(fn (Asset $asset) => "#{$asset->id} {$asset->name}")->all();
-
-        $before = $held();
+        $before = $this->heldLabels($custody);
         $change();
-        $custody->auditList('itens', $before, $held());
+        $custody->auditList('itens', $before, $this->heldLabels($custody));
+    }
+
+    /** @return array<int, string> */
+    private function heldLabels(CustodyLog $custody): array
+    {
+        return $custody->heldAssets()->get()->map(fn (Asset $asset) => "#{$asset->id} {$asset->name}")->all();
     }
 
     private function release(Asset $asset): void

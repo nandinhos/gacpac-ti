@@ -379,11 +379,12 @@ class DemoDataService
                 $conflicts[] = "Configuração #{$id} foi registrada ou anulada por um usuário de exemplo.";
             });
 
-        // Foto comum de um ativo de exemplo trava a limpeza. A de evidência não tem como ser
-        // excluída pela aplicação: sai junto com o ativo, como a configuração.
+        // Foto comum de um ativo de exemplo trava a limpeza, até ser excluída na tela. A de evidência
+        // não tem como ser excluída pela aplicação: sai junto com o ativo, como a configuração.
         DB::table('asset_photos')
             ->where('is_demo', false)
             ->whereNull('moment')
+            ->whereNull('deleted_at')
             ->whereIn('asset_id', $this->demoIds('assets'))
             ->orderBy('id')
             ->get(['id', 'asset_id'])
@@ -476,13 +477,13 @@ class DemoDataService
      */
     private function files(): array
     {
-        $signedTerms = CustodyLog::where('is_demo', true)->get()->map->signedTermPath()->filter()
+        $signedTerms = CustodyLog::withTrashed()->where('is_demo', true)->get()->map->signedTermPath()->filter()
             ->merge(DB::table('custody_documents')->whereIn('custody_log_id', $this->demoIds('custody_logs'))->pluck('path'))->unique();
 
         $documents = AssetCorrection::whereIn('asset_id', $this->demoIds('assets'))->pluck('document_path');
 
         return [
-            'local' => AssetPhoto::where('is_demo', true)->orWhereIn('asset_id', $this->demoIds('assets'))->pluck('url')->merge($signedTerms)->merge($documents)->values()->all(),
+            'local' => AssetPhoto::withTrashed()->where('is_demo', true)->orWhereIn('asset_id', $this->demoIds('assets'))->pluck('url')->merge($signedTerms)->merge($documents)->values()->all(),
             'public' => User::where('is_demo', true)->whereNotNull('profile_photo_path')->pluck('profile_photo_path')->all(),
         ];
     }

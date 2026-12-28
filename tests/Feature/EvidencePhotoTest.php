@@ -246,8 +246,8 @@ class EvidencePhotoTest extends TestCase
 
         Livewire::test(Edit::class, ['asset' => $asset])->call('deletePhoto', $photo->id)->assertHasNoErrors();
 
-        $this->assertNull($photo->fresh());
-        Storage::disk('local')->assertMissing($photo->url);
+        $this->assertSoftDeleted($photo);
+        Storage::disk('local')->assertExists($photo->url);
     }
 
     #[Test]

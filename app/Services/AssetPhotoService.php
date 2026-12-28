@@ -17,8 +17,6 @@ use Illuminate\Validation\ValidationException;
 use RuntimeException;
 use Throwable;
 
-use function Illuminate\Support\defer;
-
 /**
  * Único lugar que envia, exclui e anula foto de ativo.
  */
@@ -111,7 +109,7 @@ class AssetPhotoService
         });
     }
 
-    /** Só a foto comum. */
+    /** Só a foto comum. O arquivo continua no disco: a exclusão é lógica. */
     public function delete(AssetPhoto $photo): void
     {
         if ($photo->isEvidence()) {
@@ -120,16 +118,12 @@ class AssetPhotoService
             ]);
         }
 
-        $path = $photo->url;
         $wasPrimary = $photo->is_primary;
         $photo->delete();
 
         if ($wasPrimary) {
             $this->promote($photo->asset_id);
         }
-
-        // O arquivo só sai depois da resposta: apagado antes, o morph do Livewire recebe 403.
-        defer(fn () => Storage::disk('local')->delete($path))->always();
     }
 
     /** Anular esta foto deixaria um upgrade válido sem nenhuma foto de depois? */
