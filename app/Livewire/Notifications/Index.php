@@ -43,6 +43,7 @@ class Index extends Component
     {
         $this->authorize('system.access');
 
+        $this->dispatch('close-confirm-delete-notification');
         Auth::user()->notifications()->findOrFail($notificationId)->delete();
         $this->dispatch('notifications-changed');
     }

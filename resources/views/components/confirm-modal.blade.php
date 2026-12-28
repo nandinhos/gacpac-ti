@@ -55,6 +55,8 @@ $confirmClass = $confirmColors[$confirmColor] ?? $confirmColors['red'];
                 x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
                 x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
                 class="relative flex max-h-[calc(100dvh-2rem)] flex-col sm:max-h-[calc(100dvh-4rem)] transform overflow-hidden rounded-lg bg-white text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg"
+                {{-- Fechando, não aceita mais clique: o segundo, depois da resposta, desfaria a ação --}}
+                x-bind:class="open || 'pointer-events-none'"
                 @click.stop
             >
                 {{-- Só o corpo rola: os botões ficam sempre à vista --}}

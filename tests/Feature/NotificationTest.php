@@ -89,7 +89,8 @@ class NotificationTest extends TestCase
 
         Livewire::actingAs($this->user)
             ->test(Index::class)
-            ->call('deleteNotification', $notification->id);
+            ->call('deleteNotification', $notification->id)
+            ->assertDispatched('close-confirm-delete-notification');
 
         $this->assertEquals(0, $this->user->notifications()->count());
     }

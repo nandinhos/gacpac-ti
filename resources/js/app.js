@@ -3,5 +3,6 @@
 
 // Leitor de QR empacotado: o trecho só é baixado quando a tela de inventário o pede
 import './acessibilidade';
+import './carregamento';
 
 window.loadQrScanner = () => import('html5-qrcode');

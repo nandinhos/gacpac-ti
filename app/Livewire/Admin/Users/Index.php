@@ -91,6 +91,8 @@ class Index extends Component
     {
         $user = User::findOrFail($userId);
         $this->authorize('update', $user);
+        $this->dispatch('close-confirm-deactivate-user');
+        $this->dispatch('close-confirm-activate-user');
 
         if ($user->id === Auth::id()) {
             session()->flash('error', 'Você não pode desativar seu próprio usuário.');

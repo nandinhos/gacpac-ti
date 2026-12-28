@@ -225,6 +225,7 @@ class Edit extends Component
             ->where('asset_id', $this->asset->id)
             ->first()
             ?->update(['caption' => $newCaption ?: null]);
+        $this->dispatch('caption-saved', id: (int) $photoId);
 
         session()->flash('photo-message', 'Legenda atualizada com sucesso.');
     }
@@ -232,6 +233,7 @@ class Edit extends Component
     public function deletePhoto($photoId, AssetPhotoService $photos)
     {
         $this->authorize('update', $this->asset);
+        $this->dispatch('close-confirm-delete-photo');
 
         $photos->delete($this->asset->photos()->findOrFail((int) $photoId));
 

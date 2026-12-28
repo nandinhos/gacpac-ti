@@ -163,7 +163,7 @@
             message="O usuário perde o acesso ao sistema. O histórico é mantido e ele pode ser reativado."
             confirmText="Desativar"
         >
-            <x-danger-button type="button" class="justify-center" x-on:click="$wire.toggleStatus(userId); open = false">
+            <x-danger-button type="button" class="justify-center" x-bind:data-id="userId" wire:click="toggleStatus($event.currentTarget.dataset.id)">
                 Desativar
             </x-danger-button>
         </x-confirm-modal>
@@ -177,7 +177,7 @@
             confirmText="Ativar"
             confirmColor="green"
         >
-            <x-primary-button type="button" class="justify-center" x-on:click="$wire.toggleStatus(userId); open = false">
+            <x-primary-button type="button" class="justify-center" x-bind:data-id="userId" wire:click="toggleStatus($event.currentTarget.dataset.id)">
                 Ativar
             </x-primary-button>
         </x-confirm-modal>

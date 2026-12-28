@@ -536,7 +536,8 @@
 
                                 {{-- Footer: legenda + meta + ações --}}
                                 <div class="px-3 py-2.5 border-t border-gray-100 space-y-2"
-                                     x-data="{ editing: false, captionText: @js($photo->caption ?? '') }">
+                                     x-data="{ editing: false, captionText: @js($photo->caption ?? '') }"
+                                     x-on:caption-saved.window="if ($event.detail.id == {{ $photo->id }}) editing = false">
 
                                     {{-- Legenda editavel --}}
                                     <div class="min-h-[1rem]">
@@ -554,12 +555,12 @@
                                             <x-text-input type="text"
                                                    x-ref="captionInput{{ $photo->id }}"
                                                    x-model="captionText"
-                                                   x-on:keydown.enter="$wire.updateCaption({{ $photo->id }}, captionText); editing = false"
+                                                   x-on:keydown.enter="$el.nextElementSibling.click()"
                                                    x-on:keydown.escape="captionText = {{ \Illuminate\Support\Js::from($photo->caption ?? '') }}; editing = false"
                                                    class="w-full min-w-0 text-xs px-1.5 py-0.5"
                                                    placeholder="Digite a legenda..."
                                                    maxlength="255" />
-                                            <x-ui.icon-button label="Salvar" x-on:click="$wire.updateCaption({{ $photo->id }}, captionText); editing = false">
+                                            <x-ui.icon-button label="Salvar" x-bind:data-legenda="captionText" wire:click="updateCaption({{ $photo->id }}, $event.currentTarget.dataset.legenda)">
                                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                                                 </svg>
@@ -649,7 +650,7 @@
             message="Tem certeza que deseja excluir esta foto? Esta ação não pode ser desfeita."
             cancelText="Cancelar"
         >
-            <x-danger-button type="button" x-on:click="$wire.deletePhoto(deletePhotoId); open = false" class="w-full justify-center sm:ml-3 sm:w-auto">
+            <x-danger-button type="button" x-bind:data-id="deletePhotoId" wire:click="deletePhoto($event.currentTarget.dataset.id)" class="w-full justify-center sm:ml-3 sm:w-auto">
                 Sim, excluir
             </x-danger-button>
         </x-confirm-modal>

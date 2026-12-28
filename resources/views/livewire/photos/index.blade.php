@@ -149,7 +149,7 @@
         message="Tem certeza que deseja excluir esta foto?"
         cancelText="Cancelar"
     >
-        <x-danger-button type="button" x-on:click="$wire.deletePhoto(deletePhotoId); open = false" class="w-full justify-center sm:ml-3 sm:w-auto">
+        <x-danger-button type="button" x-bind:data-id="deletePhotoId" wire:click="deletePhoto($event.currentTarget.dataset.id)" class="w-full justify-center sm:ml-3 sm:w-auto">
             Excluir
         </x-danger-button>
     </x-confirm-modal>

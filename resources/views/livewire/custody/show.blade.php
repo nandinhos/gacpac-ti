@@ -242,6 +242,7 @@
         <div class="mb-4">
             <x-input-label for="signedDocument" :value="__('Arquivo').' (PDF, JPG, PNG - máx. 10MB)'" class="mb-2" />
             <input type="file" id="signedDocument" wire:model="signedDocument" accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-sm text-gray-500 file:mr-4 file:min-h-11 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-fab-blue hover:file:bg-blue-100">
+            <p wire:loading wire:target="signedDocument" class="mt-2 text-sm text-gray-500">{{ __('Enviando o arquivo...') }}</p>
             <x-input-error :messages="$errors->get('signedDocument')" class="mt-2" />
         </div>
 

@@ -185,7 +185,7 @@ class EvidencePhotoTest extends TestCase
 
         // Mesma proteção das fotos de upgrade.
         $this->assertThrows(fn () => $photos[0]->delete(), LogicException::class);
-        Livewire::test(Edit::class, ['asset' => $asset])->call('deletePhoto', $photos[0]->id)->assertHasErrors('photo');
+        Livewire::test(Edit::class, ['asset' => $asset])->call('deletePhoto', $photos[0]->id)->assertHasErrors('photo')->assertDispatched('close-confirm-delete-photo');
         $this->assertNotNull($photos[0]->fresh());
 
         // De fábrica não leva foto do que foi encontrado.

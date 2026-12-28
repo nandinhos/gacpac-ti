@@ -199,6 +199,9 @@
                 </div>
                 <div class="flex justify-between flex-1 min-w-0 px-4">
                     <div class="flex items-center flex-1 min-w-0">
+                        @canany(['assets.view', 'custody.view', 'users.manage'])
+                            @livewire('global-search')
+                        @endcanany
                     </div>
                     <div class="flex items-center ml-4 md:ml-6 space-x-4">
                         <!-- Notifications -->

@@ -215,15 +215,18 @@ class AdminScreensTest extends TestCase
             ->assertSeeHtml("\$dispatch('open-confirm-activate-user', { id: {$inactive->id} })")
             ->assertSeeHtml('aria-label="Desativar"')
             ->assertSeeHtml('aria-label="Ativar"')
-            // Nenhum clique da tela muda o status sem passar pelo modal
-            ->assertDontSeeHtml('wire:click="toggleStatus');
+            ->assertDontSeeHtml('x-on:click="$wire.toggleStatus');
+
+        // Nenhum clique da tela muda o status sem passar pelo modal: só os dois botões de confirmação chamam
+        $this->assertSame(2, substr_count($list->html(), 'wire:click="toggleStatus'));
+        $this->assertSame(2, substr_count($list->html(), 'wire:click="toggleStatus($event.currentTarget.dataset.id)"'));
 
         $this->assertDoesNotMatchRegularExpression('/<x-ui\.badge[^>]*(wire:click|x-on:click)/', File::get(resource_path('views/livewire/admin/users/index.blade.php')));
 
-        $list->call('toggleStatus', $active->id);
+        $list->call('toggleStatus', $active->id)->assertDispatched('close-confirm-deactivate-user');
         $this->assertFalse($active->fresh()->is_active);
 
-        $list->call('toggleStatus', $inactive->id);
+        $list->call('toggleStatus', $inactive->id)->assertDispatched('close-confirm-activate-user');
         $this->assertTrue($inactive->fresh()->is_active);
     }
 
@@ -276,9 +279,13 @@ class AdminScreensTest extends TestCase
         $this->admin->notify(new InventoryAssignedNotification(InventoryRecord::factory()->create()));
         $id = $this->admin->notifications()->value('id');
 
-        Livewire::test(NotificationsIndex::class)
+        $html = Livewire::test(NotificationsIndex::class)
             ->assertSeeHtml("\$dispatch('open-confirm-delete-notification', { id: '{$id}' })")
-            ->assertDontSeeHtml('wire:click="deleteNotification');
+            ->html();
+
+        // Só o botão de confirmação do modal chama a exclusão
+        $this->assertSame(1, substr_count($html, 'wire:click="deleteNotification'));
+        $this->assertStringContainsString('wire:click="deleteNotification($event.currentTarget.dataset.id)"', $html);
     }
 
     #[Test]

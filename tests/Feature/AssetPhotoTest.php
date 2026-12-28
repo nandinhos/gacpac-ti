@@ -171,7 +171,8 @@ class AssetPhotoTest extends TestCase
 
         Livewire::actingAs($user)
             ->test(Edit::class, ['asset' => $asset])
-            ->call('deletePhoto', $photo->id);
+            ->call('deletePhoto', $photo->id)
+            ->assertDispatched('close-confirm-delete-photo');
 
         $this->assertSoftDeleted($photo);
         Storage::disk('local')->assertExists($path);

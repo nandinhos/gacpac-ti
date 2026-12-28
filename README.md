@@ -83,8 +83,8 @@ Os dois pedem confirmação e recusam produção, salvo `--force`.
 │   ├── livewire/           # Views dos componentes Livewire
 │   └── layouts/            # app, guest, print
 ├── routes/
-│   ├── web.php             # ~63 rotas web (auth + Livewire)
-│   └── api.php             # 52 rotas API REST (prefixo api.)
+│   ├── web.php             # Rotas web (auth + Livewire)
+│   └── api.php             # 51 rotas API REST (prefixo api.)
 ├── database/
 │   ├── migrations/         # Schema PostgreSQL
 │   └── seeders/            # Papéis e permissões e usuários de teste
@@ -97,14 +97,20 @@ Os dois pedem confirmação e recusam produção, salvo `--force`.
 
 ## 🎯 Funcionalidades
 
-- **Ativos:** cadastro completo, fotos, QR Code, categorias, status e manutenções
-- **Cautelas:** emissão, check-in/check-out, termos em PDF, responsável militar
-- **Inventários:** comissões, varredura, itens encontrados/pendentes, reabertura
+- **Ativos:** cadastro, fotos, categorias, status, manutenções, ficha em PDF e descarga com documento
+- **Dados oficiais:** descrição, BMP (patrimônio), série, marca, modelo e código interno não mudam depois de preenchidos; erro de digitação só o administrador corrige, com documento comprobatório
+- **Configuração real:** nos computadores, de fábrica e atual por componente, com upgrades, custo, histórico e fotos de evidência
+- **Cautelas:** emissão, devolução total ou por item com selo e comprovante, termo com a configuração do dia da entrega e papel assinado
+- **Inventários:** comissões, conferência por câmera (QR da etiqueta) ou digitação, itens não catalogados, reabertura
+- **Etiquetas:** QR Code do BMP gerado no próprio servidor, uma ou várias em folha A4
+- **Busca global:** ativo (BMP, código, série, descrição), cautela (número) e militar (nome) no cabeçalho de toda tela, conforme a permissão de cada um
+- **Uso no celular e acessibilidade:** telas a partir de 360 px, operação por teclado e verificação automática WCAG 2.1 AA; as ações em andamento aparecem na tela e não disparam duas vezes
 - **Pessoal:** militares com posto/graduação da FAB, vínculo com setores
-- **Dashboard:** visão geral com estatísticas e atividades recentes
-- **Notificações:** centro de notificações (criação, leitura, contadores)
-- **Relatórios:** telas paginadas + exportação em PDF
-- **API REST:** 52 endpoints sob `http://localhost:8900/api` — ver [docs/API.md](./docs/API.md)
+- **Dashboard e notificações:** estatísticas, atividades recentes e avisos
+- **Relatórios e auditoria:** exportação em PDF e registro do que foi alterado, por quem e quando
+- **API REST:** 51 endpoints sob `http://localhost:8900/api` — ver [docs/API.md](./docs/API.md)
+
+No celular, a câmera só abre em endereço **https** (fora do próprio computador). Sem isso, a conferência é feita pela digitação do código.
 
 ---
 
@@ -123,6 +129,8 @@ Referência completa: [docs/API.md](./docs/API.md)
 ```bash
 docker compose exec laravel.test php artisan test
 ```
+
+Os fluxos de tela têm cenários de navegador em `tests/visual/`, rodados pela validação visual (`bash .loop-enginner/visual/gate2.sh`, que também roda a suíte, o Pint e o build).
 
 Suíte automatizada (Feature + Unit) cobrindo auth, ativos, fotos, cautelas, API e permissões. Nenhum teste deve ser pulado ou removido para "fazer passar" — teste vermelho é requisito a corrigir.
 
@@ -153,4 +161,4 @@ Desenvolvido para unidades da **Força Aérea Brasileira (FAB)**:
 
 ---
 
-**Uso interno das Unidades Militares da FAB · Versão 1.0.0 · Atualizado em 2026-09-16**
+**Uso interno das Unidades Militares da FAB · Versão 1.0.0 · Atualizado em 2026-12-28**

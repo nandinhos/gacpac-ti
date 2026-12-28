@@ -53,6 +53,7 @@ class Index extends Component
     public function deletePhoto($photoId, AssetPhotoService $service)
     {
         $this->authorize('update', $this->asset);
+        $this->dispatch('close-confirm-delete-photo');
 
         $service->delete($this->asset->photos()->findOrFail((int) $photoId));
 

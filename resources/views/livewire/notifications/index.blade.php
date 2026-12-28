@@ -51,7 +51,7 @@
             message="Excluir esta notificação?"
             confirmText="Excluir"
         >
-            <x-danger-button type="button" class="justify-center" x-on:click="$wire.deleteNotification(notificationId); open = false">
+            <x-danger-button type="button" class="justify-center" x-bind:data-id="notificationId" wire:click="deleteNotification($event.currentTarget.dataset.id)">
                 Excluir
             </x-danger-button>
         </x-confirm-modal>

@@ -67,6 +67,45 @@ class ComponentsTest extends TestCase
     }
 
     #[Test]
+    public function action_buttons_are_marked_for_the_loading_guard_and_links_are_not(): void
+    {
+        foreach (['primary', 'secondary', 'danger'] as $kind) {
+            $this->blade("<x-{$kind}-button wire:click=\"salvar\">Ir</x-{$kind}-button>")
+                ->assertSee('data-botao="texto"', false)
+                // O disabled tiraria o foco do botão que abre um modal.
+                ->assertDontSee('wire:loading', false);
+            $this->blade("<x-{$kind}-button href=\"/destino\">Ir</x-{$kind}-button>")->assertDontSee('data-botao', false);
+        }
+
+        $this->blade('<x-ui.icon-button label="Salvar">S</x-ui.icon-button>')->assertSee('data-botao="icone"', false);
+        $this->blade('<x-ui.icon-button label="Ver" href="/destino">V</x-ui.icon-button>')->assertDontSee('data-botao', false);
+    }
+
+    #[Test]
+    public function action_buttons_call_the_server_through_wire_directives(): void
+    {
+        // O Livewire só marca data-loading em ação de diretiva wire:; via x-on com $wire a trava não vale.
+        $botao = '/<x-(?:primary-button|secondary-button|danger-button|ui\.icon-button)\b(?:[^>"]|"[^"]*"|->)*?(?:x-on:|@)click[\w.]*="[^"]*\$wire\./';
+
+        foreach (File::allFiles(resource_path('views')) as $view) {
+            $this->assertDoesNotMatchRegularExpression($botao, $view->getContents(), $view->getRelativePathname());
+            // O JavaScript do Livewire servido prefixa $wire. em toda variável: a do Alpine chegaria nula.
+            $this->assertDoesNotMatchRegularExpression('/wire:click="\w+\([^"]*(?<![.$\w>-])(?:userId|deletePhotoId|notificationId|captionText)\b/', $view->getContents(), $view->getRelativePathname());
+        }
+    }
+
+    #[Test]
+    public function writing_buttons_do_not_hide_themselves_before_the_server_answers(): void
+    {
+        // Sumindo no próprio clique, o botão leva junto o aviso de andamento: quem fecha é o servidor.
+        $botao = '/<x-(?:primary-button|secondary-button|danger-button|ui\.icon-button)\b(?=(?:[^>"]|"[^"]*"|->)*?wire:click=)(?:[^>"]|"[^"]*"|->)*?x-on:click="[^"]*\b(?:open|editing) = false/';
+
+        foreach (File::allFiles(resource_path('views')) as $view) {
+            $this->assertDoesNotMatchRegularExpression($botao, $view->getContents(), $view->getRelativePathname());
+        }
+    }
+
+    #[Test]
     public function select_textarea_alert_and_page_header_render(): void
     {
         $this->blade('<x-select name="tipo" disabled><option value="1">Um</option></x-select>')

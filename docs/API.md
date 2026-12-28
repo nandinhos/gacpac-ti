@@ -6,7 +6,7 @@ permalink: gacpac-ti/docs/api
 
 # API REST — SGTI-GAC
 
-> Gerado a partir de `php artisan route:list --path=api` (52 rotas, prefixo de nomes `api.`).
+> Gerado a partir de `php artisan route:list --path=api` (51 rotas, prefixo de nomes `api.`).
 
 - **Base URL (local):** `http://localhost:8900/api`
 - **Autenticação:** token Sanctum via `POST /api/login` → usar `Authorization: Bearer <token>`
@@ -15,6 +15,15 @@ permalink: gacpac-ti/docs/api
 - **Autorização:** policies e permissões por recurso (papéis Spatie); sem permissão, 403
 - **Erros:** validação e regra de negócio respondem 422; registro inexistente ou identificador mal formado (ex.: `/api/assets/abc`) responde 404
 - **Buscas:** o parâmetro `search` não diferencia maiúsculas de minúsculas
+
+## O que o ciclo 4 mudou para quem usa a API
+
+- Dados oficiais do ativo não mudam depois de preenchidos (422).
+- Manutenção segue a mesma regra da tela; upgrade, anulação e fotos de evidência são só pela tela.
+- A configuração de fábrica e a atual são devolvidas, só para leitura, na consulta de um computador.
+- `/api/assets/qr/{qrCode}` aceita BMP, código interno ou número de série.
+- Entrada inválida responde 404 ou 422, não 500.
+- Correção de dado oficial, etiquetas, conferência por câmera e busca global não têm endpoint: são telas.
 
 ## Filtros e erros de validação
 
@@ -66,12 +75,13 @@ No corpo: chaves (`*_id`, `userId`, `assetIds`) são inteiros de registros exist
 |---|---|---|
 | GET | `/api/assets` | `api.assets.index` |
 | POST | `/api/assets` | `api.assets.store` |
-| GET | `/api/assets/qr/{qrCode}` | `api.assets.by-qr` (busca por QR) |
+| GET | `/api/assets/qr/{qrCode}` | `api.assets.by-qr` (BMP, código interno ou série) |
 | GET | `/api/assets/{asset}` | `api.assets.show` |
 | PUT/PATCH | `/api/assets/{asset}` | `api.assets.update` |
 | DELETE | `/api/assets/{asset}` | `api.assets.destroy` |
 
 - Listagem: filtros `search` (nome), `sector_id`, `category_id`, `per_page` (15).
+- `/api/assets/qr/{qrCode}`: 404 se nada casar; se o valor servir a mais de um ativo, 422 em `errors.code`, sem escolher.
 - `patrimony_number` é o BMP (patrimônio): opcional, aceito na criação e na alteração e devolvido na resposta. É gravado sem espaços nas pontas (vazio vira nulo) e não se repete entre ativos não excluídos (422 em `errors.patrimony_number`, com o ativo que já tem o número). A descarga por cadastro indevido deixa o BMP e o `serial_number` livres para outro ativo.
 - `qr_code` (código interno) é opcional na criação: sem ele, o servidor gera o próximo da sequência (`TI-000001`, `TI-000002`, ...) ao salvar, e a resposta o devolve. O número não é reutilizado, mesmo que o ativo seja excluído. A antiga rota `/api/assets/utils/next-qr-code` deixou de existir.
 - Criação exige `name`, `category_id`, `sector_id` e `status` (`DISPONIVEL`, `EM_USO`, `MANUTENCAO`, `EXTRAVIADO`). A coluna de texto `category` é preenchida a partir de `category_id`.

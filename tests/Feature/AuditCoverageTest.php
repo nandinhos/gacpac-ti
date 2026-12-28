@@ -124,7 +124,7 @@ class AuditCoverageTest extends TestCase
         $this->assertCount(1, $this->audits(AssetPhoto::class, $first->id));
         $this->assertCount(1, $this->audits(AssetPhoto::class, $second->id));
 
-        Livewire::test(AssetEdit::class, ['asset' => $asset])->call('updateCaption', $second->id, 'Lado direito');
+        Livewire::test(AssetEdit::class, ['asset' => $asset])->call('updateCaption', $second->id, 'Lado direito')->assertDispatched('caption-saved', id: $second->id);
         $this->assertSame('Lado direito', $this->audits(AssetPhoto::class, $second->id)->last()->new_values['caption']);
     }
 

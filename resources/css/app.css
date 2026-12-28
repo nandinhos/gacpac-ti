@@ -96,3 +96,40 @@ label:has(input[type='file'].sr-only:focus-visible) {
     outline: 2px solid theme('colors.fab.blue');
     outline-offset: 2px;
 }
+
+/* Ação em andamento (resources/js/carregamento.js) */
+[data-botao][data-loading],
+form[data-loading] [data-botao][type='submit'] {
+    cursor: progress;
+    opacity: 0.7;
+}
+
+[data-botao='texto'][data-loading]::after,
+form[data-loading] [data-botao='texto'][type='submit']::after,
+[data-botao='icone'][data-loading]::after,
+form[data-loading] [data-botao='icone'][type='submit']::after {
+    content: '';
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+    margin-left: 0.5em;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 9999px;
+    animation: spin 1s linear infinite;
+}
+
+/* No botão só de ícone o anel fica por cima, sem empurrar o desenho */
+[data-botao='icone'][data-loading]::after,
+form[data-loading] [data-botao='icone'][type='submit']::after {
+    position: absolute;
+    margin: 0;
+    width: 1.75em;
+    height: 1.75em;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
