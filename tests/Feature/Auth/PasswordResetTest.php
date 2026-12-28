@@ -89,6 +89,30 @@ class PasswordResetTest extends TestCase
         Notification::assertCount(1);
     }
 
+    public function test_forgot_password_is_limited_by_address_with_the_same_answer_for_everyone(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create();
+        $ask = fn (string $email, string $ip) => $this->withServerVariables(['REMOTE_ADDR' => $ip])
+            ->from('/forgot-password')->post('/forgot-password', ['email' => $email])->assertRedirect('/forgot-password');
+
+        foreach (range(1, 6) as $i) {
+            $ask("pessoa{$i}@exemplo.invalid", '10.0.0.1')->assertSessionHasNoErrors();
+        }
+
+        foreach ([$user->email, 'ninguem@exemplo.invalid'] as $email) {
+            $ask($email, '10.0.0.1')->assertSessionHasErrors('email');
+            $this->assertStringContainsString('Muitos pedidos', session('errors')->first('email'));
+        }
+        Notification::assertNothingSent();
+
+        $ask($user->email, '10.0.0.2')->assertSessionHasNoErrors();
+        Notification::assertCount(1);
+
+        $this->travel(61)->seconds();
+        $ask('outra@exemplo.invalid', '10.0.0.1')->assertSessionHasNoErrors();
+    }
+
     public function test_mail_failure_does_not_reveal_who_has_an_account(): void
     {
         Password::partialMock()->shouldReceive('sendResetLink')->once()->andThrow(new \RuntimeException('servidor de e-mail fora do ar'));

@@ -3,7 +3,7 @@
         {{ __('Esqueceu sua senha? Sem problemas. Basta nos informar seu endereço de e-mail e enviaremos um link de redefinição de senha que permitirá que você escolha uma nova.') }}
     </p>
 
-    <x-auth-session-status class="mb-6 !text-green-300" :status="session('status')" />
+    <x-auth-session-status class="mb-6" :status="session('status')" />
 
     <form method="POST" action="{{ route('password.email') }}" class="space-y-6">
         @csrf

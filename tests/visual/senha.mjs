@@ -41,5 +41,12 @@ export default {
         await page.fill('#password', 'uma-senha-longa-1');
         await page.fill('#password_confirmation', 'outra-senha-longa-2');
       }, 'Redefinir Senha');
+
+    await page.goto('/login', { waitUntil: 'networkidle' });
+    await page.fill('#email', 'ninguem@exemplo.invalid');
+    await page.fill('#password', 'senha-errada');
+    await page.getByRole('button', { name: 'Acessar Sistema' }).click();
+    await page.getByText('Essas credenciais não foram encontradas').waitFor();
+    await foto('login-com-erro');
   },
 };
