@@ -73,7 +73,7 @@ No corpo: chaves (`*_id`, `userId`, `assetIds`) são inteiros de registros exist
 | DELETE | `/api/assets/{asset}` | `api.assets.destroy` |
 
 - Listagem: filtros `search` (nome), `sector_id`, `category_id`, `per_page` (15).
-- `patrimony_number` é o BMP (patrimônio): opcional, aceito na criação e na alteração e devolvido na resposta. É gravado sem espaços nas pontas (vazio vira nulo) e não se repete entre ativos não excluídos (422 em `errors.patrimony_number`).
+- `patrimony_number` é o BMP (patrimônio): opcional, aceito na criação e na alteração e devolvido na resposta. É gravado sem espaços nas pontas (vazio vira nulo) e não se repete entre ativos não excluídos (422 em `errors.patrimony_number`, com o ativo que já tem o número). A descarga por cadastro indevido deixa o BMP e o `serial_number` livres para outro ativo.
 - Criação exige `qr_code`, `name`, `category_id`, `sector_id` e `status` (`DISPONIVEL`, `EM_USO`, `MANUTENCAO`, `EXTRAVIADO`). A coluna de texto `category` é preenchida a partir de `category_id`.
 - A resposta traz `category` como objeto (a categoria do ativo).
 - **Descarga só pela tela**: o ativo sai da carga (`BAIXADO`) com motivo, justificativa e documento. Criar ou alterar com `status` `BAIXADO`, tirar um ativo desse status e `DELETE` respondem 422. A listagem inclui os baixados: use o `status` de cada um.
@@ -117,7 +117,7 @@ CRUD padrão (`index/store/show/update/destroy`):
 | PUT | `/api/custody/{custodyLog}/checkin` | `api.custody.checkin` (devolução) |
 
 - Alteração: `notes` e `termUrl`. `signedTermUrl` é recusado (422): o termo assinado só muda pela tela, com justificativa. Cautela já baixada não é alterada (422).
-- `assets` lista todos os itens da cautela; `returned_asset_ids` diz quais já foram devolvidos. A devolução de um item só é feita pela tela, com justificativa; `checkin` devolve os que restam e sela a devolução; sem `CUSTODY_SEAL_KEY` no servidor, responde 422 em `errors.custody` e nada é devolvido.
+- `assets` lista todos os itens da cautela; `returned_asset_ids` diz quais já foram devolvidos. A devolução de um item só é feita pela tela, com justificativa; `checkin` exige `reason` (justificativa, 5 a 1000 caracteres; 422 em `errors.reason`), devolve os que restam e sela a devolução; sem `CUSTODY_SEAL_KEY` no servidor, responde 422 em `errors.custody` e nada é devolvido.
 - `DELETE` responde 422 em `errors.custody` se a cautela já teve devolução, baixa ou papel assinado.
 - Ativo em cautela aberta, ainda não devolvido, não muda de status por `/api/assets/{asset}` (422).
 

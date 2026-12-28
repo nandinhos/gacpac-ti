@@ -85,7 +85,7 @@ class PermissionMatrixTest extends TestCase
             'assetIds' => [$asset->id],
         ]));
         $this->assertAccess($role, self::CUSTODY_WRITE, 200, $this->putJson("/api/custody/{$custody->id}", ['notes' => 'Alterada']));
-        $this->assertAccess($role, self::CUSTODY_WRITE, 200, $this->putJson("/api/custody/{$custody->id}/checkin"));
+        $this->assertAccess($role, self::CUSTODY_WRITE, 200, $this->putJson("/api/custody/{$custody->id}/checkin", ['reason' => 'Fim da missão']));
 
         // A baixada acima não pode mais ser excluída; a permissão é provada com outra.
         $unused = CustodyLog::factory()->create();

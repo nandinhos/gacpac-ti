@@ -124,14 +124,20 @@ class CustodyRulesTest extends TestCase
     {
         $custody = $this->open($asset = $this->available());
 
-        $this->putJson("/api/custody/{$custody->id}/checkin")->assertOk()->assertJsonPath('data.status', 'Baixada');
+        foreach ([[], ['reason' => '   '], ['reason' => 'fim'], ['reason' => ['x']], ['reason' => str_repeat('a', 1001)]] as $invalid) {
+            $this->putJson("/api/custody/{$custody->id}/checkin", $invalid)->assertUnprocessable()->assertJsonValidationErrors('reason');
+        }
+        $this->assertNull($custody->fresh()->checkin_date);
+
+        $this->putJson("/api/custody/{$custody->id}/checkin", ['reason' => 'Fim da missão'])->assertOk()->assertJsonPath('data.status', 'Baixada');
+        $this->assertStringContainsString('Fim da missão', $custody->fresh()->notes);
         $this->assertFree($asset);
         $closedAt = $custody->fresh()->checkin_date;
 
         $second = $this->open($asset);
         $this->travel(1)->days();
 
-        $this->putJson("/api/custody/{$custody->id}/checkin")->assertUnprocessable()->assertJsonValidationErrors('custody');
+        $this->putJson("/api/custody/{$custody->id}/checkin", ['reason' => 'Fim da missão'])->assertUnprocessable()->assertJsonValidationErrors('custody');
         $this->assertEquals($closedAt, $custody->fresh()->checkin_date);
         $this->assertHeld($asset);
         $this->assertNull($second->fresh()->checkin_date);

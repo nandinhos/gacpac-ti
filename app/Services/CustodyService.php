@@ -159,7 +159,7 @@ class CustodyService
         $assets->each($this->release(...));
     }
 
-    private function validReason(?string $reason): string
+    public function validReason(?string $reason): string
     {
         $reason = Str::trim((string) $reason);
 

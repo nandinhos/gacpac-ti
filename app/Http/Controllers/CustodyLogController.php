@@ -74,11 +74,14 @@ class CustodyLogController extends Controller
         return response()->json(['message' => 'Cautela removida com sucesso.']);
     }
 
-    public function checkin(CustodyLog $custodyLog): CustodyLogResource
+    public function checkin(Request $request, CustodyLog $custodyLog): CustodyLogResource
     {
         $this->authorize('update', $custodyLog);
 
-        return new CustodyLogResource($this->service->checkin($custodyLog)->load(['assets', 'user']));
+        $reason = $request->input('reason');
+        $reason = $this->service->validReason(is_string($reason) ? $reason : null);
+
+        return new CustodyLogResource($this->service->checkin($custodyLog, $reason)->load(['assets', 'user']));
     }
 
     public function nextNumber(): JsonResponse

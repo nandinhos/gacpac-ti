@@ -149,19 +149,19 @@ class CustodyReturnSealTest extends TestCase
         Livewire::test(Edit::class, ['custodyLog' => $this->custody])
             ->call('confirmReturn', $this->notebook->id)->set('reason', 'Fim da missão')->call('returnAsset')
             ->assertHasErrors('custody');
-        $this->putJson("/api/custody/{$this->custody->id}/checkin")->assertUnprocessable()->assertJsonValidationErrors('custody');
+        $this->putJson("/api/custody/{$this->custody->id}/checkin", ['reason' => 'Fim da missão'])->assertUnprocessable()->assertJsonValidationErrors('custody');
 
         $this->assertSame(2, $this->custody->heldAssets()->count());
         $this->assertNull($this->custody->fresh()->checkin_date);
         $this->assertSame(AssetStatus::EM_USO, $this->notebook->fresh()->status);
     }
 
-    public function test_api_checkin_is_sealed_even_without_a_reason(): void
+    public function test_api_checkin_is_sealed_with_the_reason(): void
     {
-        $this->putJson("/api/custody/{$this->custody->id}/checkin")->assertOk();
+        $this->putJson("/api/custody/{$this->custody->id}/checkin", ['reason' => 'Fim da missão'])->assertOk();
 
         $return = CustodyReturn::sole();
-        $this->assertNull($return->data()['motivo']);
+        $this->assertSame('Fim da missão', $return->data()['motivo']);
         $this->assertSame($this->admin->id, $return->data()['recebido_por_id']);
         $this->assertSame(SealStatus::AUTENTICO, $return->status());
     }
