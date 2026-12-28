@@ -6,6 +6,8 @@ use App\Traits\Auditable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use LogicException;
 
 class CustodyLog extends Model
 {
@@ -136,6 +138,30 @@ class CustodyLog extends Model
         $ids = $this->assets()->get()->flatMap(fn (Asset $asset) => [$asset->pivot->returned_by, $asset->pivot->added_by])->filter()->unique();
 
         return User::whereIn('id', $ids)->pluck('name', 'id');
+    }
+
+    public const HISTORY_MESSAGE = 'Esta cautela tem devolução, baixa ou papel assinado e não pode ser excluída: o histórico precisa ser mantido.';
+
+    /**
+     * Já aconteceu algo que precisa continuar provado? A lista traz has_returned_items pronto.
+     */
+    public function hasHistory(): bool
+    {
+        return $this->checkin_date
+            || $this->signed_term_url
+            || $this->signed_document_uploaded_at
+            || $this->signed_document_removed_at
+            // Direto na tabela: ativo excluído depois continua contando.
+            || ($this->has_returned_items ?? DB::table('custody_assets')->where('custody_log_id', $this->id)->whereNotNull('returned_at')->exists());
+    }
+
+    public function delete()
+    {
+        if ($this->hasHistory()) {
+            throw new LogicException(self::HISTORY_MESSAGE);
+        }
+
+        return parent::delete();
     }
 
     // Scopes

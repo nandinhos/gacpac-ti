@@ -6,12 +6,17 @@ use App\Enums\AssetStatus;
 use App\Enums\ConfigurationSource;
 use App\Enums\PhotoMoment;
 use App\Models\Asset;
+use App\Models\AssetConfigurationChange;
 use App\Models\AssetCorrection;
 use App\Models\AssetPhoto;
 use App\Models\Category;
+use App\Models\CustodyDocument;
 use App\Models\CustodyLog;
+use App\Models\CustodyReturn;
+use App\Models\InventoryAsset;
 use App\Models\InventoryRecord;
 use App\Models\MaintenanceRecord;
+use App\Models\ReopenHistory;
 use App\Models\Sector;
 use App\Models\UncataloguedItem;
 use App\Models\User;
@@ -530,11 +535,27 @@ class DemoDataService
             DB::table($table)->where('model_type', $morph)->whereIn('model_id', $userIds)->delete();
         }
 
-        foreach ([Asset::class, CustodyLog::class, InventoryRecord::class, MaintenanceRecord::class, User::class] as $model) {
-            DB::table('audit_logs')
-                ->where('auditable_type', $model)
-                ->whereIn('auditable_id', $this->demoIds((new $model)->getTable()))
-                ->delete();
+        $audited = [];
+
+        foreach ([Asset::class, Category::class, CustodyLog::class, InventoryRecord::class, MaintenanceRecord::class, Sector::class, UncataloguedItem::class, User::class] as $model) {
+            $audited[$model] = $this->demoIds((new $model)->getTable());
+        }
+
+        // Estes saem junto com o registro de exemplo a que pertencem.
+        foreach ([
+            AssetPhoto::class => ['asset_id', 'assets'],
+            AssetCorrection::class => ['asset_id', 'assets'],
+            AssetConfigurationChange::class => ['asset_id', 'assets'],
+            CustodyReturn::class => ['custody_log_id', 'custody_logs'],
+            CustodyDocument::class => ['custody_log_id', 'custody_logs'],
+            InventoryAsset::class => ['inventory_id', 'inventory_records'],
+            ReopenHistory::class => ['inventory_id', 'inventory_records'],
+        ] as $model => [$key, $parent]) {
+            $audited[$model] = DB::table((new $model)->getTable())->whereIn($key, $this->demoIds($parent))->select('id');
+        }
+
+        foreach ($audited as $model => $ids) {
+            DB::table('audit_logs')->where('auditable_type', $model)->whereIn('auditable_id', $ids)->delete();
         }
     }
 }

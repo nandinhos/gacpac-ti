@@ -58,7 +58,7 @@
                         {{ $log->user->name ?? 'Sistema/Anônimo' }}
                     </x-ui.td>
                     <x-ui.td label="Objeto">
-                        {{ class_basename($log->auditable_type) }} <span class="text-xs text-gray-400">#{{ $log->auditable_id }}</span>
+                        {{ $log->objectLabel() }} <span class="text-xs text-gray-400">#{{ $log->auditable_id }}</span>
                     </x-ui.td>
                     <x-ui.td label="Ação">
                         <x-ui.badge :color="$eventLabels[$log->event][1] ?? 'gray'">{{ $eventLabels[$log->event][0] ?? $log->event }}</x-ui.badge>
@@ -73,16 +73,16 @@
                                     Ver Diferenças
                                 </summary>
                                 <div class="mt-1 bg-[#1e1e1e] p-2 rounded border border-gray-700 shadow-inner font-mono text-[10px] leading-relaxed">
-                                    @foreach($log->new_values as $key => $new)
-                                        @if(isset($log->old_values[$key]) && $log->old_values[$key] != $new)
-                                            <div class="grid grid-cols-[auto,1fr] gap-x-3 border-b border-gray-800/50 pb-1 mb-1 last:border-0 last:pb-0 last:mb-0">
-                                                <span class="text-[#c678dd] font-semibold whitespace-nowrap">{{ $key }}:</span> 
-                                                <div class="break-all">
-                                                    <span class="text-[#e06c75] line-through decoration-white/20 mr-2">{{ is_array($log->old_values[$key]) ? json_encode($log->old_values[$key]) : $log->old_values[$key] }}</span>
-                                                    <span class="text-[#98c379]">{{ is_array($new) ? json_encode($new) : $new }}</span>
-                                                </div>
+                                    @foreach(collect($log->new_values)->except('updated_at') as $key => $new)
+                                        <div class="grid grid-cols-[auto,1fr] gap-x-3 border-b border-gray-800/50 pb-1 mb-1 last:border-0 last:pb-0 last:mb-0">
+                                            <span class="text-[#c678dd] font-semibold whitespace-nowrap">{{ $key }}:</span>
+                                            <div class="break-all">
+                                                @if(array_key_exists($key, $log->old_values ?? []))
+                                                    <span class="text-[#e06c75] line-through decoration-white/20 mr-2">{{ \App\Models\AuditLog::display($log->old_values[$key]) }}</span>
+                                                @endif
+                                                <span class="text-[#98c379]">{{ \App\Models\AuditLog::display($new) }}</span>
                                             </div>
-                                        @endif
+                                        </div>
                                     @endforeach
                                 </div>
                             </details>
@@ -95,10 +95,10 @@
                                     Ver Dados
                                 </summary>
                                 <div class="mt-1 bg-[#1e1e1e] p-2 rounded border border-gray-700 shadow-inner font-mono text-[10px] leading-relaxed text-[#abb2bf] break-all">
-                                    @foreach($log->new_values ?? $log->old_values as $key => $value)
+                                    @foreach($log->new_values ?? $log->old_values ?? [] as $key => $value)
                                         <div class="grid grid-cols-[auto,1fr] gap-x-3">
                                             <span class="text-[#c678dd] font-semibold whitespace-nowrap">{{ $key }}:</span>
-                                            <span class="text-[#98c379]">{{ is_array($value) ? json_encode($value) : $value }}</span>
+                                            <span class="text-[#98c379]">{{ \App\Models\AuditLog::display($value) }}</span>
                                         </div>
                                     @endforeach
                                 </div>

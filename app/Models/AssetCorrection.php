@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\Auditable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use LogicException;
@@ -11,7 +12,7 @@ use LogicException;
  */
 class AssetCorrection extends Model
 {
-    use HasFactory;
+    use Auditable, HasFactory;
 
     public const UPDATED_AT = null;
 

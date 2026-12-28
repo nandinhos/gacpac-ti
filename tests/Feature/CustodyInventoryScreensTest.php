@@ -128,6 +128,8 @@ class CustodyInventoryScreensTest extends TestCase
             ->call('closeCustody')
             ->assertDispatched('close-confirm-close-modal');
 
+        $custody = CustodyLog::factory()->create(); // a baixada acima já não pode ser excluída
+
         Livewire::test(CustodyIndex::class)
             ->call('confirmDelete', $custody->id)
             ->assertDispatched('open-confirm-delete-modal')

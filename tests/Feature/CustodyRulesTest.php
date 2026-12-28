@@ -150,14 +150,15 @@ class CustodyRulesTest extends TestCase
         $this->assertHeld($otherAsset);
     }
 
-    public function test_deleting_a_closed_custody_keeps_the_asset_with_the_current_holder(): void
+    public function test_closed_custody_is_not_deleted_and_the_asset_stays_with_the_current_holder(): void
     {
         $old = $this->open($asset = $this->available());
         app(CustodyService::class)->checkin($old);
         $this->open($asset);
 
-        $this->deleteJson("/api/custody/{$old->id}")->assertOk();
+        $this->deleteJson("/api/custody/{$old->id}")->assertUnprocessable()->assertJsonValidationErrors('custody');
 
+        $this->assertModelExists($old);
         $this->assertHeld($asset);
     }
 

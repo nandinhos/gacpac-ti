@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Traits\Auditable;
 use Illuminate\Database\Eloquent\Model;
 
 class ReopenHistory extends Model
 {
+    use Auditable;
+
     protected $table = 'reopen_history';
 
     protected $fillable = [

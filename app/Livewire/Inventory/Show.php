@@ -7,6 +7,7 @@ use App\Models\InventoryAsset;
 use App\Models\InventoryRecord;
 use App\Models\UncataloguedItem;
 use App\Services\InventoryService;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
 class Show extends Component
@@ -256,16 +257,11 @@ class Show extends Component
             ->all();
 
         if (! empty($newAssets)) {
-            $records = array_map(function ($assetId) {
-                return [
-                    'inventory_id' => $this->inventory->id,
-                    'asset_id' => $assetId,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ];
-            }, $newAssets);
-
-            InventoryAsset::insert($records);
+            // Um a um: a gravação em lote não passa pela auditoria.
+            DB::transaction(fn () => array_map(fn ($assetId) => InventoryAsset::create([
+                'inventory_id' => $this->inventory->id,
+                'asset_id' => $assetId,
+            ]), $newAssets));
         }
 
         $this->selectedPending = [];
@@ -283,9 +279,10 @@ class Show extends Component
             return;
         }
 
-        InventoryAsset::where('inventory_id', $this->inventory->id)
+        DB::transaction(fn () => InventoryAsset::where('inventory_id', $this->inventory->id)
             ->whereIn('asset_id', $this->selectedFound)
-            ->delete();
+            ->get()
+            ->each->delete());
 
         $this->selectedFound = [];
         $this->selectAllFound = false;

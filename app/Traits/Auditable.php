@@ -41,6 +41,32 @@ trait Auditable
         $oldValues = $oldValues === null ? null : array_diff_key($oldValues, $hidden);
         $newValues = $newValues === null ? null : array_diff_key($newValues, $hidden);
 
+        // O valor não é gravado, mas a troca de senha precisa aparecer
+        if ($event === 'updated' && $model->wasChanged('password')) {
+            $newValues['senha'] = 'alterada';
+        }
+
+        self::writeAudit($event, $model, $oldValues, $newValues);
+    }
+
+    /**
+     * Para o que não passa pelos eventos do modelo: itens da cautela, papéis, comissão.
+     *
+     * @param  array<int, string>  $old
+     * @param  array<int, string>  $new
+     */
+    public function auditList(string $field, array $old, array $new): void
+    {
+        sort($old);
+        sort($new);
+
+        if ($old !== $new) {
+            self::writeAudit('updated', $this, [$field => $old], [$field => $new]);
+        }
+    }
+
+    private static function writeAudit(string $event, $model, ?array $oldValues, ?array $newValues): void
+    {
         AuditLog::create([
             'user_id' => Auth::id(),
             'event' => $event,

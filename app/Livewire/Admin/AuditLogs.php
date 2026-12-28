@@ -98,13 +98,7 @@ class AuditLogs extends Component
             'users' => User::orderBy('name')->get(),
             'events' => ['created', 'updated', 'deleted'],
             'eventLabels' => AuditLog::EVENTS,
-            'models' => [
-                'App\Models\Asset' => 'Ativo',
-                'App\Models\CustodyLog' => 'Cautela',
-                'App\Models\InventoryRecord' => 'Inventário',
-                'App\Models\MaintenanceRecord' => 'Manutenção',
-                'App\Models\User' => 'Usuário',
-            ],
+            'models' => AuditLog::MODELS,
         ])->layout('layouts.sgaiti');
     }
 }

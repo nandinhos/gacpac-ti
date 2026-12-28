@@ -39,6 +39,7 @@ class InventoryService
 
             if ($record->is_commission) {
                 $record->commissionMembers()->attach($memberIds);
+                $record->auditList('comissao', [], $record->commissionMembers()->get()->map(fn (User $user) => "#{$user->id} {$user->name}")->all());
             }
 
             return $record;

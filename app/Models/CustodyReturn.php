@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\SealStatus;
+use App\Traits\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -16,6 +17,8 @@ use LogicException;
  */
 class CustodyReturn extends Model
 {
+    use Auditable;
+
     public const UPDATED_AT = null;
 
     protected $fillable = ['custody_log_id', 'payload', 'seal', 'key_id'];

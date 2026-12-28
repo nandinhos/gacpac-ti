@@ -117,6 +117,7 @@ CRUD padrão (`index/store/show/update/destroy`):
 
 - Alteração: `notes` e `termUrl`. `signedTermUrl` é recusado (422): o termo assinado só muda pela tela, com justificativa. Cautela já baixada não é alterada (422).
 - `assets` lista todos os itens da cautela; `returned_asset_ids` diz quais já foram devolvidos. A devolução de um item só é feita pela tela, com justificativa; `checkin` devolve os que restam e sela a devolução; sem `CUSTODY_SEAL_KEY` no servidor, responde 422 em `errors.custody` e nada é devolvido.
+- `DELETE` responde 422 em `errors.custody` se a cautela já teve devolução, baixa ou papel assinado.
 - Ativo em cautela aberta, ainda não devolvido, não muda de status nem é excluído por `/api/assets/{asset}` (422).
 
 ## Inventários (`InventoryRecordController`)

@@ -42,7 +42,7 @@ class CriarAdmin extends Command
             return self::FAILURE;
         }
 
-        User::create([...$dados, 'is_active' => true])->assignRole('admin');
+        User::create([...$dados, 'is_active' => true])->changeRoles(['admin']);
 
         $this->info("Administrador criado: {$dados['email']}");
 

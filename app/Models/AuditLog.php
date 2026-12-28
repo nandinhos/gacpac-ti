@@ -16,6 +16,27 @@ class AuditLog extends Model
         'restored' => ['Restauração', 'yellow'],
     ];
 
+    /**
+     * Nome de tela de cada objeto auditado.
+     */
+    public const MODELS = [
+        Asset::class => 'Ativo',
+        AssetPhoto::class => 'Foto do ativo',
+        AssetConfigurationChange::class => 'Configuração do ativo',
+        AssetCorrection::class => 'Correção de dado oficial',
+        Category::class => 'Categoria',
+        CustodyLog::class => 'Cautela',
+        CustodyReturn::class => 'Devolução',
+        CustodyDocument::class => 'Papel assinado',
+        InventoryRecord::class => 'Inventário',
+        InventoryAsset::class => 'Item conferido no inventário',
+        UncataloguedItem::class => 'Item não catalogado',
+        ReopenHistory::class => 'Reabertura de inventário',
+        MaintenanceRecord::class => 'Manutenção',
+        Sector::class => 'Setor',
+        User::class => 'Usuário',
+    ];
+
     protected $fillable = [
         'user_id',
         'event',
@@ -32,6 +53,21 @@ class AuditLog extends Model
         'old_values' => 'array',
         'new_values' => 'array',
     ];
+
+    public function objectLabel(): string
+    {
+        return self::MODELS[$this->auditable_type] ?? class_basename($this->auditable_type);
+    }
+
+    public static function display(mixed $value): string
+    {
+        return match (true) {
+            $value === null, $value === '', $value === [] => '(vazio)',
+            is_bool($value) => $value ? 'sim' : 'não',
+            is_array($value) => json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            default => (string) $value,
+        };
+    }
 
     public function user()
     {

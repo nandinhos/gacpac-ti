@@ -61,10 +61,11 @@ class Index extends Component
             $custody = CustodyLog::findOrFail($id);
             $this->authorize('delete', $custody);
 
-            $service->delete($custody);
+            // Antes da recusa: o aviso aparece na lista, não atrás da confirmação.
             $this->confirmingDelete = null;
+            $this->dispatch('close-confirm-delete-modal');
+            $service->delete($custody);
         }
-        $this->dispatch('close-confirm-delete-modal');
     }
 
     public function cancelDelete()
@@ -95,6 +96,7 @@ class Index extends Component
                 ->withCount(['assets' => fn ($query) => $query->where(fn ($q) => $q
                     ->whereNull('custody_assets.returned_at')
                     ->orWhereNotNull('custody_logs.checkin_date'))]) // o mesmo que listedAssets()
+                ->withExists(['assets as has_returned_items' => fn ($query) => $query->withTrashed()->whereNotNull('custody_assets.returned_at')])
                 ->withAggregate('user', 'name')
                 ->when($this->search, function ($query) {
                     $query->whereLike('cautela_number', '%'.$this->search.'%')

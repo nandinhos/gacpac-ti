@@ -151,7 +151,7 @@ class CustodyItemReturnTest extends TestCase
         $this->assertSame('Entregue por engano', $this->custody->assets()->find($this->notebook->id)->pivot->return_reason);
     }
 
-    public function test_later_checkin_and_deletion_do_not_touch_an_item_now_with_someone_else(): void
+    public function test_later_checkin_does_not_touch_an_item_now_with_someone_else(): void
     {
         $this->giveBack($this->notebook);
         $firstReturn = $this->custody->assets()->find($this->notebook->id)->pivot->returned_at;
@@ -164,21 +164,6 @@ class CustodyItemReturnTest extends TestCase
         $this->assertSame($other->id, $this->notebook->fresh()->custodian_user_id);
         $this->assertSame(AssetStatus::DISPONIVEL, $this->monitor->fresh()->status);
         $this->assertSame($firstReturn, $this->custody->assets()->find($this->notebook->id)->pivot->returned_at);
-
-        app(CustodyService::class)->delete($this->custody);
-        $this->assertSame($other->id, $this->notebook->fresh()->custodian_user_id);
-    }
-
-    public function test_deleting_an_open_custody_spares_the_returned_item(): void
-    {
-        $this->giveBack($this->notebook);
-        $second = $this->open($this->notebook);
-
-        app(CustodyService::class)->delete($this->custody);
-
-        $this->assertSame(AssetStatus::EM_USO, $this->notebook->fresh()->status);
-        $this->assertSame(1, $second->heldAssets()->count());
-        $this->assertSame(AssetStatus::DISPONIVEL, $this->monitor->fresh()->status);
     }
 
     public function test_only_the_held_item_is_still_blocked_by_the_custody(): void

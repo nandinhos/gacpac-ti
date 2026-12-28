@@ -258,7 +258,8 @@ class Edit extends Component
 
         AssetPhoto::where('id', $photoId)
             ->where('asset_id', $this->asset->id)
-            ->update(['caption' => $newCaption ?: null]);
+            ->first()
+            ?->update(['caption' => $newCaption ?: null]);
 
         session()->flash('photo-message', 'Legenda atualizada com sucesso.');
     }

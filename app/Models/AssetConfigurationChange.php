@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ConfigurationComponent;
 use App\Enums\ConfigurationSource;
+use App\Traits\Auditable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use LogicException;
@@ -14,7 +15,7 @@ use LogicException;
  */
 class AssetConfigurationChange extends Model
 {
-    use HasFactory;
+    use Auditable, HasFactory;
 
     public const UPDATED_AT = null;
 

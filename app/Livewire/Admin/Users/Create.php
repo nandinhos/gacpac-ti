@@ -102,7 +102,7 @@ class Create extends Component
             'is_active' => $validated['is_active'],
         ]);
 
-        $user->syncRoles($validated['selectedRoles']);
+        $user->changeRoles($validated['selectedRoles']);
 
         session()->flash('message', 'Usuário criado com sucesso.'.($this->generatePassword ? " Senha gerada: {$password}" : ''));
 

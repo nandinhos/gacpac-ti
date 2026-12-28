@@ -6,6 +6,7 @@ use App\Enums\AssetStatus;
 use App\Enums\SealStatus;
 use App\Livewire\Custody\Create;
 use App\Livewire\Custody\Edit;
+use App\Livewire\Custody\Index;
 use App\Livewire\Custody\PrintReturn;
 use App\Livewire\Custody\Show;
 use App\Models\Asset;
@@ -13,6 +14,7 @@ use App\Models\CustodyDocument;
 use App\Models\CustodyLog;
 use App\Models\CustodyReturn;
 use App\Models\User;
+use App\Services\CustodyDocumentService;
 use App\Services\CustodyService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -295,13 +297,59 @@ class CustodyReturnSealTest extends TestCase
         $this->show()->assertSee('Devolvido em')->assertSee('Sem selo')->assertDontSee('Autêntico');
     }
 
-    public function test_custody_with_seal_and_documents_can_still_be_deleted(): void
+    /** @return array<string, array{string}> */
+    public static function histories(): array
     {
-        $return = $this->giveBack($this->notebook);
-        $this->upload('comprovante.pdf', $return->id);
+        return ['devolução' => ['return'], 'devolução sem selo de ativo excluído' => ['legacy'], 'papel assinado' => ['term'], 'papel removido' => ['removed'], 'termo antigo sem data, removido' => ['undated'], 'baixa' => ['closed']];
+    }
 
-        app(CustodyService::class)->delete($this->custody);
+    #[DataProvider('histories')]
+    public function test_custody_with_history_cannot_be_deleted(string $history): void
+    {
+        match ($history) {
+            'return' => $this->giveBack($this->notebook),
+            'legacy' => DB::table('custody_assets')->where('asset_id', $this->notebook->id)->update(['returned_at' => now()]),
+            'term', 'removed' => $this->upload(),
+            'undated' => $this->custody->update(['signed_term_url' => 'signed-documents/antigo.pdf']),
+            'closed' => app(CustodyService::class)->checkin($this->custody, 'Fim da missão'),
+        };
 
-        $this->assertSame([0, 0, 0], [CustodyLog::count(), CustodyReturn::count(), CustodyDocument::count()]);
+        if (in_array($history, ['removed', 'undated'], true)) {
+            app(CustodyDocumentService::class)->removeTerm($this->custody, 'Arquivo errado');
+        }
+
+        if ($history === 'legacy') {
+            $this->notebook->fresh()->delete();
+        }
+
+        $status = $this->monitor->fresh()->status;
+
+        $this->deleteJson("/api/custody/{$this->custody->id}")->assertUnprocessable()->assertJsonValidationErrors('custody');
+
+        Livewire::test(Index::class)
+            ->assertDontSeeHtml("confirmDelete({$this->custody->id})")
+            ->call('confirmDelete', $this->custody->id)
+            ->call('delete')
+            ->assertDispatched('close-confirm-delete-modal')
+            ->assertSee(CustodyLog::HISTORY_MESSAGE);
+
+        $this->assertModelExists($this->custody);
+        $this->assertSame(2, DB::table('custody_assets')->where('custody_log_id', $this->custody->id)->count());
+        $this->assertSame($status, $this->monitor->fresh()->status);
+
+        $this->expectException(LogicException::class);
+        $this->custody->fresh()->delete();
+    }
+
+    public function test_custody_without_history_can_be_deleted(): void
+    {
+        Livewire::test(Index::class)
+            ->assertSeeHtml("confirmDelete({$this->custody->id})")
+            ->call('confirmDelete', $this->custody->id)
+            ->call('delete')
+            ->assertHasNoErrors();
+
+        $this->assertModelMissing($this->custody);
+        $this->assertSame(AssetStatus::DISPONIVEL, $this->monitor->fresh()->status);
     }
 }

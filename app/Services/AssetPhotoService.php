@@ -104,8 +104,11 @@ class AssetPhotoService
     {
         $photo = $asset->photos()->whereNull('annulled_at')->findOrFail($photoId);
 
-        AssetPhoto::where('asset_id', $asset->id)->update(['is_primary' => false]);
-        $photo->update(['is_primary' => true]);
+        DB::transaction(function () use ($asset, $photo) {
+            AssetPhoto::where('asset_id', $asset->id)->where('is_primary', true)->whereKeyNot($photo->id)->get()
+                ->each->update(['is_primary' => false]);
+            $photo->update(['is_primary' => true]);
+        });
     }
 
     /** Só a foto comum. */

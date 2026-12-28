@@ -73,6 +73,18 @@ class User extends Authenticatable
         });
     }
 
+    /**
+     * Único caminho que troca papel pela aplicação: o pacote não gera auditoria.
+     *
+     * @param  array<int, string>  $roles
+     */
+    public function changeRoles(array $roles): void
+    {
+        $before = $this->roles()->pluck('name')->all();
+        $this->syncRoles($roles);
+        $this->auditList('papeis', $before, $this->roles()->pluck('name')->all());
+    }
+
     public function getProfilePhotoUrlAttribute()
     {
         return $this->profile_photo_path

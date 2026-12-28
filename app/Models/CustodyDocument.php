@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 
@@ -11,6 +12,8 @@ use Illuminate\Support\Facades\Storage;
  */
 class CustodyDocument extends Model
 {
+    use Auditable;
+
     public $timestamps = false;
 
     protected $fillable = [

@@ -86,7 +86,10 @@ class PermissionMatrixTest extends TestCase
         ]));
         $this->assertAccess($role, self::CUSTODY_WRITE, 200, $this->putJson("/api/custody/{$custody->id}", ['notes' => 'Alterada']));
         $this->assertAccess($role, self::CUSTODY_WRITE, 200, $this->putJson("/api/custody/{$custody->id}/checkin"));
-        $this->assertAccess($role, self::ADMIN_ONLY, 200, $this->deleteJson("/api/custody/{$custody->id}"));
+
+        // A baixada acima não pode mais ser excluída; a permissão é provada com outra.
+        $unused = CustodyLog::factory()->create();
+        $this->assertAccess($role, self::ADMIN_ONLY, 200, $this->deleteJson("/api/custody/{$unused->id}"));
     }
 
     private function actingAsRole(?string $role): User

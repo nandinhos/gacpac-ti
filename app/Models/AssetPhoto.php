@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\PhotoMoment;
+use App\Traits\Auditable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use LogicException;
@@ -13,7 +14,7 @@ use LogicException;
  */
 class AssetPhoto extends Model
 {
-    use HasFactory;
+    use Auditable, HasFactory;
 
     /** O que faz a prova. Legenda e foto principal continuam livres. */
     private const EVIDENCE_FIELDS = ['asset_id', 'url', 'uploaded_at', 'mime_type', 'file_size', 'moment', 'user_id', 'maintenance_record_id', 'asset_configuration_change_id'];

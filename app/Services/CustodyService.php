@@ -6,6 +6,7 @@ use App\Enums\AssetStatus;
 use App\Models\Asset;
 use App\Models\CustodyLog;
 use App\Models\CustodyReturn;
+use Closure;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -148,12 +149,12 @@ class CustodyService
         $returnedAt = now()->startOfSecond();
         $return = CustodyReturn::record($custody, $assets, $returnedAt, auth()->user(), $reason);
 
-        DB::table('custody_assets')->where('custody_log_id', $custody->id)->whereIn('asset_id', $assets->modelKeys())->update([
+        $this->auditItems($custody, fn () => DB::table('custody_assets')->where('custody_log_id', $custody->id)->whereIn('asset_id', $assets->modelKeys())->update([
             'custody_return_id' => $return->id,
             'returned_at' => $returnedAt,
             'returned_by' => auth()->id(),
             'return_reason' => $reason,
-        ]);
+        ]));
 
         $assets->each($this->release(...));
     }
@@ -176,12 +177,12 @@ class CustodyService
         DB::transaction(function () use ($custodyLog) {
             $custody = $this->lock($custodyLog);
 
-            // O que já foi devolvido pode estar hoje com outra pessoa.
-            if (! $custody->checkin_date) {
-                $custody->heldAssets()->orderBy('assets.id')->lockForUpdate()->get()->each($this->release(...));
+            if ($custody->hasHistory()) {
+                throw ValidationException::withMessages(['custody' => CustodyLog::HISTORY_MESSAGE]);
             }
 
-            $custody->assets()->detach();
+            $custody->heldAssets()->orderBy('assets.id')->lockForUpdate()->get()->each($this->release(...));
+            $this->auditItems($custody, fn () => $custody->assets()->detach());
             $custody->delete();
         });
     }
@@ -238,15 +239,25 @@ class CustodyService
      */
     private function handOver(CustodyLog $custody, $assets, array $pivot = []): void
     {
-        $custody->assets()->attach($assets->mapWithKeys(function (Asset $asset) use ($pivot) {
+        $this->auditItems($custody, fn () => $custody->assets()->attach($assets->mapWithKeys(function (Asset $asset) use ($pivot) {
             $current = $asset->isComputer()
                 ? array_filter(array_map(fn (array $component) => $component['current'], $this->configurations->state($asset)), filled(...))
                 : [];
 
             return [$asset->id => $pivot + ['configuration' => $current ? json_encode($current) : null]];
-        })->all());
+        })->all()));
 
         $assets->each->update(['status' => AssetStatus::EM_USO, 'custodian_user_id' => $custody->user_id]);
+    }
+
+    /** A ligação cautela-ativo não gera evento: registra quais itens estavam e quais ficaram com o militar. */
+    private function auditItems(CustodyLog $custody, Closure $change): void
+    {
+        $held = fn () => $custody->heldAssets()->get()->map(fn (Asset $asset) => "#{$asset->id} {$asset->name}")->all();
+
+        $before = $held();
+        $change();
+        $custody->auditList('itens', $before, $held());
     }
 
     private function release(Asset $asset): void

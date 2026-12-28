@@ -120,7 +120,7 @@ class Edit extends Component
             'is_active' => $this->is_active,
         ]);
 
-        $this->user->syncRoles($this->selectedRoles);
+        $this->user->changeRoles($this->selectedRoles);
 
         if ($this->resetPassword && $this->newPassword) {
             $this->user->update(['password' => Hash::make($this->newPassword)]);
