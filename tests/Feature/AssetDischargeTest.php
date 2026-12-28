@@ -211,6 +211,21 @@ class AssetDischargeTest extends TestCase
         $this->assertNull($asset->fresh()->upgrade_parts_checked_at);
     }
 
+    public function test_wrong_registration_is_discharged_with_the_same_proof(): void
+    {
+        $asset = $this->asset();
+        Livewire::test(Assets\Discharge::class, ['asset' => $asset])->assertSee('Cadastro indevido (duplicado ou errado)');
+
+        try {
+            $this->discharge($asset, ['reason' => 'CADASTRO_INDEVIDO', 'document' => null]);
+            $this->fail('descarregou sem documento');
+        } catch (ValidationException) {
+            $this->assertStillInCharge($asset);
+        }
+
+        $this->assertSame(DischargeReason::CADASTRO_INDEVIDO, $this->discharge($asset, ['reason' => 'CADASTRO_INDEVIDO'])->fresh()->reason);
+    }
+
     public function test_asset_under_maintenance_can_be_discharged_and_only_once(): void
     {
         $this->discharge($asset = $this->asset(['status' => AssetStatus::MANUTENCAO]));
@@ -324,7 +339,10 @@ class AssetDischargeTest extends TestCase
         Livewire::test(Assets\Index::class)
             ->assertSee('Item na carga')->assertDontSee('Item pendente')
             ->set('status', 'BAIXADO')
-            ->assertSee(['Item conferido', 'Item pendente'])->assertDontSee('Item na carga');
+            ->assertSee(['Item conferido', 'Item pendente'])->assertDontSee('Item na carga')
+            ->set('status', 'TODOS')
+            ->assertSee(['Item conferido', 'Item pendente', 'Item na carga'])
+            ->set('status', 'INVENTADO')->assertSet('status', '');
 
         Livewire::test(Dashboard::class)
             ->assertViewHas('totalAssets', 1)
@@ -339,6 +357,8 @@ class AssetDischargeTest extends TestCase
         $this->assertSame(['Item na carga'], $listed);
         $this->get(route('reports.assets', ['status' => 'BAIXADO']))->assertOk();
         $this->assertSame(['Item conferido', 'Item pendente'], $listed);
+        $this->get(route('reports.assets', ['status' => 'TODOS']))->assertOk();
+        $this->assertSame(['Item conferido', 'Item na carga', 'Item pendente'], $listed);
 
         // O conferido continua no inventário; o pendente descarregado deixa de ser cobrado.
         $this->assertSame(['total' => 2, 'found' => 1, 'pending' => 1, 'uncatalogued' => 0], $inventory->fresh()->summary);

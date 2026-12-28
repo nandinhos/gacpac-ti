@@ -25,7 +25,7 @@ class ReportController extends Controller
 
         $filters = $this->filters($request, [
             'category_id' => ['bail', 'nullable', 'integer', 'exists:categories,id'],
-            'status' => ['bail', 'nullable', Rule::enum(AssetStatus::class)],
+            'status' => ['bail', 'nullable', Rule::in([Asset::ANY_STATUS, ...array_column(AssetStatus::cases(), 'value')])],
         ]);
 
         $query = Asset::query()->with(['assetCategory', 'sector']);
@@ -34,8 +34,7 @@ class ReportController extends Controller
             $query->where('category_id', $filters['category_id']);
         }
 
-        // Sem filtro, só o que está na carga.
-        empty($filters['status']) ? $query->inCharge() : $query->where('status', $filters['status']);
+        $query->withStatus($filters['status'] ?? null);
 
         // Ordenação padrão
         $assets = $query->orderBy('name')->get();

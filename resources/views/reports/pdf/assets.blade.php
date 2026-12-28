@@ -4,10 +4,10 @@
     <div class="summary-box">
         <strong>Filtros Aplicados:</strong>
         @if(empty($filters['category_id']) && empty($filters['status']))
-            Nenhum (Todos os ativos)
+            Nenhum (ativos na carga)
         @else
             @if(!empty($categoryName)) Categoria: {{ $categoryName }} @endif
-            @if(!empty($filters['status'])) Status: {{ \App\Enums\AssetStatus::tryFrom($filters['status'])?->label() ?? $filters['status'] }} @endif
+            @if(!empty($filters['status'])) Status: {{ \App\Enums\AssetStatus::tryFrom($filters['status'])?->label() ?? 'Todos, com baixados' }} @endif
         @endif
         <br>
         <strong>Total de Registros:</strong> {{ $assets->count() }}

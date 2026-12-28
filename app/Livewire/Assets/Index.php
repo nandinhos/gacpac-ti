@@ -80,7 +80,7 @@ class Index extends Component
         return [
             'search' => InputRules::filterText(),
             'sector_id' => ['nullable', 'integer'],
-            'status' => ['nullable', Rule::enum(AssetStatus::class)],
+            'status' => ['nullable', Rule::in([Asset::ANY_STATUS, ...array_column(AssetStatus::cases(), 'value')])],
             'type' => InputRules::filterText(),
             'modified' => ['nullable', Rule::in(['1'])],
         ];
@@ -108,8 +108,7 @@ class Index extends Component
                 ->when($this->sector_id, function ($query) {
                     $query->where('sector_id', $this->sector_id);
                 })
-                // Sem filtro, só o que está na carga: descarregado aparece quando pedido.
-                ->when($this->status, fn ($query) => $query->where('status', $this->status), fn ($query) => $query->inCharge())
+                ->withStatus($this->status)
                 ->when($this->type, function ($query) {
                     $query->where('type', $this->type);
                 }))

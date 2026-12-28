@@ -200,6 +200,18 @@ class Asset extends Model
         return $query->where('status', '!=', AssetStatus::BAIXADO);
     }
 
+    /** Filtro de status das telas: vazio é o que está na carga; `TODOS` inclui os baixados. */
+    public const ANY_STATUS = 'TODOS';
+
+    public function scopeWithStatus($query, ?string $status)
+    {
+        return match ($status ?: null) {
+            null => $query->inCharge(),
+            self::ANY_STATUS => $query,
+            default => $query->where('status', $status),
+        };
+    }
+
     public function discharge()
     {
         return $this->hasOne(AssetDischarge::class);

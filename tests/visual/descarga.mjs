@@ -62,6 +62,11 @@ export default {
     await page.selectOption('#status', 'BAIXADO');
     await linha.waitFor();
     await foto('lista-de-baixados');
+    await page.getByPlaceholder('Buscar ativos...').fill('');
+    await page.selectOption('#status', 'TODOS');
+    await page.locator('tr[wire\\:key^="asset-"]').filter({ hasText: 'Disponível' }).first().waitFor();
+    confere(await linha.count() === 1, 'a lista de todos não traz o baixado');
+    await foto('lista-de-todos');
 
     await page.setViewportSize({ width: 390, height: 844 });
     await foto('lista-celular');

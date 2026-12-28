@@ -17,12 +17,13 @@
             <x-text-input wire:model.live.debounce.300ms="search" type="text" placeholder="Buscar ativos..." class="w-full md:flex-1" />
             <x-select wire:model.live="status" id="status" aria-label="Filtrar por status" class="w-full md:w-auto">
                 <option value="">{{ __('Na carga') }}</option>
+                <option value="{{ \App\Models\Asset::ANY_STATUS }}">{{ __('Todos, com baixados') }}</option>
                 @foreach($statuses as $statusOption)
                     <option value="{{ $statusOption->value }}">{{ $statusOption->label() }}</option>
                 @endforeach
             </x-select>
             <x-select wire:model.live="modified" id="modified" aria-label="Filtrar por modificação" class="w-full md:w-auto">
-                <option value="">{{ __('Todos os ativos') }}</option>
+                <option value="">{{ __('Modificados ou não') }}</option>
                 <option value="1">{{ __('Somente modificados') }}</option>
             </x-select>
         </div>
