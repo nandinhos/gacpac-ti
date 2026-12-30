@@ -23,10 +23,10 @@ permalink: gacpac-ti/roadmap
 >   (`MaintenanceRulesTest`: `screen_and_api_leave_the_asset_in_the_same_state` e `only_the_two_types_are_accepted_on_screen_and_api`)
 > - [ ] Em cada máquina, atualizar a instalação e renovar os segredos locais ([INSTALL](INSTALL.md))
 
-> **Ciclo 4 (atualização de 2026-12-30):** as 15 fases foram entregues na branch `feature/ciclo-4`:
+> **Ciclo 4 (atualização de 2026-12-30):** as 15 fases foram entregues e promovidas para `dev` e `main`:
 > descrição oficial e configuração real, acessibilidade, celular e QR Code. Contrato: `.devorq/state/contracts/ct_20261226_ciclo4.md`.
-> Os ajustes achados depois (teclado e foco, formulários, andamento e limpeza) estão na branch
-> `feature/ciclo-4-ajustes`. Contrato: `.devorq/state/contracts/ct_20261230_ciclo4_ajustes.md`.
+> Os ajustes achados depois (teclado e foco, formulários, andamento e limpeza) foram
+> entregues e promovidos junto. Contrato: `.devorq/state/contracts/ct_20261230_ciclo4_ajustes.md`.
 > Backlog do produto: [docs/BACKLOG.md](docs/BACKLOG.md).
 
 Este é o **documento único de planejamento** do projeto. Qualquer plano, backlog ou lista
