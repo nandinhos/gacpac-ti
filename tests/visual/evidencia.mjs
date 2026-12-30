@@ -5,6 +5,37 @@ export default {
   nome: 'evidência: upgrade exige foto de depois, par antes e depois e anulação com troca',
   papel: 'operador',
   async executar({ page, foto, confere }) {
+    // O anel do foco tem de mudar a imagem nos quatro lados do botão: fora dele ou por dentro, sem corte
+    const focoInteiro = async (botao, lugar) => {
+      await botao.evaluate(e => e.scrollIntoView({ block: 'center' }));
+      await page.mouse.move(0, 0);
+      await page.locator('img').evaluateAll(lista => Promise.all(lista.map(img => img.decode().catch(() => {}))));
+      const lados = async () => {
+        await page.waitForTimeout(400); // fim da transição do anel
+        const { x, y, width, height } = await botao.boundingBox();
+        const faixas = {
+          'em cima': { x: x + width / 4, y: y - 5, width: width / 2, height: 10 },
+          'embaixo': { x: x + width / 4, y: y + height - 5, width: width / 2, height: 10 },
+          'à esquerda': { x: x - 5, y: y + height / 4, width: 10, height: height / 2 },
+          'à direita': { x: x + width - 5, y: y + height / 4, width: 10, height: height / 2 },
+        };
+        const imagens = {};
+        for (const [lado, clip] of Object.entries(faixas)) imagens[lado] = await page.screenshot({ clip });
+        return imagens;
+      };
+      await botao.evaluate(e => e.blur());
+      const sem = await lados();
+      await botao.focus();
+      await page.keyboard.press('Shift+Tab');
+      await page.keyboard.press('Tab');
+      confere(await botao.evaluate(e => e === document.activeElement), lugar + ': o Tab não chegou ao botão');
+      const com = await lados();
+      await foto('foco-' + lugar);
+      const cortados = Object.keys(sem).filter(lado => sem[lado].equals(com[lado]));
+      confere(cortados.length === 0, lugar + ': o foco não aparece ' + cortados.join(', '));
+      await botao.evaluate(e => e.blur());
+    };
+
     const ativo = await novoAtivo(page, `Computador com evidência ${Date.now()}`);
 
     await page.goto(`/assets/${ativo.id}/maintenance/create`, { waitUntil: 'networkidle' });
@@ -39,6 +70,7 @@ export default {
     await miniatura.evaluate(img => img.decode().catch(() => {}));
     confere(await miniatura.evaluate(img => img.naturalWidth) === 480, 'a miniatura não abre como imagem');
     await foto('par-no-historico');
+    await focoInteiro(depois.getByRole('button', { name: 'Ampliar foto' }), 'manutenção');
 
     await depois.getByRole('button', { name: 'Ampliar foto' }).click();
     const ampliada = page.locator('.fixed.inset-0 img.max-h-\\[75vh\\]').filter({ visible: true });
@@ -51,6 +83,7 @@ export default {
 
     await page.goto(`/assets/${ativo.id}/edit?tab=fotos`, { waitUntil: 'networkidle' });
     const cartao = page.locator('[data-foto]').filter({ has: page.getByText('Depois', { exact: true }) });
+    await focoInteiro(cartao.getByRole('button', { name: 'Ampliar foto' }), 'galeria');
     confere(await cartao.getByRole('button', { name: 'Excluir' }).count() === 0, 'a foto de evidência oferece exclusão');
     await cartao.getByRole('button', { name: 'Anular' }).click();
     await page.fill('#photo_annulment_reason', 'Foto desfocada');
@@ -76,6 +109,7 @@ export default {
     const achada = page.locator('tr[wire\\:key^="configuracao-"] [data-evidencia]');
     await achada.waitFor();
     await foto('levantamento-com-foto');
+    await focoInteiro(achada.getByRole('button', { name: 'Ampliar foto' }), 'configuração');
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`/assets/${ativo.id}/edit?tab=manutencao`, { waitUntil: 'networkidle' });

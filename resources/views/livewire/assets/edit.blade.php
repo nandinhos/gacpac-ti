@@ -530,7 +530,7 @@
                                     </div>
 
                                     <x-ui.icon-button :label="'Ampliar foto'.($photo->caption ? ': '.$photo->caption : '')"
-                                        class="absolute inset-0 !h-full !w-full hover:!bg-transparent"
+                                        class="foco-por-dentro absolute inset-0 !h-full !w-full !rounded-none !rounded-t-[11px] hover:!bg-transparent"
                                         onclick="window.dispatchEvent(new CustomEvent('open-lightbox', { detail: { index: {{ $loop->index }} } }))" />
                                 </div>
 

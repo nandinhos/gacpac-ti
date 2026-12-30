@@ -91,6 +91,12 @@ main:focus-visible {
     outline-offset: -2px !important;
 }
 
+/* Botão que cobre a foto dentro de overflow-hidden: o anel vai por dentro, com faixa branca sobre imagem escura */
+.foco-por-dentro:focus-visible {
+    outline-offset: -2px !important;
+    box-shadow: inset 0 0 0 4px #fff;
+}
+
 /* O campo de arquivo fica escondido; o contorno vai na área que o representa */
 label:has(input[type='file'].sr-only:focus-visible) {
     outline: 2px solid theme('colors.fab.blue');

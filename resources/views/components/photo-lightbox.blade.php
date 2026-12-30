@@ -42,6 +42,7 @@
         x-show="open"
         x-cloak
         x-trap.noscroll="open"
+        x-effect="mostraAntesDoFoco($el, open)"
         role="dialog"
         aria-modal="true"
         aria-labelledby="lightbox-title"

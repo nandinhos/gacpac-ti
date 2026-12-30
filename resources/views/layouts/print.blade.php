@@ -134,6 +134,38 @@
             }
         }
 
+        /* Atalho do x-skip-link: este layout não carrega o Tailwind */
+        a[href="#conteudo"] {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+        }
+
+        a[href="#conteudo"]:focus {
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            z-index: 1001;
+            width: auto;
+            height: auto;
+            clip: auto;
+            padding: 8px 16px;
+            border-radius: 6px;
+            background: #fff;
+            color: #002776;
+            font: 600 14px sans-serif;
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        @media print {
+            a[href="#conteudo"] {
+                display: none !important;
+            }
+        }
+
         /* Classes Utilitárias */
         .text-center { text-align: center; }
         .text-right { text-align: right; }
@@ -157,6 +189,7 @@
     @livewireStyles
 </head>
 <body>
+    <x-skip-link />
     {{ $slot }}
 
     <script>

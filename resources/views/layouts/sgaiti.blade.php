@@ -123,6 +123,7 @@
 
         <!-- Mobile sidebar -->
         <div x-show="sidebarOpen" x-trap.noscroll="sidebarOpen" x-on:keydown.escape.window="sidebarOpen = false"
+             x-effect="mostraAntesDoFoco($el, sidebarOpen)"
              role="dialog" aria-modal="true" aria-label="Menu principal"
              class="fixed inset-0 z-40 flex lg:hidden" style="display: none;" x-cloak>
             <div x-show="sidebarOpen" 
@@ -136,6 +137,7 @@
                  @click="sidebarOpen = false"></div>
             
             <div x-show="sidebarOpen" 
+                 x-effect="mostraAntesDoFoco($el, sidebarOpen)"
                  x-transition:enter="transition ease-in-out duration-300 transform" 
                  x-transition:enter-start="-translate-x-full" 
                  x-transition:enter-end="translate-x-0" 

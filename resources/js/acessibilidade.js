@@ -81,6 +81,13 @@ function atualiza() {
     });
 }
 
+// O x-show só desenha no quadro seguinte, e o x-trap prende o foco antes disso em parte das vezes:
+// sem controle visível, o foco ficava fora. Tira o display:none num temporizador zero, que roda
+// antes do temporizador do x-trap; as transições continuam por conta do x-show.
+window.mostraAntesDoFoco = (el, aberto) => {
+    if (aberto) setTimeout(() => el.style.removeProperty('display'));
+};
+
 document.addEventListener('DOMContentLoaded', () => {
     // No documentElement: o wire:navigate troca o body inteiro
     new MutationObserver(atualiza).observe(document.documentElement, {

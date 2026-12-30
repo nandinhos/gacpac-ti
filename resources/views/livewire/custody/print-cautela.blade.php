@@ -15,6 +15,7 @@
         </button>
     </div>
 
+    <div id="conteudo" role="main" tabindex="-1">
     <div class="print-container">
         {{-- Header Oficial --}}
         <div class="text-center border-b mb-4" style="padding-bottom: 15px;">
@@ -254,5 +255,6 @@
                 Cautela Nº {{ $custodyLog->cautela_number }} | Comando da Aeronáutica - GAC/MS
             </p>
         </div>
+    </div>
     </div>
 </div>

@@ -4,6 +4,7 @@
         <button onclick="window.close()" class="btn-back">Fechar</button>
     </div>
 
+    <div id="conteudo" role="main" tabindex="-1">
     <div class="print-container">
         <div class="text-center border-b mb-4" style="padding-bottom: 15px;">
             <div class="text-xl font-bold mb-2">COMANDO DA AERONÁUTICA</div>
@@ -77,5 +78,6 @@
         <div style="margin-top: 20px; text-align: center; font-size: 9pt; color: #666; border-top: 1px solid #ccc; padding-top: 15px;">
             Impresso em {{ now()->format('d/m/Y H:i:s') }} | Cautela Nº {{ $data['cautela'] }}
         </div>
+    </div>
     </div>
 </div>

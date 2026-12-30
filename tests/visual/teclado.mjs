@@ -1,3 +1,6 @@
+import { novoAtivo } from './apoio/ativo.mjs';
+import { imagem } from './apoio/imagem.mjs';
+
 // Só teclado: pular o menu, modal que prende e devolve o foco, e o que o leitor de tela recebe.
 export default {
   nome: 'teclado: pular para o conteúdo, foco no modal, Esc e devolução do foco',
@@ -38,6 +41,18 @@ export default {
       await page.waitForFunction(b => document.activeElement === b, await botao.elementHandle(), { timeout: 5000 })
         .catch(() => { throw new Error(passo + ': o foco não voltou ao botão que abriu o modal'); });
     };
+    // O foco só é preso com o elemento na tela: uma abertura só não pega a corrida com o desenho
+    const vinteVezes = async (botao, dialogo, passo) => {
+      for (let vez = 1; vez <= 20; vez++) {
+        await botao.focus();
+        await page.keyboard.press('Enter');
+        await dialogo.waitFor();
+        await focoDentro(`${passo}, abertura ${vez}`);
+        await page.keyboard.press('Escape');
+        await dialogo.waitFor({ state: 'hidden' });
+        await devolvido(botao, `${passo}, fechamento ${vez}`);
+      }
+    };
     const anunciado = async (urgencia, trecho) => {
       await page.locator(`[data-anuncios="${urgencia}"]`).filter({ hasText: trecho }).waitFor({ state: 'attached', timeout: 5000 })
         .catch(() => { throw new Error('a região ' + urgencia + ' não anunciou "' + trecho + '"'); });
@@ -65,6 +80,7 @@ export default {
     await page.keyboard.press('Escape');
     await confirma.waitFor({ state: 'hidden' });
     await devolvido(excluir, 'excluir setor');
+    await vinteVezes(excluir, confirma, 'excluir setor');
 
     // 3. Erro ligado ao campo pelos componentes
     await page.goto('/sectors/create', { waitUntil: 'networkidle' });
@@ -122,5 +138,55 @@ export default {
     await permitir.waitFor();
     await leitor.getByRole('button', { name: 'Fechar', exact: true }).click();
     await leitor.waitFor({ state: 'hidden' });
+    await vinteVezes(camera, leitor, 'leitor de QR');
+
+    // 5. Visualizador de fotos
+    const fica = await novoAtivo(page, `Monitor do teclado ${Date.now()}`);
+    const volta = await novoAtivo(page, `Notebook do teclado ${Date.now()}`);
+    await page.goto(`/assets/${fica.id}/edit?tab=fotos`, { waitUntil: 'networkidle' });
+    await page.setInputFiles('#uploadPhotos', [await imagem(page, 'frente.png', '#002776')]);
+    await page.getByText('1 foto selecionada').waitFor();
+    await page.getByRole('button', { name: 'Salvar Fotos' }).click();
+    await page.getByText('Foto(s) enviada(s) com sucesso.').waitFor();
+    await page.waitForLoadState('networkidle');
+    await vinteVezes(page.getByRole('button', { name: 'Ampliar foto' }), page.getByRole('dialog', { name: 'Fotos ampliadas' }), 'visualizador de fotos');
+
+    // 6. Menu lateral, na largura do celular
+    const tamanho = page.viewportSize();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/sectors', { waitUntil: 'networkidle' });
+    await vinteVezes(page.getByRole('button', { name: 'Abrir menu' }), page.getByRole('dialog', { name: 'Menu principal' }), 'menu lateral');
+    await page.setViewportSize(tamanho);
+
+    // 7. As telas de impressão também têm o atalho, que não sai no papel
+    await page.goto('/custody/create', { waitUntil: 'networkidle' });
+    await page.selectOption('#user_id', { index: 1 });
+    for (const ativo of [fica, volta]) {
+      await page.getByPlaceholder('Buscar ativo por nome').fill(ativo.nome);
+      await page.locator(`tr[wire\\:key="available-${ativo.id}"] input[type=checkbox]`).check();
+    }
+    await page.getByText(/2 itens\s+selecionado/).waitFor();
+    await page.getByRole('button', { name: 'Criar Cautela' }).click();
+    await page.waitForURL(/\/custody\/\d+$/);
+    const cautela = new URL(page.url()).pathname;
+    await page.goto(cautela + '/edit', { waitUntil: 'networkidle' });
+    await page.locator('tr').filter({ hasText: volta.nome }).getByRole('button', { name: 'Devolver' }).click();
+    await page.fill('#return_reason', 'Fim da missão');
+    await page.getByRole('button', { name: 'Confirmar devolução' }).click();
+    await page.getByText('Item devolvido. Os outros continuam com o militar.').waitFor();
+    const comprovante = await page.getByRole('link', { name: 'Imprimir comprovante' }).getAttribute('href');
+
+    for (const [tela, endereco] of [['termo', cautela + '/print'], ['comprovante', comprovante]]) {
+      await page.goto(endereco, { waitUntil: 'networkidle' });
+      const atalho = page.getByRole('link', { name: 'Pular para o conteúdo' });
+      await pulaParaOConteudo(tela);
+      await foto('pular-' + tela);
+      await page.keyboard.press('Enter');
+      confere((await foco()).id === 'conteudo', tela + ': Enter no atalho não levou o foco ao conteúdo');
+      await atalho.focus();
+      await page.emulateMedia({ media: 'print' });
+      confere(! await atalho.isVisible(), tela + ': o atalho sai no papel');
+      await page.emulateMedia({ media: null });
+    }
   },
 };

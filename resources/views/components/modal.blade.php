@@ -23,6 +23,7 @@ $maxWidth = [
     x-on:close.stop="show = false"
     x-on:keydown.escape.window="show = false"
     x-trap.noscroll="show"
+    x-effect="mostraAntesDoFoco($el, show)"
     role="dialog"
     aria-modal="true"
     aria-labelledby="{{ $name }}-title"
@@ -46,6 +47,7 @@ $maxWidth = [
 
     <div
         x-show="show"
+        x-effect="mostraAntesDoFoco($el, show)"
         class="max-h-[calc(100dvh-3rem)] bg-white rounded-lg overflow-y-auto shadow-xl transform transition-all sm:w-full {{ $maxWidth }} sm:mx-auto"
         x-transition:enter="ease-out duration-300"
         x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
