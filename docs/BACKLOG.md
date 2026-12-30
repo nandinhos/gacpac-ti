@@ -11,10 +11,10 @@ O planejamento em andamento fica no [ROADMAP](../ROADMAP.md).
 
 | Feature | Prioridade original | Situação |
 |---|---|---|
-| 009 · Melhorias de UX/UI | Alta | Parte no ciclo 4 |
-| 010 · Acessibilidade (WCAG 2.1 AA, Lei 13.146/2017) | Crítica, obrigatória para órgão público | Ciclo 4 |
-| 011 · Responsividade no celular | Alta | Ciclo 4, sem modo offline |
-| 012 · QR Code por número de BMP | Crítica, depende da 011 | Ciclo 4 |
+| 009 · Melhorias de UX/UI | Alta | Entregue em parte no ciclo 4: busca global e aviso de carregamento |
+| 010 · Acessibilidade (WCAG 2.1 AA, Lei 13.146/2017) | Crítica, obrigatória para órgão público | Entregue no ciclo 4: teclado, foco, contraste, ARIA e erros ligados aos campos. Falta a conferência humana com leitor de tela |
+| 011 · Responsividade no celular | Alta | Entregue no ciclo 4: uso das telas no celular. Sem modo offline |
+| 012 · QR Code por número de BMP | Crítica, depende da 011 | Entregue no ciclo 4: etiquetas com QR Code pelo BMP e conferência por câmera no inventário |
 | Descrição oficial e configuração real | Pedido de 26/12/2026 | Ciclo 4 |
 
 ## 009 · Melhorias de UX/UI

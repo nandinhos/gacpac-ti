@@ -9,7 +9,6 @@ use App\Livewire\Assets\Configuration;
 use App\Livewire\Assets\Edit;
 use App\Livewire\Maintenance\Create;
 use App\Livewire\Maintenance\Index;
-use App\Livewire\Photos\Index as PhotosIndex;
 use App\Models\Asset;
 use App\Models\AssetConfigurationChange;
 use App\Models\AssetPhoto;
@@ -217,7 +216,7 @@ class EvidencePhotoTest extends TestCase
         $asset = $this->asset();
         $photo = $this->upgrade($asset)->photos()->firstOrFail();
 
-        foreach ([Edit::class, PhotosIndex::class] as $component) {
+        foreach ([Edit::class] as $component) {
             Livewire::test($component, ['asset' => $asset])
                 ->call('deletePhoto', $photo->id)
                 ->assertHasErrors('photo')

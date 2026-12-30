@@ -15,13 +15,18 @@ permalink: gacpac-ti/roadmap
 > (439 testes passando). As seções abaixo são o retrato de 2026-09-18, e suas caixas não foram reconferidas.
 >
 > Pendências do ciclo 3:
-> - [ ] Filtros e corpos inválidos na API respondem 500; devem responder 422
-> - [ ] Incluir teste de navegador na verificação automática
-> - [ ] Manutenção: a tela muda o status do ativo e a API não; o campo `type` é livre na API
+> - [x] Filtros e corpos inválidos na API respondem 500; devem responder 422
+>   (`tests/Feature/Api/InvalidInputTest.php`: filtros e corpos inválidos respondem 422; `InvalidInputRoutesTest`: nenhuma rota responde 500)
+> - [x] Incluir teste de navegador na verificação automática
+>   (cenários em `tests/visual/`; quem os roda é `.loop-enginner/visual/gate2.sh`, local e fora do Git)
+> - [x] Manutenção: a tela muda o status do ativo e a API não; o campo `type` é livre na API
+>   (`MaintenanceRulesTest`: `screen_and_api_leave_the_asset_in_the_same_state` e `only_the_two_types_are_accepted_on_screen_and_api`)
 > - [ ] Em cada máquina, atualizar a instalação e renovar os segredos locais ([INSTALL](INSTALL.md))
 
-> **Ciclo 4 (contrato aprovado em 2026-12-26, ainda não executado):** descrição oficial e configuração real,
-> acessibilidade, celular e QR Code, em 3 runs e 15 fases. Contrato: `.devorq/state/contracts/ct_20261226_ciclo4.md`.
+> **Ciclo 4 (atualização de 2026-12-30):** as 15 fases foram entregues na branch `feature/ciclo-4`:
+> descrição oficial e configuração real, acessibilidade, celular e QR Code. Contrato: `.devorq/state/contracts/ct_20261226_ciclo4.md`.
+> Os ajustes achados depois (teclado e foco, formulários, andamento e limpeza) estão na branch
+> `feature/ciclo-4-ajustes`. Contrato: `.devorq/state/contracts/ct_20261230_ciclo4_ajustes.md`.
 > Backlog do produto: [docs/BACKLOG.md](docs/BACKLOG.md).
 
 Este é o **documento único de planejamento** do projeto. Qualquer plano, backlog ou lista
@@ -128,7 +133,7 @@ da superfície de ataque do P0-1 — por isso vem logo depois.
 **Estado:** aberto
 
 - [ ] `app/Livewire/Admin/UserManagement.php` — **zero referências** em rotas, views ou código. Remover.
-- [ ] `app/Livewire/Photos/Index.php` — sem rota e sem tag em view; exercitado só por `AssetPhotoTest`. Definir se é tela pendente de integração ou resíduo.
+- [x] `app/Livewire/Photos/Index.php` — resolvido em 2026-12-30: era resíduo e foi removido com a sua view; a tela em uso é a aba Fotos de `assets/edit`.
 
 ### P2-1 · Camada de Services incompleta
 

@@ -36,17 +36,15 @@
 
         <div class="max-h-96 overflow-y-auto">
             @forelse($this->unreadNotifications as $notification)
-                <div role="button" tabindex="0" x-on:keydown.enter.self="$el.click()" x-on:keydown.space.self.prevent="$el.click()" wire:key="aviso-{{ $notification->id }}" wire:click="markAsRead('{{ $notification->id }}')" 
-                     class="px-4 py-3 hover:bg-gray-50 cursor-pointer border-b border-gray-50 last:border-0 transition duration-150 ease-in-out">
-                    <div class="flex items-start">
-                        <div class="flex-1">
-                            <p class="text-sm font-semibold text-gray-900">{{ $notification->data['title'] ?? 'Nova Notificação' }}</p>
-                            <p class="text-xs text-gray-500 mt-1 line-clamp-2 leading-relaxed">{{ $notification->data['message'] ?? '' }}</p>
-                            <p class="text-[10px] text-gray-400 mt-1.5 font-medium">{{ $notification->created_at->diffForHumans() }}</p>
-                        </div>
-                        <div class="ms-2">
-                            <div class="h-2 w-2 bg-blue-500 rounded-full"></div>
-                        </div>
+                <div role="button" tabindex="0" data-botao="texto" x-on:keydown.enter.self="$el.click()" x-on:keydown.space.self.prevent="$el.click()" wire:key="aviso-{{ $notification->id }}" wire:click="markAsRead('{{ $notification->id }}')" 
+                     class="flex items-start px-4 py-3 hover:bg-gray-50 cursor-pointer border-b border-gray-50 last:border-0 transition duration-150 ease-in-out">
+                    <div class="flex-1">
+                        <p class="text-sm font-semibold text-gray-900">{{ $notification->data['title'] ?? 'Nova Notificação' }}</p>
+                        <p class="text-xs text-gray-500 mt-1 line-clamp-2 leading-relaxed">{{ $notification->data['message'] ?? '' }}</p>
+                        <p class="text-[10px] text-gray-400 mt-1.5 font-medium">{{ $notification->created_at->diffForHumans() }}</p>
+                    </div>
+                    <div class="ms-2">
+                        <div class="h-2 w-2 bg-blue-500 rounded-full"></div>
                     </div>
                 </div>
             @empty

@@ -333,6 +333,7 @@
                                     dragging: false,
                                     fileError: '',
                                     campo: 'uploadPhotos',
+                                    lotes: 0,
                                     maxSizeMB: 10,
                                     allowedTypes: ['image/jpeg', 'image/png', 'image/webp'],
                                     validateFiles(input) {
@@ -358,10 +359,17 @@
                                     enviar(input) {
                                         this.campo = input.id;
                                         if (! this.validateFiles(input)) return;
-                                        this.uploading = true;
+                                        {{-- O envio por JavaScript não emite os eventos do Livewire, que travam o botão (carregamento.js) --}}
+                                        const detail = { id: this.$wire.$id, property: 'uploadPhotos' };
+                                        {{-- Sempre do mesmo campo: com lotes da galeria e da câmera, o fim sai onde o início saiu --}}
+                                        const avisa = (evento) => this.$refs.arquivos.dispatchEvent(new CustomEvent('livewire-upload-' + evento, { bubbles: true, detail }));
+                                        const termina = () => { if (--this.lotes === 0) avisa('finish'); };
+                                        this.lotes++;
+                                        avisa('start');
                                         this.$wire.$uploadMultiple('uploadPhotos', [...input.files],
-                                            () => { this.uploading = false; this.progress = 0; },
-                                            () => { this.uploading = false; this.fileError = 'Falha no upload. Verifique o tamanho do arquivo e tente novamente.'; },
+                                            () => termina(),
+                                            {{-- A falha é avisada já no lote que falhou, mesmo com outro ainda subindo --}}
+                                            () => { this.fileError = 'Falha no upload. Verifique o tamanho do arquivo e tente novamente.'; termina(); },
                                             (event) => { this.progress = event.detail.progress; }
                                         );
                                     }
@@ -369,7 +377,6 @@
                                 x-on:livewire-upload-start="uploading = true"
                                 x-on:livewire-upload-finish="uploading = false; progress = 0"
                                 x-on:livewire-upload-cancel="uploading = false"
-                                x-on:livewire-upload-error="uploading = false; fileError = 'Falha no upload. Verifique o tamanho do arquivo e tente novamente.'"
                                 x-on:livewire-upload-progress="progress = $event.detail.progress"
                                 class="space-y-4"
                             >

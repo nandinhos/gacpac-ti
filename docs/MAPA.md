@@ -17,7 +17,7 @@ flowchart TB
         API["API REST<br/>Sanctum + Spatie"]
     end
     subgraph Controladores
-        LWC["Livewire<br/>Assets, Custody, Inventory,<br/>Maintenance, Users, Sectors,<br/>Categories, Photos, Reports,<br/>Notifications, Dashboard, Admin"]
+        LWC["Livewire<br/>Assets, Custody, Inventory,<br/>Maintenance, Users, Sectors,<br/>Categories, Reports,<br/>Notifications, Dashboard, Admin"]
         CTL["Controllers API<br/>Asset, CustodyLog, InventoryRecord,<br/>Maintenance, Category, Sector,<br/>User, Notification, Report, Auth"]
     end
     subgraph Servicos["Services (usados pela API)"]

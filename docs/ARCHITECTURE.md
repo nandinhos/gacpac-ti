@@ -17,7 +17,7 @@ Navegador ──► Blade + Livewire 4 ──► Services ──► Eloquent ─
 Cliente API ─► Sanctum + Spatie ──► Controllers/API Resources ──┘
 ```
 
-- **Web (`routes/web.php`):** páginas Livewire por módulo (`app/Livewire/{Assets,Custody,Inventory,Maintenance,Sectors,Categories,Reports,Photos,Notifications,Admin}`), layout `sgaiti`, telas públicas em `layouts/guest`, impressão em `layouts/print`.
+- **Web (`routes/web.php`):** páginas Livewire por módulo (`app/Livewire/{Assets,Custody,Inventory,Maintenance,Sectors,Categories,Reports,Notifications,Admin}`), layout `sgaiti`, telas públicas em `layouts/guest`, impressão em `layouts/print`.
 - **API (`routes/api.php`, 51 rotas, prefixo `api.`):** controllers em `app/Http/Controllers` com API Resources, auth por token Sanctum (`POST /api/login`), throttle `60 req/min`.
 - **Regra de negócio:** camada `app/Services`. Cautela (`CustodyService`), inventário (`InventoryService`: criar, concluir, reabrir), ativo (`AssetService`) e manutenção (`MaintenanceService`) são compartilhados entre tela e API; os demais componentes Livewire operam direto sobre os Models. Regra nova deve nascer em Services (ver [METODOLOGIA](./METODOLOGIA.md)).
 - **Validação:** `app/Http/Requests` (Store/Update por recurso); login web com throttle anti-brute-force.

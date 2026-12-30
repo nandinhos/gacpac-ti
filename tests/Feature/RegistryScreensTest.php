@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Livewire\Categories\Index as CategoriesIndex;
 use App\Livewire\Custody\Edit as CustodyEdit;
 use App\Livewire\Maintenance\Index as MaintenanceIndex;
-use App\Livewire\Photos\Index as PhotosIndex;
 use App\Models\Asset;
 use App\Models\AssetPhoto;
 use App\Models\Category;
@@ -34,7 +33,7 @@ class RegistryScreensTest extends TestCase
     {
         $views = [new SplFileInfo(resource_path('views/livewire/dashboard.blade.php'), '', 'dashboard.blade.php')];
 
-        foreach (['assets', 'maintenance', 'categories', 'sectors', 'photos', 'custody', 'inventory'] as $folder) {
+        foreach (['assets', 'maintenance', 'categories', 'sectors', 'custody', 'inventory'] as $folder) {
             array_push($views, ...File::allFiles(resource_path("views/livewire/{$folder}")));
         }
 
@@ -112,7 +111,6 @@ class RegistryScreensTest extends TestCase
             $this->get($url)->assertOk()->assertDontSee('<x-', false);
         }
 
-        Livewire::test(PhotosIndex::class, ['asset' => $asset])->assertOk()->assertDontSeeHtml('<x-');
         Livewire::test(CustodyEdit::class, ['custodyLog' => $custody])->assertOk()->assertDontSeeHtml('<x-');
     }
 

@@ -34,7 +34,7 @@ export default {
     };
     const sossega = () => page.waitForLoadState('networkidle');
     // Com o servidor lento, o botão clicado continua à vista, com o anel, até a resposta
-    const emAndamento = async (botao, metodo, rotulo) => {
+    const emAndamento = async (botao, metodo, rotulo, fim) => {
       const elemento = await botao.elementHandle();
       const lento = await segura(LIVEWIRE);
       await elemento.click();
@@ -46,7 +46,7 @@ export default {
       confere(visto.visivel && visto.anel === 'spin', rotulo + ': sem aviso de andamento à vista ' + JSON.stringify(visto));
       await foto(rotulo.replaceAll(' ', '-') + '-em-andamento');
       await elemento.evaluate(b => b.click());
-      await elemento.waitForElementState('hidden');
+      await (fim ? fim() : elemento.waitForElementState('hidden'));
       await sossega();
       confere(lento.chamadas(metodo) === 1, rotulo + ': pediu ' + lento.chamadas(metodo) + ' vezes');
       await lento.solta();
@@ -220,5 +220,100 @@ export default {
     await emAndamento(apaga, 'deleteNotification', 'excluir notificacao');
     await page.locator(`tr[wire\\:key="${excluida}"]`).waitFor({ state: 'detached' });
     await foto('notificacao-excluida');
+
+    // 9. Marcar notificação como lida, no sino e na lista: cada criação de inventário gera uma
+    const notifica = async () => {
+      await page.goto('/inventory/create', { waitUntil: 'networkidle' });
+      await page.selectOption('#responsible_user_id', { label: await page.locator('#responsible_user_id option', { hasText: 'Superadmin' }).first().innerText() });
+      await page.getByRole('button', { name: 'Criar Inventário' }).click();
+      await page.waitForURL(/\/inventory\/\d+$/);
+      await sossega();
+    };
+    const sino = page.getByRole('button', { name: /^Ver notificações/ });
+    const painel = page.getByRole('region', { name: 'Notificações' });
+
+    await notifica();
+    await sino.click();
+    await emAndamento(painel.locator('[wire\\:key^="aviso-"]').first(), 'markAsRead', 'ler no sino');
+
+    await notifica();
+    await sino.click();
+    await emAndamento(painel.getByRole('button', { name: 'Limpar tudo' }), 'markAllAsRead', 'limpar o sino');
+
+    await notifica();
+    await page.goto('/notifications', { waitUntil: 'networkidle' });
+    await emAndamento(page.locator('main').getByRole('button', { name: 'Marcar como lida' }).first(), 'markAsRead', 'marcar como lida');
+
+    await notifica();
+    await page.goto('/notifications', { waitUntil: 'networkidle' });
+    // O botão do cabeçalho continua na tela depois da resposta: o fim é nenhuma linha por ler
+    await emAndamento(page.getByRole('button', { name: 'Marcar todas como lidas' }), 'markAllAsRead', 'marcar todas como lidas',
+      () => page.locator('main').getByRole('button', { name: 'Marcar como lida' }).first().waitFor({ state: 'detached' }));
+
+    // 10. Segundo lote de fotos: enquanto sobe, "Salvar Fotos" não grava só o primeiro
+    await page.goto(`/assets/${ativo.id}/edit?tab=fotos`, { waitUntil: 'networkidle' });
+    const galeria = page.locator('[data-foto]');
+    const antes = await galeria.count();
+    const salvaFotos = page.getByRole('button', { name: 'Salvar Fotos' });
+    await page.setInputFiles('#uploadPhotos', [await imagem(page, 'lote-1.png', '#444444')]);
+    await page.getByText('1 foto selecionada').waitFor();
+    await sossega();
+    const segundo = await segura(/livewire[^/]*\/upload-file/);
+    lento = await segura(LIVEWIRE);
+    await page.setInputFiles('#uploadPhotos', [await imagem(page, 'lote-2.png', '#7a1f1f')]);
+    await page.getByText('Processando...').waitFor();
+    await foto('segundo-lote-subindo');
+    await salvaFotos.click();
+    await page.getByText('Processando...').waitFor({ state: 'hidden' });
+    await sossega();
+    confere(lento.chamadas('savePhotos') === 0, 'segundo lote: as fotos foram gravadas com o envio em andamento');
+    await lento.solta();
+    await segundo.solta();
+    await page.getByText('2 fotos selecionadas').waitFor();
+    await salvaFotos.click();
+    await page.getByText('Foto(s) enviada(s) com sucesso.').waitFor();
+    await sossega();
+    confere(await galeria.count() === antes + 2, `segundo lote: a galeria mostra ${await galeria.count()} foto(s), esperado ${antes + 2}`);
+    await foto('dois-lotes-gravados');
+
+    // 11. Galeria e câmera ao mesmo tempo, nas duas ordens: depois dos dois envios o botão volta a gravar
+    for (const [primeiro, depois] of [['#uploadPhotos', '#uploadPhotos_camera'], ['#uploadPhotos_camera', '#uploadPhotos']]) {
+      await page.goto(`/assets/${ativo.id}/edit?tab=fotos`, { waitUntil: 'networkidle' });
+      const tinha = await galeria.count();
+      const envio = await segura(/livewire[^/]*\/upload-file/);
+      lento = await segura(LIVEWIRE);
+      await page.setInputFiles(primeiro, [await imagem(page, 'junto-1.png', '#2f2f6b')]);
+      await page.getByText('Processando...').waitFor();
+      await page.setInputFiles(depois, [await imagem(page, 'junto-2.png', '#6b2f6b')]);
+      await salvaFotos.click();
+      await page.getByText('2 fotos selecionadas').waitFor();
+      await sossega();
+      confere(lento.chamadas('savePhotos') === 0, `${primeiro} e ${depois}: as fotos foram gravadas com o envio em andamento`);
+      await lento.solta();
+      await envio.solta();
+      await salvaFotos.click();
+      await page.getByText('Foto(s) enviada(s) com sucesso.').waitFor({ timeout: 10000 });
+      await sossega();
+      confere(await galeria.count() === tinha + 2, `${primeiro} e ${depois}: a galeria mostra ${await galeria.count()} foto(s), esperado ${tinha + 2}`);
+    }
+
+    // 12. Um lote falha e o seguinte termina bem: a falha continua avisada
+    await page.goto(`/assets/${ativo.id}/edit?tab=fotos`, { waitUntil: 'networkidle' });
+    let subidas = 0;
+    const UPLOAD = /livewire[^/]*\/upload-file/;
+    const falhaPrimeiro = async route => {
+      if (++subidas > 1) return route.continue();
+      await new Promise(r => setTimeout(r, ESPERA));
+      // Fora de 2xx o Livewire dá o envio por falho; abaixo de 400 o verificador não conta recurso quebrado
+      await route.fulfill({ status: 300 });
+    };
+    await page.route(UPLOAD, falhaPrimeiro);
+    await page.setInputFiles('#uploadPhotos', [await imagem(page, 'falha.png', '#111111')]);
+    await page.getByText('Processando...').waitFor();
+    await page.setInputFiles('#uploadPhotos_camera', [await imagem(page, 'certo.png', '#999999')]);
+    await page.getByText('1 foto selecionada').waitFor();
+    await sossega();
+    confere(await page.getByText('Falha no upload.').first().isVisible(), 'lote com falha antes do último: a falha não foi avisada');
+    await page.unroute(UPLOAD, falhaPrimeiro);
   },
 };
