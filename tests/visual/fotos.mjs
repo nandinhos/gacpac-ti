@@ -4,6 +4,8 @@ import { imagem } from './apoio/imagem.mjs';
 export default {
   nome: 'envio, troca da principal e exclusão de fotos',
   papel: 'operador',
+  // A falha no envio é provocada de propósito, no fim do cenário
+  erros_esperados: [/^recurso 500: .*upload-file/],
   async executar({ page, foto, confere }) {
     const ativo = await novoAtivo(page, 'Computador das fotos');
     await page.goto(`/assets/${ativo.id}/edit?tab=fotos`, { waitUntil: 'networkidle' });
@@ -71,6 +73,61 @@ export default {
         .filter(b => b.getBoundingClientRect().right > cartao.getBoundingClientRect().right - 1 || b.scrollWidth > b.clientWidth)));
       confere(cortados.length === 0, `botão Excluir cortado com ${largura} px de largura`);
       await foto(`galeria-${largura}`);
+    }
+
+    // O erro fica ligado ao campo usado, galeria ou câmera, e sai quando entra uma foto válida.
+    await page.setViewportSize({ width: 1366, height: 900 });
+    const CAMPOS = ['uploadPhotos', 'uploadPhotos_camera'];
+    // Para cada campo: se está marcado e o que o aria-describedby lê
+    const estado = () => page.evaluate(ids => ids.map(id => {
+      const campo = document.getElementById(id);
+      return {
+        invalido: campo.getAttribute('aria-invalid'),
+        descricao: (campo.getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean)
+          .map(alvo => document.getElementById(alvo)?.innerText.trim() ?? '').join(' '),
+      };
+    }), CAMPOS);
+    const marcado = async (usado, trecho, passo) => {
+      await page.waitForFunction(([id, texto]) => {
+        const campo = document.getElementById(id);
+        return campo.getAttribute('aria-invalid') === 'true'
+          && (campo.getAttribute('aria-describedby') ?? '').split(' ').some(alvo => document.getElementById(alvo)?.innerText.includes(texto));
+      }, [usado, trecho], { timeout: 5000 })
+        .catch(() => { throw new Error(passo + ': o erro não ficou ligado ao campo ' + usado); });
+      const outro = (await estado())[1 - CAMPOS.indexOf(usado)];
+      confere(outro.invalido === null, passo + ': o campo que não foi usado ficou marcado');
+    };
+    const recarrega = () => page.reload({ waitUntil: 'networkidle' });
+    const limpo = async passo => {
+      await page.getByText('1 foto selecionada').waitFor();
+      await page.waitForFunction(ids => ids.every(id => ! document.getElementById(id).hasAttribute('aria-invalid')
+        && ! document.getElementById(id).hasAttribute('aria-describedby')), CAMPOS, { timeout: 5000 })
+        .catch(async () => { throw new Error(passo + ': a foto válida não limpou o erro do campo: ' + JSON.stringify(await estado())); });
+    };
+    const valida = await imagem(page, 'valida.png', '#444444');
+    for (const campo of CAMPOS) {
+      const casos = [
+        ['formato inválido', { name: 'nota.txt', mimeType: 'text/plain', buffer: Buffer.from('não é foto') }, 'tem formato inválido'],
+        ['arquivo de 11 MB', { name: 'grande.png', mimeType: 'image/png', buffer: Buffer.alloc(11 * 1024 * 1024) }, 'O máximo permitido é 10 MB'],
+      ];
+      for (const [caso, arquivo, trecho] of casos) {
+        // Recarregar: o envio soma às fotos já escolhidas, e a contagem tem de partir do zero
+        await recarrega();
+        await page.setInputFiles('#' + campo, [arquivo]);
+        await marcado(campo, trecho, `${caso} em ${campo}`);
+        await page.setInputFiles('#' + campo, [valida]);
+        await limpo(`${caso} em ${campo}`);
+      }
+
+      const envio = /upload-file/;
+      await recarrega();
+      await page.route(envio, rota => rota.fulfill({ status: 500, body: 'falha provocada' }));
+      await page.setInputFiles('#' + campo, [valida]);
+      await marcado(campo, 'Falha no upload', `falha no envio em ${campo}`);
+      await foto('falha-no-envio-' + campo);
+      await page.unroute(envio);
+      await page.setInputFiles('#' + campo, [valida]);
+      await limpo(`falha no envio em ${campo}`);
     }
   },
 };

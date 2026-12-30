@@ -126,6 +126,19 @@ export default {
 
     for (const tela of telas) await analisa(tela);
 
+    // Asterisco de obrigatório: o axe não mede texto de um caractere. Os dois da senha só
+    // existem com a caixa marcada (edição) ou desmarcada (cadastro).
+    await page.setViewportSize(LARGURAS[0]);
+    for (const [tela, caixa] of [['/admin/users/create', '#generatePassword'], ['/admin/users/' + usuario + '/edit', '#resetPassword']]) {
+      await abre(tela);
+      const senha = page.locator('input[type="password"]').first();
+      if (! await senha.count()) await page.locator(caixa).click();
+      await senha.waitFor();
+      const asteriscos = await page.locator('main span').filter({ hasText: /^\*$/ }).all();
+      confere(asteriscos.length === 9, tela + ': ' + asteriscos.length + ' asteriscos de obrigatório, esperado 9');
+      for (const [i, asterisco] of asteriscos.entries()) await contraste(asterisco, null, tela + ', asterisco ' + (i + 1));
+    }
+
     // Botão vermelho com o ponteiro em cima, o mesmo de todas as confirmações de exclusão
     await abre('/sectors');
     await page.evaluate(() => window.dispatchEvent(new CustomEvent('open-confirm-delete-modal')));

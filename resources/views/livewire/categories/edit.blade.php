@@ -47,9 +47,9 @@
                                            wire:model.live="color" 
                                            id="color"
                                            class="h-10 w-16 rounded cursor-pointer border-gray-300">
-                                    <x-text-input type="text" class="flex-1 font-mono uppercase text-sm" wire:model.live="color" placeholder="#HEXCODE" />
+                                    <x-text-input id="color_hex" type="text" class="flex-1 font-mono uppercase text-sm" wire:model.live="color" placeholder="#HEXCODE" aria-label="Código hexadecimal da cor" />
                                 </div>
-                                <x-input-error :messages="$errors->get('color')" class="mt-2" />
+                                <x-input-error :messages="$errors->get('color')" class="mt-2" data-erro="color color_hex" />
                             </div>
                         </div>
 

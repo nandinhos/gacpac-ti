@@ -110,6 +110,27 @@ export default {
     }
     await foto('erro-ligado-no-perfil');
 
+    // A cor tem dois campos, a paleta e o texto: o erro também vai para o de texto
+    await page.goto('/categories', { waitUntil: 'networkidle' });
+    const edicao = await page.locator('a[href$="/edit"][href*="/categories/"]').first().getAttribute('href');
+    for (const [tela, endereco] of [['nova categoria', '/categories/create'], ['editar categoria', edicao]]) {
+      await page.goto(endereco, { waitUntil: 'networkidle' });
+      const cor = page.getByRole('textbox', { name: 'Código hexadecimal da cor' });
+      confere(await cor.count() === 1, tela + ': o campo de texto da cor não tem nome acessível próprio');
+      await page.fill('#name', `Categoria da cor ${Date.now()}`);
+      await cor.fill('azul');
+      await page.getByRole('button', { name: /^Salvar/ }).click();
+      await page.getByText('A cor deve estar no formato hexadecimal').waitFor();
+      await page.waitForFunction(() => {
+        const campo = document.querySelector('[aria-label="Código hexadecimal da cor"]');
+        return campo.getAttribute('aria-invalid') === 'true'
+          && (campo.getAttribute('aria-describedby') ?? '').split(' ')
+            .some(id => document.getElementById(id)?.innerText.includes('formato hexadecimal'));
+      }, null, { timeout: 5000 })
+        .catch(() => { throw new Error(tela + ': o erro da cor não ficou ligado ao campo de texto'); });
+      await foto('cor-invalida');
+    }
+
     // 4. Aviso de sucesso anunciado, e o leitor de QR no modal comum
     await page.goto('/inventory/create', { waitUntil: 'networkidle' });
     await page.selectOption('#responsible_user_id', { index: 1 });

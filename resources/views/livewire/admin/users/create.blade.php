@@ -36,21 +36,21 @@
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <!-- Nome -->
                                 <div>
-                                    <x-input-label for="name">Nome Completo <span class="text-red-500">*</span></x-input-label>
+                                    <x-input-label for="name">Nome Completo <span class="text-red-600">*</span></x-input-label>
                                     <x-text-input wire:model="name" type="text" id="name" class="mt-1 block w-full" placeholder="Nome completo do usuário" />
                                     <x-input-error :messages="$errors->get('name')" class="mt-1" />
                                 </div>
 
                                 <!-- Email -->
                                 <div>
-                                    <x-input-label for="email">Email <span class="text-red-500">*</span></x-input-label>
+                                    <x-input-label for="email">Email <span class="text-red-600">*</span></x-input-label>
                                     <x-text-input wire:model="email" type="email" id="email" class="mt-1 block w-full" placeholder="email@exemplo.com" />
                                     <x-input-error :messages="$errors->get('email')" class="mt-1" />
                                 </div>
 
                                 <!-- Força -->
                                 <div>
-                                    <x-input-label for="force">Força <span class="text-red-500">*</span></x-input-label>
+                                    <x-input-label for="force">Força <span class="text-red-600">*</span></x-input-label>
                                     <x-select wire:model="force" id="force" class="mt-1 block w-full">
                                         @foreach($forces as $key => $label)
                                             <option value="{{ $key }}">{{ $label }}</option>
@@ -61,21 +61,21 @@
 
                                 <!-- Posto/Graduação -->
                                 <div>
-                                    <x-input-label for="rank">Posto/Graduação <span class="text-red-500">*</span></x-input-label>
+                                    <x-input-label for="rank">Posto/Graduação <span class="text-red-600">*</span></x-input-label>
                                     <x-text-input wire:model="rank" type="text" id="rank" class="mt-1 block w-full" placeholder="Ex: Maj, Ten, Sgt" />
                                     <x-input-error :messages="$errors->get('rank')" class="mt-1" />
                                 </div>
 
                                 <!-- ID Militar -->
                                 <div>
-                                    <x-input-label for="military_id">ID Militar (SARAM) <span class="text-red-500">*</span></x-input-label>
+                                    <x-input-label for="military_id">ID Militar (SARAM) <span class="text-red-600">*</span></x-input-label>
                                     <x-text-input wire:model="military_id" type="text" id="military_id" class="mt-1 block w-full" placeholder="Número SARAM" />
                                     <x-input-error :messages="$errors->get('military_id')" class="mt-1" />
                                 </div>
 
                                 <!-- Organização -->
                                 <div>
-                                    <x-input-label for="organization">Organização <span class="text-red-500">*</span></x-input-label>
+                                    <x-input-label for="organization">Organização <span class="text-red-600">*</span></x-input-label>
                                     <x-select wire:model="organization" id="organization" class="mt-1 block w-full">
                                         @foreach($organizations as $key => $label)
                                             <option value="{{ $key }}">{{ $label }}</option>
@@ -110,7 +110,7 @@
 
                         <!-- Seção: Funções (Roles) -->
                         <div class="border-t pt-6">
-                            <h2 class="text-lg font-medium text-gray-900 mb-4">Funções (Roles) <span class="text-red-500">*</span></h2>
+                            <h2 class="text-lg font-medium text-gray-900 mb-4">Funções (Roles) <span class="text-red-600">*</span></h2>
                             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                                 @foreach($roles as $role)
                                     <div class="flex items-center">
@@ -141,12 +141,12 @@
                             @if(!$generatePassword)
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div>
-                                        <x-input-label for="customPassword">Senha <span class="text-red-500">*</span></x-input-label>
+                                        <x-input-label for="customPassword">Senha <span class="text-red-600">*</span></x-input-label>
                                         <x-text-input wire:model="customPassword" type="password" id="customPassword" class="mt-1 block w-full" />
                                         <x-input-error :messages="$errors->get('customPassword')" class="mt-1" />
                                     </div>
                                     <div>
-                                        <x-input-label for="customPasswordConfirmation">Confirmar Senha <span class="text-red-500">*</span></x-input-label>
+                                        <x-input-label for="customPasswordConfirmation">Confirmar Senha <span class="text-red-600">*</span></x-input-label>
                                         <x-text-input wire:model="customPasswordConfirmation" type="password" id="customPasswordConfirmation" class="mt-1 block w-full" />
                                         <x-input-error :messages="$errors->get('customPasswordConfirmation')" class="mt-1" />
                                     </div>

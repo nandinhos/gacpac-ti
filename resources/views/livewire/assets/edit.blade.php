@@ -332,6 +332,7 @@
                                     progress: 0,
                                     dragging: false,
                                     fileError: '',
+                                    campo: 'uploadPhotos',
                                     maxSizeMB: 10,
                                     allowedTypes: ['image/jpeg', 'image/png', 'image/webp'],
                                     validateFiles(input) {
@@ -355,6 +356,7 @@
                                         return true;
                                     },
                                     enviar(input) {
+                                        this.campo = input.id;
                                         if (! this.validateFiles(input)) return;
                                         this.uploading = true;
                                         this.$wire.$uploadMultiple('uploadPhotos', [...input.files],
@@ -423,13 +425,13 @@
                                 <x-ui.file-button id="uploadPhotos_camera" accept="image/*" capture="environment" multiple x-on:change="enviar($el)">Tirar foto</x-ui.file-button>
 
                                 {{-- Erro de pré-validação (JS) --}}
-                                <x-ui.alert type="error" x-show="fileError" x-cloak>
+                                <x-ui.alert type="error" x-show="fileError" x-cloak x-bind:data-erro="fileError ? campo : ''">
                                     <span x-text="fileError"></span>
                                 </x-ui.alert>
 
                                 {{-- Erros de validacao (backend) --}}
-                                <x-input-error :messages="$errors->get('uploadPhotos')" />
-                                <x-input-error :messages="collect($errors->get('uploadPhotos.*'))->flatten()->all()" />
+                                <x-input-error :messages="$errors->get('uploadPhotos')" x-bind:data-erro="campo" />
+                                <x-input-error :messages="collect($errors->get('uploadPhotos.*'))->flatten()->all()" x-bind:data-erro="campo" />
 
                                 {{-- Preview das fotos selecionadas --}}
                                 @if($uploadPhotos && count($uploadPhotos) > 0)
