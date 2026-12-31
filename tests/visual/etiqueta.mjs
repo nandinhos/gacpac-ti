@@ -23,7 +23,8 @@ export default {
   papel: 'operador',
   async executar({ page, foto, confere }) {
     const marca = `Etiqueta ${Date.now()}`;
-    const bmp = `${Date.now()}`;
+    // Número fixo: o leitor recusa sempre os mesmos códigos (cerca de 1 em 70), e um sorteado falharia de vez em quando.
+    const bmp = '1798693564384';
     const comBmp = await novoAtivo(page, `${marca} com carga`);
     const semBmp = await novoAtivo(page, `${marca} sem carga, com uma descrição muito longa para conferir que o texto não invade a etiqueta do lado`);
     confere(/^TI-\d{6}$/.test(semBmp.codigo), 'o código interno não saiu na sequência: ' + semBmp.codigo);

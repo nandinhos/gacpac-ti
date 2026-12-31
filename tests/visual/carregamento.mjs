@@ -1,5 +1,6 @@
 // Ação em andamento: aparece na tela e não dispara duas vezes, com o servidor lento.
 import { novoAtivo } from './apoio/ativo.mjs';
+import { anexa } from './apoio/arquivo.mjs';
 import { imagem } from './apoio/imagem.mjs';
 
 const ESPERA = 1500;
@@ -175,7 +176,7 @@ export default {
 
     // 6. Legenda da foto: grava o texto digitado, uma vez
     await page.goto(`/assets/${ativo.id}/edit?tab=fotos`, { waitUntil: 'networkidle' });
-    await page.setInputFiles('#uploadPhotos', [await imagem(page, 'legenda.png', '#1f6b3a')]);
+    await anexa(page, '#uploadPhotos', [await imagem(page, 'legenda.png', '#1f6b3a')]);
     await page.getByRole('button', { name: 'Salvar Fotos' }).click();
     await page.getByText('Foto(s) enviada(s) com sucesso.').waitFor();
     await sossega();

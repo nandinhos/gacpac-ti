@@ -1,5 +1,6 @@
 // O trabalho de campo na tela do celular, a 360 x 740.
 import { novoAtivo } from './apoio/ativo.mjs';
+import { anexa } from './apoio/arquivo.mjs';
 import { imagem } from './apoio/imagem.mjs';
 
 const TELA = { width: 360, height: 740 };
@@ -199,7 +200,7 @@ export default {
     };
     const envia = async botao => {
       await clica(botao)();
-      await page.setInputFiles('#signedDocument', [await imagem(page, 'assinado.png', '#1f3a6b')]);
+      await anexa(page, '#signedDocument', [await imagem(page, 'assinado.png', '#1f3a6b')]);
       await page.fill('#uploadJustification', 'Assinado em papel pelo militar');
       await rede();
       await clica('Enviar')();

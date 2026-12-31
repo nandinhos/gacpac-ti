@@ -102,8 +102,8 @@ export default {
     await page.locator('#update_password_password_confirmation').press('Enter');
     for (const id of ['update_password_current_password', 'update_password_password']) {
       await page.waitForFunction(i => {
-        const campo = document.getElementById(i);
-        return campo.getAttribute('aria-invalid') === 'true'
+        const campo = document.getElementById(i);   // ainda não existe enquanto a página recarrega
+        return campo?.getAttribute('aria-invalid') === 'true'
           && document.getElementById(campo.getAttribute('aria-describedby'))?.innerText.trim();
       }, id, { timeout: 5000 })
         .catch(() => { throw new Error('perfil: o erro não ficou ligado ao campo ' + id); });

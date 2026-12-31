@@ -1,5 +1,6 @@
 import { imagem } from './apoio/imagem.mjs';
 import { novoAtivo } from './apoio/ativo.mjs';
+import { anexa } from './apoio/arquivo.mjs';
 
 export default {
   nome: 'descarga: exige motivo, justificativa, documento e conferência das peças',
@@ -37,7 +38,7 @@ export default {
 
     await page.selectOption('#reason', 'AVARIADO');
     await page.fill('#justification', 'Placa-mãe queimada, sem peça de reposição.');
-    await page.setInputFiles('#document', await imagem(page, 'laudo.png', '#002776'));
+    await anexa(page, '#document', await imagem(page, 'laudo.png', '#002776'));
     await page.getByText('Enviando o arquivo...').waitFor({ state: 'hidden' });
     await page.waitForLoadState('networkidle');
     await registrar.click();
@@ -87,7 +88,7 @@ export default {
     await page.goto(`/assets/${errado.id}/discharge`, { waitUntil: 'networkidle' });
     await page.selectOption('#reason', 'CADASTRO_INDEVIDO');
     await page.fill('#justification', 'Mesmo equipamento cadastrado duas vezes.');
-    await page.setInputFiles('#document', await imagem(page, 'conferencia.png', '#002776'));
+    await anexa(page, '#document', await imagem(page, 'conferencia.png', '#002776'));
     await page.getByText('Enviando o arquivo...').waitFor({ state: 'hidden' });
     await page.waitForLoadState('networkidle');
     await foto('cadastro-indevido');

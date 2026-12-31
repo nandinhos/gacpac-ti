@@ -1,4 +1,5 @@
 import { novoAtivo } from './apoio/ativo.mjs';
+import { anexa } from './apoio/arquivo.mjs';
 import { imagem } from './apoio/imagem.mjs';
 
 export default {
@@ -23,7 +24,7 @@ export default {
 
     const envia = async (nome, botao) => {
       await page.getByRole('button', { name: botao }).click();
-      await page.setInputFiles('#signedDocument', [await imagem(page, nome, '#1f3a6b')]);
+      await anexa(page, '#signedDocument', [await imagem(page, nome, '#1f3a6b')]);
       await page.fill('#uploadJustification', 'Assinado em papel: ' + nome);
       await page.waitForLoadState('networkidle');
       await page.getByRole('button', { name: 'Enviar', exact: true }).click();

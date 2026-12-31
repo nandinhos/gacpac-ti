@@ -1,4 +1,5 @@
 import { novoAtivo } from './apoio/ativo.mjs';
+import { anexa } from './apoio/arquivo.mjs';
 import { imagem } from './apoio/imagem.mjs';
 
 export default {
@@ -22,7 +23,7 @@ export default {
       .catch(() => { throw new Error('tentar sem documento não mostrou o erro'); });
     await foto('sem-documento');
 
-    await page.setInputFiles('#document', await imagem(page, 'nota.png', '#002776'));
+    await anexa(page, '#document', await imagem(page, 'nota.png', '#002776'));
     await page.getByText('Enviando o arquivo...').waitFor({ state: 'hidden' });
     await page.waitForLoadState('networkidle');
     await page.getByRole('button', { name: 'Registrar correção' }).click();
