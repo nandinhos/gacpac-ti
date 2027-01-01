@@ -81,6 +81,7 @@
 
                 <div wire:ignore id="reader" class="w-full overflow-hidden rounded-md"></div>
                 <div wire:ignore id="reader-arquivo" class="hidden"></div>
+                <div wire:ignore id="reader-releitura" class="hidden"></div>
 
                 <p x-show="ligada" style="display: none" class="text-center text-sm text-gray-600">{{ __('Câmera ligada: aponte para a etiqueta. Ela continua pronta para o próximo item.') }}</p>
 
@@ -101,6 +102,8 @@
                 let ultimo = null;
                 let vistoEm = 0;
                 let registrando = false;
+                let fechamentos = 0;
+                let normalEm = 0;
 
                 const semBiblioteca = 'O leitor não carregou. Confira a conexão ou digite o código no campo.';
                 const causa = (falha) => {
@@ -161,7 +164,7 @@
                                 return { width: lado, height: lado };
                             };
 
-                            await novo.start({ facingMode: 'environment' }, { fps: 10, qrbox: quadrado }, (codigo) => this.lido(codigo), () => {});
+                            await novo.start({ facingMode: 'environment' }, { fps: 10, qrbox: quadrado }, (codigo) => { normalEm = Date.now(); this.lido(codigo); }, () => {});
 
                             // ...ou enquanto o navegador pedia a permissão
                             if (! this.scanning) {
@@ -171,10 +174,30 @@
 
                             leitor = novo;
                             this.ligada = true;
+                            this.reler(novo);
                         } catch (falha) {
                             this.erro = causa(String(falha));
                         } finally {
                             this.ligando = false;
+                        }
+                    },
+
+                    // Enquanto a leitura normal não acha nada, relê um quadro por vez com os giros. A pausa
+                    // é curta: a etiqueta parada precisa ser revista antes dos 3000 ms de lido().
+                    async reler(daCamera) {
+                        const ligada = () => leitor === daCamera;
+
+                        while (ligada()) {
+                            await new Promise((pronto) => setTimeout(pronto, 250));
+                            const video = document.querySelector('#reader video');
+                            if (! ligada() || ! video || Date.now() - normalEm < 1000) continue;
+
+                            try {
+                                const codigo = await window.relerComGiros(video, 'reader-releitura', ligada);
+                                if (codigo && ligada()) this.lido(codigo);
+                            } catch (falha) {
+                                console.warn('Releitura não rodou', falha);
+                            }
                         }
                     },
 
@@ -225,11 +248,23 @@
                             return;
                         }
 
+                        const antes = fechamentos;
                         let codigo;
 
                         try {
                             codigo = await new Html5Qrcode('reader-arquivo').scanFile(arquivo, false);
                         } catch {
+                            try {
+                                codigo = await window.relerComGiros(await createImageBitmap(arquivo), 'reader-arquivo', () => fechamentos === antes);
+                            } catch {
+                                codigo = null;
+                            }
+
+                            // O leitor foi fechado enquanto a releitura rodava
+                            if (fechamentos !== antes) return;
+                        }
+
+                        if (! codigo) {
                             this.erro = 'Não foi encontrado um código nesta imagem. Use uma foto nítida da etiqueta ou digite o código no campo.';
                             return;
                         }
@@ -238,6 +273,7 @@
                     },
 
                     stopScan() {
+                        fechamentos++;
                         this.scanning = false;
                         this.ligada = false;
                         const atual = leitor;
